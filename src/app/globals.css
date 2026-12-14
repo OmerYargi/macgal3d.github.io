@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   MOBVEND tasarım değişkenleri
+   Renk DEĞERLERİ burada değil, `src/content/site.config.ts → theme.colors` içindedir.
+   layout.tsx bu renkleri <html style="--c-..."> olarak yazar; aşağıdaki @theme inline
+   blokları Tailwind sınıflarını (bg-primary, text-heading ...) bu değişkenlere bağlar.
+   ========================================================================== */
+@theme inline {
+  --color-cyan: var(--c-cyan);
+  --color-sky: var(--c-sky);
+  --color-blue: var(--c-blue);
+  --color-accent: var(--c-accent);
+  --color-primary: var(--c-primary);
+  --color-primary-dark: var(--c-primary-dark);
+  --color-alert: var(--c-alert);
+  --color-night: var(--c-night);
+  --color-night-2: var(--c-night2);
+  --color-navy: var(--c-navy);
+  --color-heading: var(--c-heading);
+  --color-body: var(--c-body);
+  --color-mist: var(--c-mist);
+  --color-soft: var(--c-soft);
+}
+
+@theme {
+  --color-line: rgb(13 36 81 / 0.12);
+  --color-line-dark: rgb(169 184 214 / 0.16);
+
+  /* Tüm butonların köşe yuvarlaklığı → `rounded-btn` */
+  --radius-btn: 12px;
+
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 20px 50px -20px rgb(5 11 26 / 0.18);
+  --shadow-soft: 0 10px 40px rgb(5 11 26 / 0.12);
+  --shadow-glow: 0 0 0 1px rgb(0 228 252 / 0.25), 0 12px 40px -10px rgb(0 179 255 / 0.55);
+
+  --animate-shine: shine 6s linear infinite;
+  --animate-word: word-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop-in: pop-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow-x: grow-x 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ------------------------------------------------------------------ keyframes */
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ring {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shine {
+  to { background-position: 200% center; }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes header-in {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------------ temel */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    background-color: var(--c-night);
+  }
+  body {
+    @apply bg-white font-sans text-body antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-medium text-heading;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-sky);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: rgb(0 228 252 / 0.3);
+  }
+}
+
+/* ------------------------------------------------------------------ yardımcılar */
+@utility container-x {
+  @apply mx-auto w-full max-w-[1200px] px-5 sm:px-6;
+}
+/* Logo gradyanıyla parlayan başlık vurgusu (koyu ve açık zeminde okunur) */
+@utility text-gradient {
+  background-image: linear-gradient(90deg, var(--c-blue) 0%, var(--c-sky) 30%, var(--c-cyan) 50%, var(--c-sky) 70%, var(--c-blue) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: var(--animate-shine);
+}
+/* Açık zeminde: koyu mavi ağırlıklı (kontrast için) */
+@utility text-gradient-ink {
+  background-image: linear-gradient(90deg, var(--c-navy), var(--c-primary) 55%, var(--c-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-btn px-7 py-3.5 font-heading text-sm font-medium tracking-wide uppercase transition-[background-color,color,box-shadow,border-color] duration-200;
+}
+/* Açık zeminde birincil buton: mavi + beyaz yazı (AA) */
+@utility btn-primary {
+  @apply btn bg-primary text-white hover:bg-primary-dark;
+}
+@utility btn-outline {
+  @apply btn border border-navy text-navy hover:bg-navy hover:text-white;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-white hover:bg-navy;
+}
+/* Koyu zeminde birincil buton: camgöbeği + gece laciverti yazı (≈12:1) */
+@utility btn-glow {
+  @apply btn bg-cyan text-night hover:bg-white;
+  box-shadow: var(--shadow-glow);
+}
+/* Koyu zeminde ikincil buton */
+@utility btn-ghost {
+  @apply btn border border-white/25 text-white hover:border-cyan hover:text-cyan;
+}
+@utility section-title {
+  @apply text-[32px] leading-[1.15] sm:text-[42px] lg:text-[48px];
+}
+@utility card {
+  @apply rounded-[20px] border border-line bg-white;
+}
+/* Koyu zemindeki küçük üst etiket ("eyebrow") */
+@utility eyebrow {
+  @apply inline-flex items-center gap-2.5 font-heading text-[13px] font-medium tracking-[0.18em] uppercase;
+}
+
+/* ------------------------------------------------------------------ yükleme ekranı
+   Sunucuda render edilir. JS sahne hazır olunca html[data-scene="ready"] yazar ve ekran kaybolur.
+   JS hiç çalışmazsa ya da sahne gecikirse CSS en geç 2,4 sn'de kendisi kaybolur (ilk görüntü < 3 sn). */
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(60% 50% at 50% 45%, var(--c-night2) 0%, var(--c-night) 70%);
+  animation: loader-out 0.5s ease 2.4s forwards;
+  pointer-events: none;
+}
+html[data-scene="ready"] .site-loader {
+  animation: loader-out 0.6s ease forwards;
+}
+@keyframes loader-out {
+  to { opacity: 0; visibility: hidden; }
+}
+.loader-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loader-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes loader-draw {
+  to { stroke-dashoffset: 0; }
+}
+.loader-bar {
+  transform-origin: left;
+  animation: loader-bar 2.2s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+@keyframes loader-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ------------------------------------------------------------------ 3D ana sayfa */
+/* WebGL yoksa / JS yoksa görünen statik zemin (3D'nin renk dünyası) */
+.scene-fallback {
+  background:
+    radial-gradient(50% 40% at 75% 30%, rgb(0 179 255 / 0.22), transparent 70%),
+    radial-gradient(40% 35% at 20% 80%, rgb(0 107 239 / 0.2), transparent 70%),
+    radial-gradient(100% 80% at 50% 50%, var(--c-night2), var(--c-night));
+}
+/* Durak bölümlerinin metin kartı: tuvalin üstünde okunur kalması için yarı saydam zemin
+   (backdrop-filter kullanılmaz: WebGL üzerinde her karede pahalıdır) */
+.stop-panel {
+  background: linear-gradient(160deg, rgb(11 21 48 / 0.82), rgb(5 11 26 / 0.72));
+  border: 1px solid rgb(169 184 214 / 0.14);
+  box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+}
+.chip {
+  @apply inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[13px] text-white/85;
+}
+
+/* ------------------------------------------------------------------ SSS akordeonu */
+@supports selector(::details-content) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      block-size 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s ease,
+      content-visibility 0.4s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ hukuki metinler */
+@layer components {
+  .prose-legal h2 { @apply mt-10 mb-4 text-2xl; }
+  .prose-legal h3 { @apply mt-6 mb-2 text-lg; }
+  .prose-legal p,
+  .prose-legal li { @apply leading-7; }
+  .prose-legal p { @apply mb-4; }
+  .prose-legal ul { @apply mb-4 list-disc space-y-1 pl-6; }
+  .prose-legal a { @apply text-primary underline underline-offset-2; }
+  .prose-legal strong { @apply font-semibold text-heading; }
+  .prose-legal table { @apply mb-6 w-full border-collapse text-sm; }
+  .prose-legal th,
+  .prose-legal td { @apply border border-line px-3 py-2 text-left align-top; }
+  .prose-legal th { @apply bg-soft font-semibold text-heading; }
+}
+
+/* ------------------------------------------------------------------ blog yazısı tipografisi */
+@layer components {
+  .prose-blog { @apply text-[17px] leading-8 text-body; }
+  .prose-blog > :first-child { @apply mt-0; }
+  .prose-blog p,
+  .prose-blog ul,
+  .prose-blog ol,
+  .prose-blog figure,
+  .prose-blog pre,
+  .prose-blog .table-wrap { @apply my-6; }
+  .prose-blog h2 { @apply mt-14 mb-5 text-[26px] leading-tight sm:text-[32px]; }
+  .prose-blog h3 { @apply mt-10 mb-3 text-[21px] leading-snug sm:text-[23px]; }
+  .prose-blog .heading-anchor {
+    @apply ml-2 font-normal text-accent no-underline opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100;
+  }
+  .prose-blog a:not(.heading-anchor) {
+    @apply font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary;
+  }
+  .prose-blog strong { @apply font-semibold text-heading; }
+  .prose-blog ul { @apply list-disc space-y-2 pl-6; }
+  .prose-blog ol { @apply list-decimal space-y-2 pl-6; }
+  .prose-blog li { @apply pl-1; }
+  .prose-blog li::marker { @apply font-heading font-medium text-accent; }
+  .prose-blog li > ul,
+  .prose-blog li > ol { @apply my-2; }
+  .prose-blog blockquote {
+    @apply my-10 border-l-[3px] border-sky pl-6 font-heading text-xl leading-relaxed text-heading;
+  }
+  .prose-blog blockquote p { @apply my-0; }
+  .prose-blog hr { @apply my-12 border-line; }
+  .prose-blog img { @apply rounded-2xl; }
+  .prose-blog figcaption { @apply mt-3 text-center text-sm leading-6 text-body; }
+  .prose-blog :not(pre) > code {
+    @apply rounded-md bg-soft px-1.5 py-0.5 text-[0.88em] text-navy ring-1 ring-line;
+  }
+  .prose-blog pre { @apply overflow-x-auto rounded-2xl bg-night-2 p-5 text-sm leading-6 text-white/90; }
+  .prose-blog .table-wrap { @apply overflow-x-auto rounded-2xl border border-line; }
+  .prose-blog table { @apply w-full border-collapse text-[15px] leading-6; }
+  .prose-blog th,
+  .prose-blog td { @apply border-b border-line px-4 py-3 text-left align-top; }
+  .prose-blog tr:last-child td { @apply border-b-0; }
+  .prose-blog th { @apply bg-soft font-heading font-medium text-heading; }
+  .prose-blog .callout p { @apply my-0; }
+  .prose-blog .callout p + p { @apply mt-3; }
+}
+
+/* ------------------------------------------------------------------ hareketi azalt */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Yükleme ekranı: hareket yok, sahne hazır olur olmaz (ya da 2,4 sn'de) kaybolur */
+  .site-loader {
+    animation: loader-out 0.01ms linear 2.4s forwards !important;
+  }
+  html[data-scene="ready"] .site-loader {
+    animation: loader-out 0.01ms linear forwards !important;
+  }
+}
+
+/* ------------------------------------------------------------------ kaydırmaya bağlı girişler
+   Zamana değil kaydırmaya bağlıdır (JS yok). Desteklemeyen tarayıcılarda ve "hareketi azalt"
+   tercihinde hiçbir kural uygulanmaz → içerik normal görünür. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(40px); }
+}
+@keyframes scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation-name: reveal-up;
+      animation-duration: auto;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .scroll-progress {
+      animation-name: scroll-progress;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+}

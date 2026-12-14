@@ -1,0 +1,66 @@
+---
+title: "Otomatlarda Kartlı ve Temassız Ödeme: Nakitten Dijitale Geçiş Rehberi"
+description: "Otomatınıza kartlı, temassız ve QR ödeme eklemeden önce bilmeniz gerekenler: ödeme yöntemleri, MDB uyumluluğu, güvenlik standartları ve geçiş adımları."
+date: 2026-10-06
+category: "Ödeme Sistemleri"
+cover: "/images/home-slide-1.webp"
+coverAlt: "Kartlı, temassız ve QR ödeme destekleyen MOBVEND ödeme terminali"
+---
+
+Yalnızca nakit kabul eden bir otomat, cebinde bozuk para taşımayan her müşteriyi kaybeder. Kartlı ve temassız ödeme bugün artık bir "ek özellik" değil, otomatın satış yapabilmesinin ön koşuludur.
+
+Bu rehberde otomatlarda kullanılabilecek ödeme yöntemlerini, mevcut cihazlara ödeme terminali eklemenin koşullarını ve geçiş sürecinde dikkat etmeniz gerekenleri özetliyoruz.
+
+## Otomatlarda hangi ödeme yöntemleri kullanılabilir?
+
+- **Temassız (NFC) kart ve mobil cüzdan:** Kart ya da telefon okuyucuya birkaç santimetre yaklaştırılır; işlem saniyeler içinde tamamlanır. Otomat gibi hızın önemli olduğu noktalarda en çok tercih edilen yöntemdir.
+- **Çipli (EMV) kart:** Kart okuyucuya takılarak kullanılır. Temassız özelliği olmayan kartlar için gereklidir.
+- **Manyetik kart:** Eski kartlar ve bazı kapalı devre sistemler için hâlâ destek gerektirir.
+- **QR kod:** Müşteri, ekrandaki ya da cihaz üzerindeki kodu okutarak mobil uygulamasından öder.
+- **Kapalı devre ve şehir kartları:** İstanbulkart gibi kartlar, toplu taşıma noktalarındaki otomatlarda önemli bir satış kanalıdır.
+
+En iyi sonuç, bu yöntemlerin **tek bir terminalde** birleştirilmesiyle alınır. Her ödeme yöntemi için ayrı bir okuyucu takmak hem maliyeti hem de arıza noktalarını çoğaltır.
+
+## Mevcut otomatıma ödeme terminali eklenebilir mi?
+
+Çoğu durumda evet. Otomat sektöründe ödeme birimleri ile otomatın kontrol kartı arasındaki iletişim genellikle **MDB (Multi-Drop Bus)** protokolüyle sağlanır. Kontrol kartı MDB destekleyen bir otomata, kartlı ödeme terminali "nakitsiz ödeme birimi" olarak eklenebilir; otomatın kendisini değiştirmeniz gerekmez.
+
+<Callout type="warning" title="Önce uyumluluğu doğrulayın">
+  Terminal siparişi vermeden önce otomatınızın marka, model ve kontrol kartı bilgisini teknik ekibe iletin. MDB desteği olmayan
+  ya da farklı protokol kullanan cihazlarda ek bir arayüz kartı gerekebilir.
+</Callout>
+
+## Güvenlik: PCI ve EMV ne anlama gelir?
+
+Kartlı ödeme alan her cihaz, kart verisini korumakla yükümlüdür. Bu alanda iki temel standart öne çıkar:
+
+- **EMV:** Çipli ve temassız kartlarla yapılan işlemlerin uluslararası güvenlik standardıdır. EMV sertifikalı bir terminal, kart şemalarının (Visa, Mastercard, TROY vb.) gerekliliklerini karşılar.
+- **PCI (Payment Card Industry) standartları:** Kart verisinin cihazda ve iletim sırasında nasıl korunacağını tanımlar. Terminal donanımının PCI sertifikasına sahip olması, kart bilgilerinin güvenle işlendiğinin göstergesidir.
+
+Terminal seçerken bu sertifikaları satıcıdan **belge olarak** isteyin; "uyumlu" ifadesi ile "sertifikalı" ifadesi aynı şey değildir.
+
+## Saha koşullarına dayanıklılık
+
+Otomatlar çoğu zaman açık alanlarda, toza, neme ve darbelere açık noktalarda çalışır. Bu nedenle terminalin koruma sınıfına bakın:
+
+| Standart | Ne anlama gelir? |
+| --- | --- |
+| **IP65** | Toza karşı tam korumalı; her yönden gelen su püskürtmesine dayanıklı |
+| **IK08** | 5 joule'lük darbeye dayanıklı (vandalizme karşı direnç) |
+
+MOBVEND akıllı ödeme terminali IP65 ve IK08 sınıflarına sahiptir; teknik özelliklerin tamamını [Çözümler](/cozumler/) sayfasında bulabilirsiniz.
+
+## Nakitten dijitale geçiş için kontrol listesi
+
+1. Otomatlarınızın marka, model ve kontrol kartı bilgilerini çıkarın.
+2. Hangi ödeme yöntemlerine ihtiyaç duyduğunuzu belirleyin (temassız, QR, şehir kartı vb.).
+3. Terminalin EMV ve PCI sertifikalarını belge olarak isteyin.
+4. Telemetri ve raporlamanın aynı cihazda gelip gelmediğini kontrol edin.
+5. Birkaç cihazla pilot kurulum yapıp kartlı satış oranını ölçün.
+6. Sonuçlara göre filonun geri kalanına yayın.
+
+## Sonuç
+
+Kartlı ve temassız ödeme, otomatın satış yapabildiği müşteri kitlesini doğrudan genişletir. Doğru terminal; tüm ödeme yöntemlerini tek cihazda birleştiren, sertifikalı, saha koşullarına dayanıklı ve telemetriyle entegre çalışan terminaldir.
+
+Otomatlarınız için hangi çözümün uygun olduğunu birlikte değerlendirmek isterseniz [ekibimize ulaşın](/iletisim/).

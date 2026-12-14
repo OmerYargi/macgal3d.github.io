@@ -1,0 +1,61 @@
+# main dalına her push'ta siteyi build edip GitHub Pages'e yayınlar.
+# Kurulum (bir kez): Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# İsteğe bağlı depo değişkenleri (Settings → Secrets and variables → Actions → Variables):
+#   SITE_URL  → kanonik adres (varsayılan https://mobvend.com)
+#   GA_ID     → Google Analytics 4 ölçüm kimliği (boşsa GA yüklenmez)
+# Alt klasör (kullanici.github.io/<repo>/) özel alan adı yoksa otomatik algılanır.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pages ayarları
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: Build (statik çıktı → out/)
+        run: npm run build
+        env:
+          # Özel alan adı tanımlıysa boş, değilse "/<repo>" gelir
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://mobvend.com' }}
+          NEXT_PUBLIC_GA_ID: ${{ vars.GA_ID }}
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
