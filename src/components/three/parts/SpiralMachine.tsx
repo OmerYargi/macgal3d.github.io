@@ -4,7 +4,6 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import {
-  AdditiveBlending,
   BoxGeometry,
   CanvasTexture,
   CircleGeometry,
@@ -28,9 +27,9 @@ import {
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { PALETTE } from "../palette";
+import { HEX, PALETTE } from "../palette";
 import { PaymentTerminal } from "./PaymentTerminal";
-import { drawMark, getGlowTexture, glowMaterial } from "./shared";
+import { drawMark, flatMaterial, getGlowTexture } from "./shared";
 
 /* ========================================================================== */
 /*  Ürünler                                                                    */
@@ -39,14 +38,6 @@ import { drawMark, getGlowTexture, glowMaterial } from "./shared";
 export type Kind = "bottle" | "can" | "box" | "bag" | "chips";
 /** Spiral yarıçapı (gerçek ölçü): ürün spiral halkalarının arasında durur */
 const COIL_R: Record<Kind, number> = { bottle: 0.068, can: 0.072, box: 0.1, bag: 0.118, chips: 0.132 };
-/** Şerit renkleri (gerçek ürün/marka taklidi yok; yalnızca renk) */
-const ROW_COLORS: Record<Kind, readonly string[]> = {
-  bottle: ["#7fd3ff", "#ff9f43", "#2ecc71", "#e8eef7", "#ffd34e"],
-  can: ["#e84a4a", "#1e90ff", "#c0c8d4", "#2ecc71", "#ff7a45"],
-  box: ["#8e6cff", "#ffd34e", "#14b8a6", "#ff9f43", "#5ad1ff"],
-  bag: ["#ffd34e", "#e84a4a", "#1e90ff", "#2ecc71", "#ff7a45"],
-  chips: ["#ff9f43", "#14b8a6", "#e84a4a", "#8e6cff", "#ffd34e"],
-};
 const KIND_SCALE: Record<Kind, number> = { bottle: 1, can: 1, box: 1, bag: 1, chips: 1.12 };
 /** Ürünün altındaki yumuşak temas gölgesinin boyu [genişlik, derinlik] */
 const SHADOW: Record<Kind, readonly [number, number]> = {
@@ -101,11 +92,22 @@ export type MachineSpec = {
   productScale: number;
   /** Camla spiral ön ucu arasındaki boşluk */
   coilFront: number;
+  /** Renkler (tümü site.config.ts → theme'den gelir; bkz. MOBVEND_LOOK ve BrandMachines → CLAY_LOOK) */
   body: string;
   inset: string;
-  /** Vitrin kenarı ve yan çizgi ışığı */
+  /** Raf rayı, taban süpürgeliği ve ekran çerçevesi */
+  trim: string;
+  /** Gövdedeki açıklıklar: ürün alma haznesi, para yuvası */
+  recess: string;
+  /** Vitrin çerçevesi, yan çizgi ve yuva çizgileri */
   accent: string;
-  header: { colors: readonly [string, string, string]; mark: boolean };
+  /** Vitrin içi arka duvar (üst → alt) */
+  interior: readonly [string, string];
+  /** Ürün renk seti (gerçek ürün/marka taklidi yok; yalnızca renk) */
+  products: readonly string[];
+  /** Dolu şeridin durum LED'i */
+  led: string;
+  header: { color: string; mark: boolean };
   /** Kolondaki parçaların yüksekliği (y) ve ölçeği */
   column: {
     screen?: readonly [y: number, w: number, h: number];
@@ -129,6 +131,19 @@ const REFILL_DUR = 0.45;
 /** Kritik olacak şeritlerin sırası (rastgele görünsün, her seferinde aynı olsun) */
 const CRIT_SEQ = [8, 21, 2, 17, 12, 24, 6, 15, 0, 19];
 
+/** MOBVEND donanımlı otomatların görünümü: mat grafit gövde, aydınlık vitrin, mavi pano */
+const MOBVEND_LOOK = {
+  body: HEX.graphite,
+  inset: HEX.graphiteInset,
+  trim: HEX.graphite,
+  recess: HEX.ink,
+  accent: HEX.chrome,
+  interior: HEX.interior,
+  products: HEX.products,
+  led: HEX.primary,
+  header: { color: HEX.primary, mark: true },
+} as const;
+
 /** Stok durağındaki büyük kesit otomat */
 export const STOCK_SPEC: MachineSpec = {
   width: 3.0,
@@ -144,10 +159,7 @@ export const STOCK_SPEC: MachineSpec = {
   slots: 5,
   productScale: 1,
   coilFront: 0.17,
-  body: "#16213a",
-  inset: "#21304f",
-  accent: "#00E4FC",
-  header: { colors: ["#062a6e", "#0a5fd8", "#00b8f0"], mark: true },
+  ...MOBVEND_LOOK,
   column: { screen: [2.62, 0.46, 0.29], terminal: [2.1, 1.25], keypad: [1.64, 1], slot: 1.27, coin: 1.08 },
   alerts: true,
   vend: true,
@@ -172,10 +184,7 @@ export const HERO_SPEC: MachineSpec = {
   slots: 5,
   productScale: 0.65,
   coilFront: 0.12,
-  body: "#16213a",
-  inset: "#21304f",
-  accent: "#00E4FC",
-  header: { colors: ["#062a6e", "#0a5fd8", "#00b8f0"], mark: true },
+  ...MOBVEND_LOOK,
   column: { screen: [1.74, 0.24, 0.15], terminal: [1.32, 1], keypad: [1.0, 0.55], slot: 0.84, coin: 0.72 },
   timing: { cycle: 3.2, vendStart: 1.45, vendEnd: 2.05, fall: 0.65, refillStart: 99, reducedT: 0.5 },
   alerts: false,
@@ -354,62 +363,43 @@ function cached(key: string, make: () => CanvasTexture) {
   return t;
 }
 
-/** Üst ışıklı pano: gradyan + (MOBVEND otomatlarında) M işareti; metin yok */
-function makeHeaderTexture(colors: readonly [string, string, string], mark: boolean, aspect: number) {
+/** Üst pano: düz renk + (MOBVEND otomatlarında) beyaz M işareti; metin yok */
+function makeHeaderTexture(color: string, mark: boolean, aspect: number) {
   const h = 120;
   const [c, ctx] = canvas(Math.round(h * aspect), h);
-  const g = ctx.createLinearGradient(0, 0, c.width, 0);
-  g.addColorStop(0, colors[0]);
-  g.addColorStop(0.5, colors[1]);
-  g.addColorStop(1, colors[2]);
-  ctx.fillStyle = g;
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = "rgba(255,255,255,0.08)";
-  ctx.lineWidth = 2;
-  for (let x = mark ? 380 : 40; x < c.width + 60; x += 26) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x - 60, c.height);
-    ctx.stroke();
-  }
-  const gloss = ctx.createLinearGradient(0, 0, 0, c.height);
-  gloss.addColorStop(0, "rgba(255,255,255,0.22)");
-  gloss.addColorStop(0.5, "rgba(255,255,255,0)");
-  ctx.fillStyle = gloss;
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
-  ctx.fillRect(0, c.height - 6, c.width, 6);
-  if (mark) drawMark(ctx, 48, 24, 66, "#ffffff");
+  if (mark) drawMark(ctx, 48, 27, 66, HEX.surface);
   return toTexture(c);
 }
 
-/** Vitrin arka duvarı: her rafın üstünde aydınlatılmış, aşağı doğru kararan bant */
-function makeBackTexture(rows: number) {
+/** Vitrin arka duvarı: her raf üstten aydınlatılır, bant aşağı doğru hafifçe gölgelenir */
+function makeBackTexture(rows: number, [top, bottom]: readonly [string, string]) {
   const [c, ctx] = canvas(64, 128 * rows);
   const band = c.height / rows;
   for (let b = 0; b < rows; b++) {
     const y = b * band;
     const g = ctx.createLinearGradient(0, y, 0, y + band);
-    g.addColorStop(0, "#3a8cf0");
-    g.addColorStop(0.07, "#1a55b0");
-    g.addColorStop(0.55, "#0b2559");
-    g.addColorStop(1, "#06112b");
+    g.addColorStop(0, top);
+    g.addColorStop(0.5, top);
+    g.addColorStop(1, bottom);
     ctx.fillStyle = g;
     ctx.fillRect(0, y, c.width, band);
-    ctx.fillStyle = "#a9e2ff";
-    ctx.fillRect(0, y, c.width, 3);
   }
+  // yan duvarlara doğru hafif gölge (iç hacim hissi)
+  ctx.globalAlpha = 0.14;
   const v = ctx.createLinearGradient(0, 0, c.width, 0);
-  v.addColorStop(0, "rgba(0,0,0,0.45)");
-  v.addColorStop(0.2, "rgba(0,0,0,0)");
-  v.addColorStop(0.8, "rgba(0,0,0,0)");
-  v.addColorStop(1, "rgba(0,0,0,0.45)");
+  v.addColorStop(0, HEX.ink);
+  v.addColorStop(0.22, "transparent");
+  v.addColorStop(0.78, "transparent");
+  v.addColorStop(1, HEX.ink);
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalAlpha = 1;
   return toTexture(c);
 }
 
-/** Camdaki çapraz yansıma şeritleri (toplamsal karışımla çizilir) */
+/** Camdaki çapraz yansıma şeritleri (beyaz, çok düşük opaklık) */
 function makeStreakTexture() {
   const [c, ctx] = canvas(256, 256);
   ctx.translate(128, 128);
@@ -422,9 +412,9 @@ function makeStreakTexture() {
     ctx.fillStyle = g;
     ctx.fillRect(x - w / 2, -300, w, 600);
   };
-  band(-40, 70, 0.045);
-  band(30, 16, 0.07);
-  band(90, 40, 0.025);
+  band(-40, 70, 0.16);
+  band(30, 16, 0.22);
+  band(90, 40, 0.1);
   return toTexture(c);
 }
 
@@ -456,13 +446,12 @@ function makeLabelTexture() {
 /** Kolondaki ekran: şeritlerin anlık doluluk çubukları (rakam/metin yok) */
 function drawStatus(ctx: CanvasRenderingContext2D, levels: readonly number[], rows: number, lanes: number, slots: number, blink: boolean) {
   const { width: w, height: h } = ctx.canvas;
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, "#0b1a3d");
-  bg.addColorStop(1, "#050b1a");
-  ctx.fillStyle = bg;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = HEX.ink;
   ctx.fillRect(0, 0, w, h);
-  drawMark(ctx, 14, 12, 16);
-  ctx.fillStyle = "rgba(169,184,214,0.35)";
+  drawMark(ctx, 14, 12, 16, HEX.surface);
+  ctx.fillStyle = HEX.mist;
+  ctx.globalAlpha = 0.4;
   ctx.fillRect(48, 18, 70, 5);
   const gx = 14;
   const gy = 42;
@@ -474,9 +463,12 @@ function drawStatus(ctx: CanvasRenderingContext2D, levels: readonly number[], ro
       const x = gx + lane * cw + 4;
       const y = gy + (rows - 1 - row) * ch + ch / 2 - 4; // ekranda üst satır = en üst raf
       const bw = cw - 10;
-      ctx.fillStyle = "rgba(169,184,214,0.18)";
+      ctx.fillStyle = HEX.mist;
+      ctx.globalAlpha = 0.2;
       ctx.fillRect(x, y, bw, 8);
-      ctx.fillStyle = lv <= 1 ? (blink ? "#ff3d6e" : "#7a1a33") : lv === 2 ? "#ffb020" : "#00d8f5";
+      // dolu = açık mavi, azalıyor = amber, kritik = kırmızı (yanıp söner)
+      ctx.fillStyle = lv <= 1 ? HEX.alert : lv === 2 ? HEX.warn : HEX.primaryOnDark;
+      ctx.globalAlpha = lv <= 1 && !blink ? 0.35 : 1;
       ctx.fillRect(x, y, Math.max(3, (bw * lv) / slots), 8);
     }
   }
@@ -556,10 +548,10 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
   const tex = useMemo(() => {
     const [sc, sctx] = canvas(256, 160);
     return {
-      header: cached(`h:${S.header.colors.join()}:${S.header.mark}:${(headerW / headerH).toFixed(2)}`, () =>
-        makeHeaderTexture(S.header.colors, S.header.mark, headerW / headerH),
+      header: cached(`h:${S.header.color}:${S.header.mark}:${(headerW / headerH).toFixed(2)}`, () =>
+        makeHeaderTexture(S.header.color, S.header.mark, headerW / headerH),
       ),
-      back: cached(`b:${S.rows.length}`, () => makeBackTexture(S.rows.length)),
+      back: cached(`b:${S.rows.length}:${S.interior.join()}`, () => makeBackTexture(S.rows.length, S.interior)),
       streak: cached("streak", makeStreakTexture),
       label: cached("label", makeLabelTexture),
       status: toTexture(sc),
@@ -570,51 +562,51 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
   const m = useMemo(() => {
     const xray = !!getXray;
     return {
-      body: new MeshStandardMaterial({ color: S.body, metalness: 0.55, roughness: 0.36, envMapIntensity: 1.25, transparent: xray }),
-      inset: new MeshStandardMaterial({ color: S.inset, metalness: 0.45, roughness: 0.42, envMapIntensity: 1.1, transparent: xray }),
-      tray: new MeshStandardMaterial({ color: "#8a9bbb", metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3 }),
-      rail: new MeshStandardMaterial({ color: "#0b1428", metalness: 0.3, roughness: 0.5 }),
-      coil: new MeshStandardMaterial({ color: "#dfe8f6", metalness: 1, roughness: 0.16, envMapIntensity: 1.8 }),
-      bottle: new MeshStandardMaterial({ roughness: 0.08, metalness: 0, envMapIntensity: 1.6 }),
-      can: new MeshStandardMaterial({ roughness: 0.26, metalness: 0.75, envMapIntensity: 1.4 }),
-      canTop: new MeshStandardMaterial({ color: "#d9e1ec", roughness: 0.25, metalness: 0.9, envMapIntensity: 1.4 }),
-      pack: new MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 }),
-      foil: new MeshStandardMaterial({ roughness: 0.26, metalness: 0.4, envMapIntensity: 1.4 }),
-      label: new MeshStandardMaterial({ map: tex.label, alphaTest: 0.5, roughness: 0.55, metalness: 0 }),
-      cap: new MeshStandardMaterial({ roughness: 0.4 }),
-      key: new MeshStandardMaterial({ color: "#24324f", metalness: 0.4, roughness: 0.4, emissive: "#0b3a66", emissiveIntensity: 0.5 }),
+      // Gövde: mat, boyalı sac. Stüdyo ışığında biçimi yansıma değil gölgelenme anlatır.
+      body: new MeshStandardMaterial({ color: S.body, metalness: 0.15, roughness: 0.55, envMapIntensity: 0.9, transparent: xray }),
+      inset: new MeshStandardMaterial({ color: S.inset, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.8, transparent: xray }),
+      tray: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.6, roughness: 0.38, envMapIntensity: 1 }),
+      rail: new MeshStandardMaterial({ color: S.trim, metalness: 0.15, roughness: 0.55 }),
+      coil: new MeshStandardMaterial({ color: PALETTE.chrome, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }),
+      bottle: new MeshStandardMaterial({ roughness: 0.12, metalness: 0, envMapIntensity: 1 }),
+      can: new MeshStandardMaterial({ roughness: 0.3, metalness: 0.55, envMapIntensity: 1 }),
+      canTop: new MeshStandardMaterial({ color: PALETTE.chrome, roughness: 0.28, metalness: 0.9, envMapIntensity: 1 }),
+      pack: new MeshStandardMaterial({ roughness: 0.5, metalness: 0 }),
+      foil: new MeshStandardMaterial({ roughness: 0.34, metalness: 0.25, envMapIntensity: 1 }),
+      label: new MeshStandardMaterial({ map: tex.label, alphaTest: 0.5, roughness: 0.6, metalness: 0 }),
+      cap: new MeshStandardMaterial({ roughness: 0.45 }),
+      key: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.3, roughness: 0.45 }),
       glass: new MeshStandardMaterial({
-        color: "#cfeeff",
+        color: PALETTE.surface,
         roughness: 0.04,
         metalness: 0.1,
         transparent: true,
-        opacity: 0.08,
-        envMapIntensity: 2.2,
+        opacity: 0.06,
+        envMapIntensity: 1.6,
         depthWrite: false,
       }),
-      streak: new MeshBasicMaterial({ map: tex.streak, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }),
+      streak: new MeshBasicMaterial({ map: tex.streak, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }),
       back: new MeshBasicMaterial({ map: tex.back, toneMapped: false }),
       header: new MeshBasicMaterial({ map: tex.header, toneMapped: false }),
       screen: new MeshBasicMaterial({ map: tex.status, toneMapped: false }),
-      ledStrip: glowMaterial("#bfeaff", 1.7),
-      edge: glowMaterial(S.accent, 1.5),
-      led: new MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
-      tag: new MeshBasicMaterial({ color: "#7f95b8" }),
-      shadow: new MeshBasicMaterial({ color: "#000000", alphaMap: getGlowTexture(), transparent: true, opacity: 0.75, depthWrite: false }),
-      bay: new MeshStandardMaterial({ color: "#03070f", roughness: 0.9 }),
-      flap: new MeshStandardMaterial({ color: "#0d1830", metalness: 0.2, roughness: 0.15, transparent: true, opacity: 0.8, envMapIntensity: 1.5 }),
+      ledStrip: flatMaterial(PALETTE.surface),
+      edge: flatMaterial(S.accent),
+      led: new MeshBasicMaterial({ color: PALETTE.surface, toneMapped: false }),
+      tag: flatMaterial(PALETTE.surface),
+      shadow: new MeshBasicMaterial({ color: PALETTE.ink, alphaMap: getGlowTexture(), transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false }),
+      bay: new MeshStandardMaterial({ color: S.recess, roughness: 0.9 }),
+      flap: new MeshStandardMaterial({ color: S.recess, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.7, envMapIntensity: 1.2 }),
       critHalo: new MeshBasicMaterial({
         map: getGlowTexture(),
-        color: PALETTE.alert.clone().multiplyScalar(1.6),
+        color: PALETTE.alert,
         transparent: true,
         opacity: 0,
-        blending: AdditiveBlending,
         depthWrite: false,
         toneMapped: false,
       }),
-      xrayEdges: new LineBasicMaterial({ color: PALETTE.cyan.clone().multiplyScalar(1.6), transparent: true, opacity: 0, toneMapped: false }),
-      pcb: new MeshStandardMaterial({ color: "#0c3b3a", roughness: 0.5, metalness: 0.2, emissive: "#06302c", emissiveIntensity: 0.6 }),
-      chip: new MeshStandardMaterial({ color: "#101318", roughness: 0.4, metalness: 0.5 }),
+      xrayEdges: new LineBasicMaterial({ color: PALETTE.primary, transparent: true, opacity: 0, toneMapped: false }),
+      pcb: new MeshStandardMaterial({ color: PALETTE.primary, roughness: 0.55, metalness: 0.1 }),
+      chip: new MeshStandardMaterial({ color: PALETTE.ink, roughness: 0.4, metalness: 0.4 }),
     };
     // getXray yalnızca varlığıyla (saydam malzeme gerekip gerekmediği) önemlidir
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -623,11 +615,11 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
   // Sabit örnekler: renkler, fiyat etiketleri, tuşlar
   useLayoutEffect(() => {
     const c = new Color();
-    const white = new Color("#ffffff");
+    const white = PALETTE.surface;
     S.rows.forEach((kind, row) => {
       for (let lane = 0; lane < S.lanes; lane++) {
-        const base = new Color(ROW_COLORS[kind][(lane + row * 2) % ROW_COLORS[kind].length]);
-        const label = base.clone().lerp(white, 0.7);
+        const base = new Color(S.products[(lane + row * 2) % S.products.length]);
+        const label = base.clone().lerp(white, 0.72);
         for (let k = 0; k < S.slots; k++) {
           for (const p of PARTS[kind]) {
             const mesh = meshes[p.key];
@@ -669,8 +661,8 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
 
   // Kare başına yeniden kullanılan nesneler
   const tmp = useMemo(
-    () => ({ M: new Matrix4(), P: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3(), c: new Color() }),
-    [],
+    () => ({ M: new Matrix4(), P: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3(), c: new Color(), ledOk: new Color(S.led) }),
+    [S.led],
   );
 
   useFrame((frame) => {
@@ -798,11 +790,11 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
         coil.setMatrixAt(maps.coilBase[row] + lane, M);
       }
 
-      // durum LED'i: dolu = camgöbeği, azalıyor = amber, kritik = pembe yanıp söner
+      // durum LED'i: dolu = vurgu rengi, azalıyor = amber, kritik = kırmızı yanıp söner
       const blinkOn = reduced || Math.sin(time * 18) > -0.2;
-      if (display <= 1) tmp.c.copy(PALETTE.alert).multiplyScalar(blinkOn ? 2.6 : 0.5);
-      else if (display === 2) tmp.c.set("#ffb020").multiplyScalar(1.8);
-      else tmp.c.copy(PALETTE.cyan).multiplyScalar(1.8);
+      if (display <= 1) tmp.c.copy(blinkOn ? PALETTE.alert : PALETTE.clayShade);
+      else if (display === 2) tmp.c.copy(PALETTE.warn);
+      else tmp.c.copy(tmp.ledOk);
       meshes.led?.setColorAt(i, tmp.c);
       M.makeTranslation(x + 0.1 * L.u, y - 0.018 * L.u, L.railZ);
       meshes.led?.setMatrixAt(i, M);
@@ -814,13 +806,13 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
       if (key === "led" && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
 
-    // kritik şeridin arkasındaki pembe parıltı
+    // kritik şeridin arkasındaki kırmızı leke (aydınlık arka duvarda okunur)
     if (critHalo.current && st.crit >= 0) {
       const row = Math.floor(st.crit / S.lanes);
       critHalo.current.position.set(L.laneX(st.crit % S.lanes), L.trayY(row) + 0.17 * S.productScale, L.zFront - 0.35 * S.productScale);
       const critOn = shown[st.crit] <= 1;
       const pulse = reduced ? 1 : 0.6 + 0.4 * Math.sin(time * 9);
-      m.critHalo.opacity = critOn ? 0.55 * pulse * (0.3 + 0.7 * w) : 0;
+      m.critHalo.opacity = critOn ? 0.5 * pulse * (0.3 + 0.7 * w) : 0;
     }
 
     // terminal: satış sırasında "ödeme onaylandı" (yumuşak açılıp kapanır)
@@ -829,7 +821,7 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
     flash.current = st.vend >= 0 && t > f0 && t < f1 ? Math.min(1, (t - f0) / 0.15, (f1 - t) / 0.3) : 0;
 
     // iç aydınlatma durağa yaklaştıkça açılır
-    m.back.color.setScalar(0.45 + 0.55 * w);
+    m.back.color.setScalar(0.74 + 0.26 * w);
 
     // kolondaki ekran yalnızca değişince yeniden çizilir
     if (S.column.screen) {
@@ -867,22 +859,19 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
       <mesh position={[winCX, H / 2, -D / 2 + S.back / 2]} material={m.body}>
         <boxGeometry args={[winW + 0.04, H - 0.02, S.back]} />
       </mesh>
-      {/* sol yan yüz: iç panel + ön kenarda ışık çizgisi */}
+      {/* sol yan yüz: iç panel + ön kenarda ince çıta */}
       <mesh position={[-W / 2 - 0.002, H / 2 + 0.05 * u, -0.04 * u]} rotation-y={-Math.PI / 2} material={m.inset}>
         <planeGeometry args={[D - 0.3 * u, H - 0.7 * u]} />
       </mesh>
       <mesh position={[-W / 2 - 0.004, H / 2, D / 2 - 0.08 * u]} material={m.edge}>
         <boxGeometry args={[0.006, H - 0.4 * u, 0.012]} />
       </mesh>
-      {/* ayak / zemin ışığı */}
+      {/* ayak (süpürgelik) */}
       <mesh position={[0, 0.035, 0]} material={m.rail}>
         <boxGeometry args={[W - 0.06, 0.07, D - 0.06]} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.003, D / 2 + 0.06]} material={m.edge}>
-        <planeGeometry args={[W * 0.92, 0.012]} />
-      </mesh>
 
-      {/* ---------------------------------------------------------- üst ışıklı pano */}
+      {/* ---------------------------------------------------------- üst pano */}
       <mesh position={[0, H - S.top / 2, D / 2 + 0.003]} material={m.header}>
         <planeGeometry args={[headerW, headerH]} />
       </mesh>
@@ -933,7 +922,7 @@ export function SpiralMachine({ spec = STOCK_SPEC, getWeight, getActivity, getXr
         </mesh>
       )}
 
-      {/* cam + yansımalar + açıklığın ışıklı kenarı */}
+      {/* cam + yansımalar + açıklığın çerçevesi */}
       <mesh position={[winCX, winCY, L.glassZ]} material={m.glass}>
         <planeGeometry args={[winW, winH]} />
       </mesh>

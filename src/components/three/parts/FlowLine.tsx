@@ -5,20 +5,21 @@ import { useFrame } from "@react-three/fiber";
 import { CatmullRomCurve3, InstancedMesh, Object3D, SphereGeometry, TubeGeometry, Vector3 } from "three";
 import type { Vec3 } from "@/content/site.config";
 import { useQuality } from "../quality";
-import { glowMaterial } from "./shared";
+import { HEX } from "../palette";
+import { flatMaterial } from "./shared";
 
 /**
- * Veri hattı: noktalardan geçen ince, ışıyan bir tüp ve içinde akan ışık paketleri.
- * Logodaki kapsül çizgilerin "akan veri" hali. Paket konumları önceden örneklenmiş
- * bir tablodan okunur (her karede eğri hesabı yapılmaz).
+ * Veri hattı: noktalardan geçen ince bir çizgi (tüp) ve üzerinde akan veri paketleri.
+ * Aydınlık sahnede vurgu rengiyle, düz (ışımasız) çizilir: teknik çizimdeki bir bağlantı hattı gibi.
+ * Paket konumları önceden örneklenmiş bir tablodan okunur (her karede eğri hesabı yapılmaz).
  *
  * - `getIntensity`: (isteğe bağlı) 0–1; hattın o anki görünürlüğü (ör. durak ağırlığı)
  */
 export function FlowLine({
   points,
   radius = 0.012,
-  color = "#00B3FF",
-  packetColor = "#00E4FC",
+  color = HEX.primary,
+  packetColor = HEX.primary,
   packets = 12,
   packetSize = 0.03,
   speed = 0.08,
@@ -38,9 +39,9 @@ export function FlowLine({
   const { reduced } = useQuality();
   const curve = useMemo(() => new CatmullRomCurve3(points.map((p) => new Vector3(...p)), false, "centripetal"), [points]);
   const tube = useMemo(() => new TubeGeometry(curve, Math.max(32, points.length * 24), radius, 6, false), [curve, points.length, radius]);
-  const tubeMat = useMemo(() => glowMaterial(color, 1.2, tubeOpacity), [color, tubeOpacity]);
+  const tubeMat = useMemo(() => flatMaterial(color, tubeOpacity), [color, tubeOpacity]);
   const packetGeo = useMemo(() => new SphereGeometry(packetSize, 10, 8), [packetSize]);
-  const packetMat = useMemo(() => glowMaterial(packetColor, 3), [packetColor]);
+  const packetMat = useMemo(() => flatMaterial(packetColor), [packetColor]);
 
   // Eğri boyunca eşit aralıklı 512 örnek (yay uzunluğuna göre)
   const lut = useMemo(() => curve.getSpacedPoints(511), [curve]);

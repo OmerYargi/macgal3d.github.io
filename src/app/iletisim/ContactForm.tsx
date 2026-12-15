@@ -8,6 +8,12 @@ import { ContactSuccess } from "./ContactSuccess";
 
 const initial: ContactState = { status: "idle" };
 
+/** Girdi ve metin alanı ortak görünümü: beyaz yüzey, ince çerçeve; odakta vurgu rengi, hatada uyarı rengi */
+const control =
+  "w-full rounded-btn border border-ink/50 bg-surface px-4 py-3 text-ink transition-[border-color,box-shadow] placeholder:text-muted focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none aria-invalid:border-alert aria-invalid:focus:ring-alert/20";
+const labelCls = "mb-2 block text-sm font-medium text-ink";
+const errorCls = "mt-1.5 text-sm text-alert";
+
 type FieldName = keyof NonNullable<ContactState["fieldErrors"]>;
 
 export function ContactForm() {
@@ -38,8 +44,8 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
     const err = state.fieldErrors?.[name];
     return (
       <div>
-        <label htmlFor={name} className="mb-2 block text-heading">
-          {label} <span className="text-primary">*</span>
+        <label htmlFor={name} className={labelCls}>
+          {label} <span className="text-alert">*</span>
         </label>
         <input
           id={name}
@@ -51,10 +57,10 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
           aria-invalid={!!err}
           aria-describedby={err ? `${name}-error` : undefined}
           autoComplete={name === "firstName" ? "given-name" : name === "lastName" ? "family-name" : name === "email" ? "email" : "off"}
-          className="w-full rounded-md border border-line bg-[#f5f6fa] px-6 py-3.5 text-heading placeholder:text-body/70 focus:border-blue focus:bg-white focus:outline-none aria-invalid:border-primary"
+          className={control}
         />
         {err && (
-          <p id={`${name}-error`} className="mt-1.5 text-sm text-primary">
+          <p id={`${name}-error`} className={errorCls}>
             {err}
           </p>
         )}
@@ -65,7 +71,7 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
   const msgErr = state.fieldErrors?.message;
 
   return (
-    <form action={action} onSubmit={stamp} noValidate className="relative space-y-6">
+    <form action={action} onSubmit={stamp} noValidate className="relative space-y-5">
       <input ref={startedAt} type="hidden" name="startedAt" defaultValue="" />
       {/* Honeypot — insanlar görmez, botlar doldurur */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -73,7 +79,7 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2">
         {field("firstName", "İsim", "Bir isim girin")}
         {field("lastName", "Soyisim", "Bir soyisim girin")}
         {field("email", "E-posta Adresi", "E-posta adresinizi girin", "email")}
@@ -81,8 +87,8 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
       </div>
 
       <div>
-        <label htmlFor="message" className="mb-2 block text-heading">
-          Mesajınız <span className="text-primary">*</span>
+        <label htmlFor="message" className={labelCls}>
+          Mesajınız <span className="text-alert">*</span>
         </label>
         <textarea
           id="message"
@@ -93,10 +99,10 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
           placeholder="Mesajınızı buraya yazın"
           aria-invalid={!!msgErr}
           aria-describedby={msgErr ? "message-error" : undefined}
-          className="w-full rounded-md border border-line bg-[#f5f6fa] px-6 py-4 text-heading placeholder:text-body/70 focus:border-blue focus:bg-white focus:outline-none aria-invalid:border-primary"
+          className={`${control} resize-y`}
         />
         {msgErr && (
-          <p id="message-error" className="mt-1.5 text-sm text-primary">
+          <p id="message-error" className={errorCls}>
             {msgErr}
           </p>
         )}
@@ -104,14 +110,14 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
 
       <p className="text-sm leading-6">
         Formu göndererek kişisel verilerinizin talebinizi yanıtlamak amacıyla işlenmesine ilişkin{" "}
-        <Link href="/gizlilik-politikasi/" className="text-blue underline underline-offset-2">
+        <Link href="/gizlilik-politikasi/" className="link">
           Gizlilik Politikası
         </Link>
         &apos;nı okuduğunuzu kabul etmiş olursunuz.
       </p>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-md bg-primary/10 px-4 py-3 text-sm text-primary-dark">
+        <p role="alert" className="rounded-btn border border-alert/30 bg-surface px-4 py-3 text-sm text-alert">
           {state.message}
         </p>
       )}
@@ -119,7 +125,7 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
       <button
         type="submit"
         disabled={pending}
-        className="btn bg-blue px-7 py-3.5 text-white hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+        className="btn-primary disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? "Gönderiliyor…" : "Mesajınızı Gönderin"}
         <Send aria-hidden="true" className="size-4" />

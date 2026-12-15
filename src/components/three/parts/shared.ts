@@ -1,34 +1,52 @@
 "use client";
 
-import { CanvasTexture, Color, MeshBasicMaterial, AdditiveBlending, type ColorRepresentation } from "three";
+import { CanvasTexture, Color, MeshBasicMaterial, type ColorRepresentation } from "three";
 import { MARK_STROKE, MARK_STROKES, MARK_VIEWBOX } from "@/lib/brand-mark";
+import { PALETTE } from "../palette";
 
-/** Tek seferlik üretilen radyal ışık lekesi dokusu (zemin parıltıları, haleler). 64x64, ~0 KB. */
-let glowTex: CanvasTexture | null = null;
-export function getGlowTexture() {
-  if (glowTex) return glowTex;
+function radialTexture(stops: readonly [number, number][]) {
   const size = 64;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.35, "rgba(255,255,255,0.35)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
+  for (const [at, alpha] of stops) g.addColorStop(at, `rgba(255,255,255,${alpha})`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
-  glowTex = new CanvasTexture(canvas);
+  return new CanvasTexture(canvas);
+}
+
+/** Tek seferlik üretilen radyal leke dokusu (raf içi küçük gölgeler, uyarı lekesi). 64x64, ~0 KB. */
+let glowTex: CanvasTexture | null = null;
+export function getGlowTexture() {
+  glowTex ??= radialTexture([
+    [0, 1],
+    [0.35, 0.35],
+    [1, 0],
+  ]);
   return glowTex;
 }
 
+/** Zemin temas gölgesi dokusu: ortada dolgun, kenara doğru uzun ve yumuşak geçiş */
+let shadowTex: CanvasTexture | null = null;
+export function getShadowTexture() {
+  shadowTex ??= radialTexture([
+    [0, 1],
+    [0.3, 0.72],
+    [0.6, 0.26],
+    [0.85, 0.05],
+    [1, 0],
+  ]);
+  return shadowTex;
+}
+
 /**
- * Işıyan (bloom'a giren) malzeme. `boost` > 1 değerleri renk sınırını aşar ve
- * yalnızca bu yüzeyler parlar (Bloom eşiği 0.9).
+ * Düz (ışıktan etkilenmeyen) renk malzemesi: veri hatları, ince çizgiler, ekran dolguları.
+ * Aydınlık stüdyoda "ışıma" yoktur; renk ekranda tam olarak verildiği gibi görünür.
  */
-export function glowMaterial(color: ColorRepresentation, boost = 2, opacity = 1) {
-  const c = new Color(color).multiplyScalar(boost);
+export function flatMaterial(color: ColorRepresentation, opacity = 1) {
   return new MeshBasicMaterial({
-    color: c,
+    color: new Color(color),
     toneMapped: false,
     transparent: opacity < 1,
     opacity,
@@ -36,15 +54,17 @@ export function glowMaterial(color: ColorRepresentation, boost = 2, opacity = 1)
   });
 }
 
-/** Saydam, toplamsal (additive) hale malzemesi */
-export function haloMaterial(color: ColorRepresentation, opacity = 0.6) {
+/**
+ * Zemin temas gölgesi malzemesi (mürekkep rengi, yumuşak kenarlı). Gölge haritası (shadow map)
+ * kullanılmaz: her nesnenin altına tek bir saydam düzlem konur — telefonda da bedavaya yakındır.
+ */
+export function shadowMaterial(opacity = 0.3) {
   return new MeshBasicMaterial({
-    color,
-    map: getGlowTexture(),
+    color: PALETTE.ink,
+    map: getShadowTexture(),
     transparent: true,
     opacity,
     depthWrite: false,
-    blending: AdditiveBlending,
     toneMapped: false,
   });
 }

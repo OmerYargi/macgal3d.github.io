@@ -96,26 +96,22 @@ export function CookieConsent() {
           role="dialog"
           aria-live="polite"
           aria-label="Çerez tercihleri"
-          className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-3xl rounded-2xl border border-line bg-white p-5 shadow-soft sm:inset-x-6 sm:bottom-6 sm:p-6"
+          className="fixed inset-x-3 bottom-3 z-[70] max-w-[34rem] rounded-card border border-line bg-surface p-5 shadow-float sm:inset-x-auto sm:bottom-6 sm:left-6 sm:p-6"
         >
-          <p className="text-sm leading-6 text-heading">
+          <p className="text-sm leading-6 text-body">
             Sitemizin düzgün çalışması için zorunlu çerezler kullanıyoruz. Ziyaret istatistiklerini anonim olarak ölçmek
             için onayınızla Google Analytics çerezleri kullanılır. Ayrıntılar için{" "}
-            <Link href="/cerez-politikasi/" className="text-blue underline underline-offset-2">
+            <Link href="/cerez-politikasi/" className="link">
               Çerez Politikası
             </Link>
             &apos;nı inceleyebilirsiniz.
           </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={() => decide("denied")}
-              className="btn border border-line px-6 py-3 text-heading normal-case hover:bg-soft"
-            >
-              Yalnızca zorunlu
-            </button>
-            <button type="button" onClick={() => decide("granted")} className="btn-primary px-6 py-3 normal-case">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <button type="button" onClick={() => decide("granted")} className="btn-primary sm:order-2">
               Kabul et
+            </button>
+            <button type="button" onClick={() => decide("denied")} className="btn-secondary">
+              Yalnızca zorunlu
             </button>
           </div>
         </div>

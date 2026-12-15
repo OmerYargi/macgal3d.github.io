@@ -4,8 +4,8 @@ import { createContext, useContext } from "react";
 
 /**
  * Cihaz kalite seviyesi.
- * - high: masaüstü / güçlü cihaz → bloom, daha fazla parçacık, DPR ≤ 1.75
- * - low : telefon / zayıf cihaz / veri tasarrufu → efekt yok, az parçacık, DPR ≤ 1.25
+ * - high: masaüstü / güçlü cihaz → daha fazla nokta ve veri paketi, DPR ≤ 1.75
+ * - low : telefon / zayıf cihaz / veri tasarrufu → az nokta ve paket, DPR ≤ 1.25
  * PerformanceMonitor kare hızı düşerse çalışma anında "low"a geçirir.
  */
 export type Tier = "high" | "low";
@@ -24,8 +24,8 @@ export function detectTier(): Tier {
 
 /** Seviyeye göre sayılar — tek yerden ayarlanır */
 export const BUDGET = {
-  high: { stars: 1400, fleet: 460, packets: 70, dpr: [1, 1.75] as [number, number] },
-  low: { stars: 450, fleet: 180, packets: 28, dpr: [1, 1.25] as [number, number] },
+  high: { fleet: 460, packets: 70, dpr: [1, 1.75] as [number, number] },
+  low: { fleet: 180, packets: 28, dpr: [1, 1.25] as [number, number] },
 } as const;
 
 export type QualityState = { tier: Tier; reduced: boolean; portrait: boolean };

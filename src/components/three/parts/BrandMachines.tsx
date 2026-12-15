@@ -4,19 +4,36 @@ import { useMemo } from "react";
 import type { ThreeElements } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { CanvasTexture, LatheGeometry, MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, Vector2 } from "three";
+import { HEX, PALETTE } from "../palette";
 import { HERO_SPEC, SpiralMachine, terminalOf, type MachineSpec } from "./SpiralMachine";
 import { PaymentTerminal } from "./PaymentTerminal";
-import { glowMaterial } from "./shared";
+import { flatMaterial } from "./shared";
 
 /*
  * Entegrasyon durağındaki "farklı marka" otomatları. Hiçbiri gerçek bir markanın ürününü taklit etmez:
- * gövde rengi, oranı, raf düzeni ve pano rengi farklı genel otomat tipleridir; panolarda logo/yazı yoktur
- * (MOBVEND logosu da yoktur — bunlar MOBVEND'in değil, üçüncü taraf üreticilerin otomatlarını temsil eder).
- * Ortak nokta: hepsinde ışıyan MOBVEND ödeme terminali vardır.
+ * oranı ve raf düzeni farklı genel otomat tipleridir; panolarda logo/yazı yoktur (MOBVEND logosu da
+ * yoktur — bunlar MOBVEND'in değil, üçüncü taraf üreticilerin otomatlarını temsil eder).
+ *
+ * Hepsi "kil maket" gibi tek ton açık renktedir; üzerlerindeki tek renkli parça MOBVEND ödeme
+ * terminalidir: "hangi marka olursa olsun, değişmeyen şey terminal".
  */
+
+/** Kil maket görünümü: gövde, vitrin ve ürünler aynı açık ton ailesinden */
+const CLAY_LOOK = {
+  body: HEX.clay,
+  inset: HEX.clayShade,
+  trim: HEX.clayShade,
+  recess: HEX.steel,
+  accent: HEX.steel,
+  interior: [HEX.surface, HEX.clay],
+  products: HEX.productsClay,
+  led: HEX.steel,
+  header: { color: HEX.clayShade, mark: false },
+} as const;
 
 const lite = (s: Partial<MachineSpec>): MachineSpec => ({
   ...HERO_SPEC,
+  ...CLAY_LOOK,
   alerts: false,
   vend: false,
   lite: true,
@@ -24,7 +41,7 @@ const lite = (s: Partial<MachineSpec>): MachineSpec => ({
   ...s,
 });
 
-/** Dar atıştırmalık otomatı — gümüş gövde, kırmızı pano */
+/** Dar atıştırmalık otomatı */
 export const SNACK_SPEC = lite({
   width: 0.95,
   height: 1.95,
@@ -36,14 +53,10 @@ export const SNACK_SPEC = lite({
   lanes: 4,
   productScale: 0.55,
   coilFront: 0.1,
-  body: "#8d97a8",
-  inset: "#a7b0bf",
-  accent: "#e9f2ff",
-  header: { colors: ["#6d0c18", "#c3202f", "#ff5a4f"], mark: false },
   column: { terminal: [1.22, 0.85], slot: 0.9, coin: 0.78 },
 });
 
-/** Geniş çift gövdeli otomat — koyu antrasit, turuncu pano */
+/** Geniş çift gövdeli otomat — sıradaki tek koyu ton (ritim için bir kademe koyu kil) */
 export const DOUBLE_SPEC = lite({
   width: 1.6,
   height: 1.95,
@@ -55,14 +68,14 @@ export const DOUBLE_SPEC = lite({
   lanes: 7,
   productScale: 0.55,
   coilFront: 0.1,
-  body: "#262a33",
-  inset: "#343a46",
-  accent: "#ffb26b",
-  header: { colors: ["#6b2a00", "#e06a00", "#ffb040"], mark: false },
+  body: HEX.clayShade,
+  inset: HEX.steel,
+  trim: HEX.steel,
+  header: { color: HEX.steel, mark: false },
   column: { screen: [1.56, 0.2, 0.13], terminal: [1.24, 0.9], keypad: [0.98, 0.5], slot: 0.82, coin: 0.7 },
 });
 
-/** Kombi otomat (içecek + atıştırmalık) — beyaz gövde, yeşil pano */
+/** Kombi otomat (içecek + atıştırmalık) */
 export const COMBO_SPEC = lite({
   width: 1.1,
   height: 2.05,
@@ -74,14 +87,10 @@ export const COMBO_SPEC = lite({
   lanes: 5,
   productScale: 0.52,
   coilFront: 0.1,
-  body: "#d7dde6",
-  inset: "#eef2f7",
-  accent: "#bff7d4",
-  header: { colors: ["#0a4d2a", "#16a34a", "#4ade80"], mark: false },
   column: { screen: [1.66, 0.2, 0.13], terminal: [1.3, 0.9], slot: 0.9, coin: 0.78 },
 });
 
-/** Masaüstü otomat (tezgâh üstü), bir dolabın üzerinde — mor pano */
+/** Masaüstü otomat (tezgâh üstü), bir dolabın üzerinde */
 export const TABLETOP_SPEC = lite({
   width: 0.6,
   height: 0.8,
@@ -96,36 +105,28 @@ export const TABLETOP_SPEC = lite({
   slots: 4,
   productScale: 0.42,
   coilFront: 0.07,
-  body: "#2b2140",
-  inset: "#3a2d57",
-  accent: "#d8c8ff",
-  header: { colors: ["#2e0f5c", "#6d28d9", "#a78bfa"], mark: false },
   column: { terminal: [0.46, 0.62], slot: 0.28, coin: 0.2 },
 });
 export const TABLETOP_STAND = 0.62;
 
 /* -------------------------------------------------------------------------- */
-/*  Kahve otomatı (spiral yok): büyük ışıklı ön görsel, dokunmatik ekran, bardak bölmesi */
+/*  Kahve otomatı (spiral yok): büyük ön görsel, dokunmatik ekran, bardak bölmesi        */
 /* -------------------------------------------------------------------------- */
 
 export const COFFEE = { width: 0.72, height: 1.9, depth: 0.66 };
 /** Terminalin kahve otomatı merkezine göre konumu */
 export const COFFEE_TERMINAL: [number, number, number] = [0.2, 1.08, COFFEE.depth / 2 + 0.03];
 
-/** Ön panel görseli: sıcak gradyan, buhar kıvrımları ve bardak silüeti (metin yok) */
+/** Ön panel görseli: kil tonunda bardak silüeti ve buhar kıvrımları (metin yok) */
 function makeCoffeeArt() {
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 360;
   const ctx = c.getContext("2d")!;
-  const g = ctx.createLinearGradient(0, 0, 0, c.height);
-  g.addColorStop(0, "#2a140a");
-  g.addColorStop(0.55, "#6b3415");
-  g.addColorStop(1, "#c7742c");
-  ctx.fillStyle = g;
+  ctx.fillStyle = HEX.clayShade;
   ctx.fillRect(0, 0, c.width, c.height);
   // bardak
-  ctx.fillStyle = "#f6efe6";
+  ctx.fillStyle = HEX.surface;
   ctx.beginPath();
   ctx.moveTo(78, 200);
   ctx.lineTo(178, 200);
@@ -133,15 +134,15 @@ function makeCoffeeArt() {
   ctx.lineTo(90, 300);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#3b1d0d";
+  ctx.fillStyle = HEX.steel;
   ctx.fillRect(78, 196, 100, 10);
-  ctx.strokeStyle = "#f6efe6";
+  ctx.strokeStyle = HEX.surface;
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(182, 238, 20, -Math.PI / 2, Math.PI / 2);
   ctx.stroke();
   // buhar
-  ctx.strokeStyle = "rgba(255,240,225,0.7)";
+  ctx.globalAlpha = 0.75;
   ctx.lineWidth = 7;
   ctx.lineCap = "round";
   for (const x of [104, 128, 152]) {
@@ -150,11 +151,7 @@ function makeCoffeeArt() {
     ctx.bezierCurveTo(x - 18, 150, x + 18, 120, x, 86);
     ctx.stroke();
   }
-  const gloss = ctx.createLinearGradient(0, 0, c.width, c.height);
-  gloss.addColorStop(0, "rgba(255,255,255,0.18)");
-  gloss.addColorStop(0.4, "rgba(255,255,255,0)");
-  ctx.fillStyle = gloss;
-  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalAlpha = 1;
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   return t;
@@ -164,15 +161,15 @@ export function CoffeeMachine(props: ThreeElements["group"]) {
   const { width: W, height: H, depth: D } = COFFEE;
   const m = useMemo(
     () => ({
-      body: new MeshStandardMaterial({ color: "#17120f", metalness: 0.5, roughness: 0.35, envMapIntensity: 1.2 }),
-      trim: new MeshStandardMaterial({ color: "#b9c0cc", metalness: 0.95, roughness: 0.22, envMapIntensity: 1.5 }),
+      body: new MeshStandardMaterial({ color: PALETTE.clay, metalness: 0.15, roughness: 0.55, envMapIntensity: 0.9 }),
+      trim: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.9, roughness: 0.25, envMapIntensity: 1.2 }),
       art: new MeshBasicMaterial({ map: makeCoffeeArt(), toneMapped: false }),
-      screen: new MeshBasicMaterial({ color: "#1c2b44", toneMapped: false }),
-      screenGlow: glowMaterial("#ffc58a", 1.2, 0.9),
-      bay: new MeshStandardMaterial({ color: "#050403", roughness: 0.9 }),
-      warm: glowMaterial("#ffb066", 1.8),
-      cup: new MeshStandardMaterial({ color: "#f3ede6", roughness: 0.5 }),
-      grill: new MeshStandardMaterial({ color: "#2a2f38", metalness: 0.8, roughness: 0.35 }),
+      screen: flatMaterial(PALETTE.steel),
+      screenGlow: flatMaterial(PALETTE.surface, 0.9),
+      bay: new MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.9 }),
+      warm: flatMaterial(PALETTE.surface),
+      cup: new MeshStandardMaterial({ color: PALETTE.surface, roughness: 0.5 }),
+      grill: new MeshStandardMaterial({ color: PALETTE.clayShade, metalness: 0.3, roughness: 0.45 }),
     }),
     [],
   );
@@ -241,7 +238,7 @@ export function CoffeeMachine(props: ThreeElements["group"]) {
 
 /** Masaüstü otomat + altındaki dolap */
 export function TabletopMachine(props: ThreeElements["group"]) {
-  const body = useMemo(() => new MeshStandardMaterial({ color: "#1d1830", metalness: 0.5, roughness: 0.4, envMapIntensity: 1.1 }), []);
+  const body = useMemo(() => new MeshStandardMaterial({ color: PALETTE.clayShade, metalness: 0.15, roughness: 0.55, envMapIntensity: 0.9 }), []);
   const S = TABLETOP_SPEC;
   return (
     <group {...props}>

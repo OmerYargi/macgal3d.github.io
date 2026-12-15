@@ -3,9 +3,11 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
-import { Group, MeshBasicMaterial, MeshStandardMaterial } from "three";
+import type { Group, Mesh } from "three";
+import { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import { world } from "@/content/site.config";
-import { glowMaterial, haloMaterial } from "../parts/shared";
+import { ContactShadow } from "../parts/ContactShadow";
+import { flatMaterial } from "../parts/shared";
 import { PALETTE } from "../palette";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
@@ -17,25 +19,26 @@ const RADIUS = 1.65;
 type Mats = { body: MeshStandardMaterial; dark: MeshStandardMaterial; glow: MeshBasicMaterial; term: MeshBasicMaterial; soft: MeshBasicMaterial };
 
 /**
- * Durak 7 — Uygulama alanları: döner tabla üzerinde 6 prosedürel silüet
+ * Durak 7 — Uygulama alanları: beyaz bir döner tabla üzerinde 6 prosedürel "kil maket"
  * (otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası).
- * Her birinde ışıyan küçük bir MOBVEND terminali vardır. Sıra site.config.ts'deki listeyle aynıdır.
+ * Her birinde vurgu mavisi küçük bir MOBVEND terminali vardır: maketlerdeki tek renk odur.
+ * Sıra site.config.ts'deki listeyle aynıdır.
  */
 export function ApplicationsStop() {
   const group = useStopGroup(I, 1.4);
   const table = useRef<Group>(null);
+  const shadow = useRef<Mesh>(null);
   const { reduced } = useQuality();
 
-  const mats = useMemo<Mats & { disc: MeshStandardMaterial; rim: MeshBasicMaterial; halo: MeshBasicMaterial }>(
+  const mats = useMemo<Mats & { disc: MeshStandardMaterial; rim: MeshBasicMaterial }>(
     () => ({
-      body: new MeshStandardMaterial({ color: PALETTE.bodyLight, metalness: 0.5, roughness: 0.35, envMapIntensity: 1.2 }),
-      dark: new MeshStandardMaterial({ color: "#0b1530", metalness: 0.4, roughness: 0.5, emissive: PALETTE.navy, emissiveIntensity: 0.8 }),
-      glow: glowMaterial(PALETTE.sky, 1.6),
-      term: glowMaterial(PALETTE.cyan, 2.8),
-      soft: glowMaterial(PALETTE.blue, 1.2, 0.8),
-      disc: new MeshStandardMaterial({ color: "#0d1830", metalness: 0.7, roughness: 0.25, envMapIntensity: 1.4 }),
-      rim: glowMaterial(PALETTE.cyan, 2),
-      halo: haloMaterial(PALETTE.sky, 0.5),
+      body: new MeshStandardMaterial({ color: PALETTE.clay, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.9 }),
+      dark: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.8 }),
+      glow: flatMaterial(PALETTE.ink),
+      term: flatMaterial(PALETTE.primary),
+      soft: flatMaterial(PALETTE.primaryOnDark, 0.85),
+      disc: new MeshStandardMaterial({ color: PALETTE.surface, metalness: 0, roughness: 0.8, envMapIntensity: 0.6 }),
+      rim: flatMaterial(PALETTE.ink, 0.2),
     }),
     [],
   );
@@ -46,21 +49,20 @@ export function ApplicationsStop() {
       if (!reduced) table.current.rotation.y += delta * 0.16;
       table.current.scale.setScalar(0.6 + 0.4 * w);
     }
+    shadow.current?.scale.setScalar(0.6 + 0.4 * w);
   });
 
   const items = [VendingMini, CarWash, EvCharger, Coffee, WaterFill, TipPoint];
 
   return (
     <group ref={group} position={[...world.anchors.turntable]}>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} material={mats.halo}>
-        <planeGeometry args={[7, 7]} />
-      </mesh>
+      <ContactShadow ref={shadow} size={[7.6, 7.6]} opacity={0.3} />
       <group ref={table}>
         <mesh position={[0, 0.05, 0]} material={mats.disc}>
           <cylinderGeometry args={[2.4, 2.45, 0.1, 96]} />
         </mesh>
         <mesh position={[0, 0.102, 0]} rotation-x={-Math.PI / 2} material={mats.rim}>
-          <ringGeometry args={[2.32, 2.36, 128]} />
+          <ringGeometry args={[2.3, 2.312, 128]} />
         </mesh>
         {items.map((Item, i) => {
           const a = (i / items.length) * Math.PI * 2;

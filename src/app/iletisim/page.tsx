@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Mail, MapPin, MessageCircleQuestion, Navigation, Phone } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { MapEmbed } from "@/components/ui/MapEmbed";
+import { SectionHead } from "@/components/ui/Section";
 import { site } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
 
@@ -37,40 +38,37 @@ export default function ContactPage() {
     <>
       <PageHero title="İletişim" crumb="İletişim" />
 
-      <section className="bg-soft pb-24">
+      <section className="section-y">
         <div className="container-x">
-          <div className="mx-auto max-w-3xl pt-10 text-center">
-            <h2 className="section-title">Bizimle iletişime geçin</h2>
-            <p className="mt-6 text-lg">
-              Sorularınız, projeleriniz, teknik destek veya iş birliği talepleriniz için bize ulaşabilirsiniz.
-            </p>
-          </div>
-          <div className="mt-16 grid gap-6 md:grid-cols-3">
+          <SectionHead
+            title="Bizimle iletişime geçin"
+            text="Sorularınız, projeleriniz, teknik destek veya iş birliği talepleriniz için bize ulaşabilirsiniz."
+          />
+
+          {/* Adres · telefon · e-posta: kart yerine ince çizgili üç sütun */}
+          <ul className="section-gap grid border-t border-line-strong md:grid-cols-3 md:gap-x-8">
             {cards.map((c) => (
-              <div key={c.title} className="flex flex-col items-center rounded-[20px] bg-white p-10 text-center">
-                <h3 className="text-2xl">{c.title}</h3>
-                <p className="mt-5 flex-1 text-lg leading-8">{c.body}</p>
+              <li key={c.title} className="flex flex-col border-b border-line py-7 md:border-b-0 md:pb-0">
+                <h3 className="t-label text-muted">{c.title}</h3>
+                <p className="t-sub mt-4 flex-1 font-normal text-ink">{c.body}</p>
                 <a
                   href={c.cta.href}
                   {...(c.cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="mt-6 inline-flex items-center gap-2 font-heading text-sm font-medium uppercase text-navy hover:text-primary"
+                  className="mt-6 inline-flex items-center gap-2 self-start text-sm font-medium text-ink transition-colors hover:text-primary"
                 >
                   <c.cta.icon aria-hidden="true" className="size-4" />
                   {c.cta.label}
                 </a>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {/* Konum */}
-          <div id="konum" className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-            <div className="flex flex-col rounded-[20px] bg-white p-8 sm:p-10">
-              <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
-                <MapPin aria-hidden="true" className="size-6" />
-              </span>
-              <h3 className="mt-6 text-2xl">Bizi ziyaret edin</h3>
+          <div id="konum" className="section-gap grid gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="card flex flex-col p-7 sm:p-9 lg:col-span-4">
+              <h3 className="t-heading">Bizi ziyaret edin</h3>
               <address className="mt-4 leading-7 not-italic">
-                <strong className="block font-heading font-medium text-heading">{site.name}</strong>
+                <strong className="block font-medium text-ink">{site.name}</strong>
                 {site.address}
               </address>
               <div className="mt-auto flex flex-col gap-3 pt-8">
@@ -78,12 +76,7 @@ export default function ContactPage() {
                   <Navigation aria-hidden="true" className="size-4" />
                   Yol tarifi al
                 </a>
-                <a
-                  href={site.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline w-full bg-white"
-                >
+                <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full">
                   <ExternalLink aria-hidden="true" className="size-4" />
                   Google Haritalar&apos;da aç
                 </a>
@@ -92,43 +85,42 @@ export default function ContactPage() {
             <MapEmbed
               src={site.mapEmbedUrl}
               title={`${site.name} konumu — ${site.address}`}
-              className="h-[340px] sm:h-[420px] lg:h-full lg:min-h-[420px]"
+              className="h-[340px] sm:h-[420px] lg:col-span-8 lg:h-full lg:min-h-[440px]"
             />
           </div>
         </div>
       </section>
 
-      <section className="py-24">
+      <section className="section-y border-t border-line">
         <div className="container-x">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Detaylı Bilgi ve Talepleriniz İçin</h2>
-            <p className="mt-6 text-lg">
-              Sistemlerimiz hakkında merak ettikleriniz, teknik destek veya iş birliği talepleriniz için bize doğrudan
-              yazabilirsiniz.
-            </p>
-          </div>
-          <div className="mx-auto mt-16 max-w-[1140px]">
-            <h3 className="mb-6 text-3xl">İletişim Formu</h3>
-            <ContactForm />
+          <div className="grid gap-x-8 gap-y-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <h2 className="t-title">Detaylı Bilgi ve Talepleriniz İçin</h2>
+              <p className="mt-5 max-w-[30rem] leading-7">
+                Sistemlerimiz hakkında merak ettikleriniz, teknik destek veya iş birliği talepleriniz için bize doğrudan
+                yazabilirsiniz.
+              </p>
+            </div>
+            <div className="lg:col-span-7 lg:col-start-6">
+              <h3 className="t-heading mb-7">İletişim Formu</h3>
+              <ContactForm />
+            </div>
           </div>
 
           {/* SSS ayrı sayfada (/sss/); burada yalnızca yönlendirme */}
           <Link
             href="/sss/"
-            className="group mx-auto mt-20 flex max-w-[1140px] items-center gap-5 rounded-[20px] border border-line bg-soft p-6 transition-colors hover:border-accent/40 hover:bg-white sm:p-7"
+            className="group section-gap flex items-center gap-5 border-y border-line-strong py-6 transition-colors hover:border-ink"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
-              <MessageCircleQuestion aria-hidden="true" className="size-6" />
-            </span>
             <span className="flex-1">
-              <span className="block font-heading text-lg font-medium text-heading">Sıkça sorulan sorulara göz atın</span>
-              <span className="mt-0.5 block text-sm">
+              <span className="t-sub block text-ink">Sıkça sorulan sorulara göz atın</span>
+              <span className="mt-1 block text-sm">
                 Kurulum süresi, sertifikalar, ödeme yöntemleri ve teknik destek hakkında hızlı cevaplar.
               </span>
             </span>
             <ArrowRight
               aria-hidden="true"
-              className="size-5 shrink-0 text-accent transition-transform group-hover:translate-x-1"
+              className="size-5 shrink-0 text-ink transition-transform duration-300 ease-out-expo group-hover:translate-x-1"
             />
           </Link>
         </div>

@@ -9,7 +9,7 @@ export function NavLinks({ items }: { items: readonly { label: string; href: str
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <ul className="flex items-center gap-7">
+    <ul className="flex items-center gap-6 xl:gap-9">
       {items.map((item) => {
         const active = isActive(item.href);
         return (
@@ -17,8 +17,8 @@ export function NavLinks({ items }: { items: readonly { label: string; href: str
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative py-2 font-heading text-[14px] font-medium tracking-wide uppercase transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-cyan after:transition-transform ${
-                active ? "text-white after:scale-x-100" : "text-white/70 after:scale-x-0 hover:text-white hover:after:scale-x-100"
+              className={`relative py-2 text-[0.9375rem] whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-ink after:transition-transform after:duration-300 ${
+                active ? "font-medium text-ink after:scale-x-100" : "text-body after:scale-x-0 hover:text-ink hover:after:scale-x-100"
               }`}
             >
               {item.label}

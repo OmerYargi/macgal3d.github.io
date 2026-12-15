@@ -10,7 +10,7 @@ export function RichText({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         i % 2 ? (
-          <strong key={i} className="font-bold text-heading">
+          <strong key={i} className="font-semibold text-ink">
             {p}
           </strong>
         ) : (

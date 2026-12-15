@@ -14,17 +14,13 @@ export const metadata: Metadata = {
  * Ana sayfa: 3D yolculuk.
  * - <ExperienceLoader/>: sabit 3D tuval (yalnızca istemci, WebGL yoksa statik zemin)
  * - <HomeStops/>: metinler — sunucuda render edilir, tuvalin ÜSTÜNDE akar
+ * - <StopNav/>: sağ kenardaki durak gezgini (ilerleme göstergesi de odur)
  */
 export default function HomePage() {
   return (
-    <div className="relative bg-night">
+    <div className="relative">
       <Loader />
       <ExperienceLoader />
-      {/* Sayfa üstü okuma ilerleme çubuğu (kaydırmaya bağlı, JS'siz) */}
-      <div
-        aria-hidden="true"
-        className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-gradient-to-r from-blue via-sky to-cyan"
-      />
       <StopNav />
       <HomeStops />
     </div>

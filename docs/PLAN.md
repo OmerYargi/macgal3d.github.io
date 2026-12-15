@@ -50,7 +50,6 @@ mobvend-3d/
         palette.ts          site.config renklerinden THREE.Color'lar
         parts/              VendingMachine, PaymentTerminal, MMark3D, DataRail, Backdrop
         stops/              Her durak ayrı bileşen
-        Effects.tsx         Bloom + vinyet (yalnızca yüksek seviye)
       ui/                   Faq, SectionHead, MapEmbed, LazyVideo
       blog/                 PostCard, Callout, Figure
     lib/                    blog.ts, email/, slugify.ts, useReducedMotion.ts
@@ -109,7 +108,7 @@ mobvend-3d/
 | DPR | Yüksek seviye `[1, 1.75]`, düşük seviye `[1, 1.25]`; `PerformanceMonitor` düşürür |
 | Instancing | Ürünler, filo düğümleri, spiraller, grafik çubukları, veri paketleri |
 | Gölge | Yok (gerçek gölge yerine sahte temas gölgesi) |
-| Post-processing | Yalnızca yüksek seviyede Bloom + Vinyet |
+| Post-processing | Yok (K21: aydınlık stüdyo görünümü; bloom + vinyet kaldırıldı) |
 | Reduced motion | `frameloop="demand"`, kamera duraklar arasında anında geçer, boşta animasyon yok |
 
 ---
@@ -125,6 +124,7 @@ mobvend-3d/
 | 4 İnce ayar | Tamam — kamera kadrajları, ışık, mobil logo alanı | Ekran görüntüleriyle |
 | 5 Optimizasyon | Tamam — kalite seviyeleri, hareketi azalt, WebGL'siz yedek, lint | Üretim derlemesinde: sahne hazır 1,3–2,1 sn (masaüstü/mobil), hareketi azalt 1,4 sn, WebGL'siz 0,8 sn |
 | 6 Teslim | Tamam — `README.md` | — |
+| 7 Baştan tasarım (K21, 14.12.2026) | Tamam — "Stüdyo" tasarım dili, ana sayfa + tüm alt sayfalar | typecheck + lint + build temiz; üretim derlemesinde masaüstü 2558×1276, 1280×720, dikey 1024×1366 ve mobil 390×844 ekran görüntüleri. **Yeniden ölçülmedi:** FPS, yükleme süreleri, hareketi azalt modu ve gerçek cihaz |
 
 Ölçüm ortamı notu: FPS ve süreler tek makinede (RTX 3070 Ti, headless Chrome, yerel sunucu) ölçüldü.
 Orta seviye bir telefonda 30 FPS hedefi **gerçek cihazda test edilmedi**; düşük seviye bütçesi bu hedef

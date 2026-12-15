@@ -5,13 +5,17 @@ import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { BufferAttribute, CapsuleGeometry, Color, MeshStandardMaterial } from "three";
 import { MARK_STROKE, MARK_STROKES, MARK_VIEWBOX } from "@/lib/brand-mark";
 
+/** Taban rengin ışık altında logodaki tona oturması için çarpan */
+const ALBEDO = 0.62;
+
 /**
  * MOBVEND "M" işaretinin 3D hali: logodaki 4 yuvarlak uçlu çizgi, birebir koordinatlarla
  * 4 kapsüle dönüştürülür. Her kapsülde logodaki renk geçişi köşe renkleriyle (vertex color)
- * korunur; ışıma da aynı renklerle olur.
+ * korunur. Yüzey parlak emaye gibidir: stüdyo ışıklarını yansıtır, kendisi ışımaz.
+ * (Logo gradyanının sitede göründüğü tek yer logonun kendisidir.)
  *
  * - `width`: işaretin dünya birimindeki genişliği
- * - `getGlow`: 0–1 arası ışıma şiddeti (ör. durak ağırlığı)
+ * - `getGlow`: 0–1; renk doygunluğunu hafifçe artırır (ör. durak ağırlığı)
  */
 export function MMark3D({ width = 6, getGlow, ...props }: { width?: number; getGlow?: () => number } & ThreeElements["group"]) {
   const s = width / MARK_VIEWBOX.width;
@@ -22,13 +26,13 @@ export function MMark3D({ width = 6, getGlow, ...props }: { width?: number; getG
   const material = useMemo(() => {
     const m = new MeshStandardMaterial({
       vertexColors: true,
-      metalness: 0.35,
-      roughness: 0.22,
-      emissive: new Color("#ffffff"),
-      emissiveIntensity: 0.6,
-      envMapIntensity: 1.4,
+      metalness: 0,
+      roughness: 0.42,
+      emissive: new Color(1, 1, 1),
+      emissiveIntensity: 0.1,
+      envMapIntensity: 0.45,
     });
-    // Işımayı köşe renkleriyle çarp: logo gradyanında parlasın
+    // Öz ışımayı köşe renkleriyle çarp: gölgede kalan yüzler de logo renginde kalsın
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
@@ -52,8 +56,9 @@ export function MMark3D({ width = 6, getGlow, ...props }: { width?: number; getG
         // Eksen boyunca renk geçişi (başlangıç ucu → bitiş ucu)
         const pos = geo.attributes.position;
         const colors = new Float32Array(pos.count * 3);
-        const a = new Color(st.colors[0]);
-        const b = new Color(st.colors[1]);
+        // Stüdyo ışığı yüzeyi ~1,6 kat aydınlatır; logo renkleri solmasın diye taban renk kısılır
+        const a = new Color(st.colors[0]).multiplyScalar(ALBEDO);
+        const b = new Color(st.colors[1]).multiplyScalar(ALBEDO);
         const tmp = new Color();
         for (let v = 0; v < pos.count; v++) {
           const t = (pos.getY(v) + len / 2 + radius) / (len + radius * 2);
@@ -73,7 +78,7 @@ export function MMark3D({ width = 6, getGlow, ...props }: { width?: number; getG
   );
 
   useFrame(() => {
-    if (getGlow) material.emissiveIntensity = 0.35 + getGlow() * 1.25;
+    if (getGlow) material.emissiveIntensity = 0.1 + getGlow() * 0.12;
   });
 
   return (

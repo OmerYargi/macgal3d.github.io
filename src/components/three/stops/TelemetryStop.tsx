@@ -2,18 +2,10 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  Group,
-  LineBasicMaterial,
-  ShaderMaterial,
-  Vector3,
-} from "three";
+import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, MeshStandardMaterial, ShaderMaterial, Vector3 } from "three";
 import { world, type Vec3 } from "@/content/site.config";
 import { FlowLine } from "../parts/FlowLine";
-import { glowMaterial, haloMaterial, seeded } from "../parts/shared";
+import { flatMaterial, seeded } from "../parts/shared";
 import { PALETTE } from "../palette";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
@@ -25,10 +17,11 @@ const RING = 4.2; // lokasyonların merkeze uzaklığı
 const ALERT_RATE = 0.025; // arıza bildiren cihaz oranı (görsel)
 
 /**
- * Durak 3 — Telemetri: sahadaki filo bir takımyıldızı olarak görünür.
- * - Her nokta bir cihaz; 7 küme = 7 lokasyon. Küçük bir kısmı pembe yanıp söner (anlık arıza tespiti).
+ * Durak 3 — Telemetri: sahadaki filo bir ağ şeması olarak görünür.
+ * - Her nokta bir cihaz; 7 küme = 7 lokasyon. Küçük bir kısmı kırmızı yanıp söner (anlık arıza tespiti).
  * - Kümeler merkezdeki platform çekirdeğine veri hattıyla bağlıdır; paketler merkeze akar.
- * Noktalar tek draw call'dur; nabız ve yanıp sönme gölgelendiricide hesaplanır.
+ * Noktalar tek draw call'dur; nabız ve yanıp sönme gölgelendiricide hesaplanır. Aydınlık zeminde
+ * noktalar keskin kenarlı ve düz renklidir (toplamsal "ışıma" beyaz zeminde görünmez).
  */
 export function TelemetryStop() {
   const group = useStopGroup(I, 1.4);
@@ -61,7 +54,7 @@ export function TelemetryStop() {
       const isAlert = rnd() < ALERT_RATE;
       alert[i] = isAlert ? 1 : 0;
       const k = rnd();
-      const color = isAlert ? PALETTE.alert : PALETTE.sky.clone().lerp(PALETTE.cyan, k);
+      const color = isAlert ? PALETTE.alert : k < 0.28 ? PALETTE.ink : PALETTE.primary;
       color.toArray(col, i * 3);
       phase[i] = rnd() * Math.PI * 2;
       // cihaz → lokasyon merkezi çizgisi
@@ -83,38 +76,36 @@ export function TelemetryStop() {
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        blending: AdditiveBlending,
         vertexColors: true,
-        uniforms: { uTime: { value: 0 }, uFade: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uFade: { value: 1 }, uPixel: { value: 1 } },
         vertexShader: /* glsl */ `
           attribute float aPhase; attribute float aAlert;
-          uniform float uTime; varying vec3 vColor; varying float vA;
+          uniform float uTime; uniform float uPixel; varying vec3 vColor; varying float vA;
           void main() {
             vColor = color;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            float pulse = 0.75 + 0.25 * sin(uTime * 1.6 + aPhase);
-            float blink = aAlert > 0.5 ? (0.55 + 0.45 * step(0.0, sin(uTime * 6.0 + aPhase))) * 1.6 : 1.0;
-            gl_PointSize = (aAlert > 0.5 ? 7.0 : 4.5) * pulse * blink * (12.0 / -mv.z);
-            vA = pulse;
+            float pulse = 0.86 + 0.14 * sin(uTime * 1.6 + aPhase);
+            float blink = aAlert > 0.5 ? 0.45 + 0.55 * step(0.0, sin(uTime * 6.0 + aPhase)) : 1.0;
+            gl_PointSize = (aAlert > 0.5 ? 9.5 : 5.5) * pulse * uPixel * (12.0 / -mv.z);
+            vA = blink;
           }`,
         fragmentShader: /* glsl */ `
           uniform float uFade; varying vec3 vColor; varying float vA;
           void main() {
             float d = length(gl_PointCoord - 0.5);
-            float core = smoothstep(0.5, 0.1, d);
-            gl_FragColor = vec4(vColor * 1.6, core * vA * uFade);
+            float a = smoothstep(0.5, 0.36, d) * vA * uFade;
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(vColor, a);
+            #include <colorspace_fragment>
           }`,
       }),
     [],
   );
-  const lineMat = useMemo(
-    () => new LineBasicMaterial({ color: PALETTE.sky, transparent: true, opacity: 0.12, depthWrite: false, blending: AdditiveBlending }),
-    [],
-  );
-  const core = useMemo(() => glowMaterial(PALETTE.cyan, 2.2), []);
-  const halo = useMemo(() => haloMaterial(PALETTE.sky, 0.7), []);
-  const ringMat = useMemo(() => glowMaterial(PALETTE.sky, 1.4, 0.6), []);
+  const lineMat = useMemo(() => new LineBasicMaterial({ color: PALETTE.ink, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false }), []);
+  const core = useMemo(() => new MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.2, roughness: 0.4, flatShading: true }), []);
+  const hubMat = useMemo(() => flatMaterial(PALETTE.ink), []);
+  const ringMat = useMemo(() => flatMaterial(PALETTE.primary), []);
 
   // lokasyon → çekirdek hatları (dünya koordinatında, kümelerin merkez etrafındaki dönüşünü yansıtmaz;
   // bu yüzden dönüş yalnızca cihaz bulutuna uygulanır)
@@ -131,7 +122,8 @@ export function TelemetryStop() {
   useFrame((s) => {
     const w = weightOf(I, 1.2);
     pointMat.uniforms.uFade.value = w;
-    lineMat.opacity = 0.12 * w;
+    pointMat.uniforms.uPixel.value = s.gl.getPixelRatio();
+    lineMat.opacity = 0.1 * w;
     if (!reduced) pointMat.uniforms.uTime.value = s.clock.elapsedTime;
     if (spin.current && !reduced) spin.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.08) * 0.12;
   });
@@ -145,22 +137,25 @@ export function TelemetryStop() {
           <points geometry={data.points} material={pointMat} frustumCulled={false} />
           <lineSegments geometry={data.lines} material={lineMat} frustumCulled={false} />
         </group>
+        {/* Lokasyon düğümleri (veri hatlarının başladığı noktalar) */}
+        {data.clusters.map((c, i) => (
+          <mesh key={i} position={c} material={hubMat}>
+            <sphereGeometry args={[0.075, 16, 12]} />
+          </mesh>
+        ))}
         {/* Platform çekirdeği */}
         <mesh material={core}>
-          <icosahedronGeometry args={[0.32, 2]} />
-        </mesh>
-        <mesh material={halo}>
-          <planeGeometry args={[3.4, 3.4]} />
+          <icosahedronGeometry args={[0.34, 1]} />
         </mesh>
         <mesh rotation={[Math.PI / 2.4, 0, 0]} material={ringMat}>
-          <torusGeometry args={[0.7, 0.008, 8, 96]} />
+          <torusGeometry args={[0.7, 0.007, 8, 96]} />
         </mesh>
         <mesh rotation={[Math.PI / 1.8, 0.5, 0]} material={ringMat}>
-          <torusGeometry args={[0.95, 0.006, 8, 96]} />
+          <torusGeometry args={[0.95, 0.005, 8, 96]} />
         </mesh>
       </group>
       {feeds.map((pts, i) => (
-        <FlowLine key={i} points={pts} radius={0.006} packets={2} packetSize={0.035} speed={0.3 + (i % 3) * 0.05} tubeOpacity={0.3} getIntensity={intensity} />
+        <FlowLine key={i} points={pts} radius={0.006} packets={2} packetSize={0.035} speed={0.3 + (i % 3) * 0.05} tubeOpacity={0.5} getIntensity={intensity} />
       ))}
     </group>
   );

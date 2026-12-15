@@ -19,52 +19,28 @@ export function Faq() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="border-b border-line-strong">
       {faq.map((item, i) => (
-        <details
-          key={item.q}
-          name="faq"
-          open={i === 0}
-          className="faq-item group relative overflow-hidden rounded-2xl border border-line bg-white transition-[border-color,box-shadow] duration-300 hover:border-accent/35 open:border-accent/25 open:shadow-[0_18px_45px_-22px_rgb(45_57_88/0.35)]"
-        >
-          {/* açık sorunun sol vurgu şeridi */}
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-[3px] origin-top scale-y-0 bg-gradient-to-b from-blue via-accent to-primary transition-transform duration-500 group-open:scale-y-100"
-          />
-
-          <summary className="flex cursor-pointer list-none items-start gap-3 rounded-2xl px-4 py-5 outline-none sm:gap-6 sm:px-7 sm:py-6 [&::-webkit-details-marker]:hidden focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2">
+        <details key={item.q} name="faq" open={i === 0} className="faq-item group border-t border-line-strong">
+          <summary className="flex list-none items-start justify-between gap-6 py-6 sm:py-7 [&::-webkit-details-marker]:hidden">
+            <span className="t-sub text-ink transition-colors group-hover:text-primary">{item.q}</span>
             <span
               aria-hidden="true"
-              className="mt-0.5 w-6 shrink-0 font-heading text-sm font-semibold tracking-wider text-body/60 tabular-nums transition-colors group-open:text-accent sm:text-base"
+              className="mt-0.5 grid size-7 shrink-0 place-items-center text-ink transition-transform duration-300 group-open:rotate-45"
             >
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span className="flex-1 font-heading text-[17px] leading-snug font-medium text-heading sm:text-lg">
-              {item.q}
-            </span>
-            <span
-              aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full sm:size-9 bg-soft text-heading ring-1 ring-line transition-all duration-300 group-hover:ring-accent/40 group-open:rotate-45 group-open:bg-accent group-open:text-white group-open:ring-accent"
-            >
-              <Plus className="size-4" />
+              <Plus className="size-5" strokeWidth={1.6} />
             </span>
           </summary>
-
-          <div className="px-4 pb-6 sm:pr-20 sm:pb-7 sm:pl-[5.25rem]">
-            <div className="border-t border-line pt-5">
-              <p className="leading-7 text-body">
-                {item.a.startsWith("MOBVEND") ? (
-                  <>
-                    <strong className="font-semibold text-heading">MOBVEND</strong>
-                    {item.a.slice("MOBVEND".length)}
-                  </>
-                ) : (
-                  item.a
-                )}
-              </p>
-            </div>
-          </div>
+          <p className="max-w-[68ch] pr-10 pb-8 leading-7">
+            {item.a.startsWith("MOBVEND") ? (
+              <>
+                <strong className="font-semibold text-ink">MOBVEND</strong>
+                {item.a.slice("MOBVEND".length)}
+              </>
+            ) : (
+              item.a
+            )}
+          </p>
         </details>
       ))}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />

@@ -14,9 +14,9 @@ const steps: { icon: typeof Send; title: string; text: string; status: StepStatu
 ];
 
 const circle: Record<StepStatus, string> = {
-  done: "border-transparent bg-[#22c55e] text-white",
-  current: "border-accent bg-white text-accent ring-4 ring-accent/15",
-  upcoming: "border-line bg-white text-body/70",
+  done: "border-transparent bg-success text-white",
+  current: "border-primary bg-surface text-primary ring-4 ring-primary/15",
+  upcoming: "border-line-strong bg-surface text-muted",
 };
 
 const statusLabel: Record<StepStatus, string> = {
@@ -50,30 +50,24 @@ export function ContactSuccess({
     <div
       ref={cardRef}
       role="status"
-      className="relative overflow-hidden rounded-[24px] border border-line bg-white px-6 py-12 text-center shadow-card sm:px-12 sm:py-14"
+      className="card px-6 py-12 text-center sm:px-12 sm:py-14"
     >
-      {/* Arka plan: hero ile aynı yumuşak renk geçişleri */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_15%_0%,#e7e2ff_0%,transparent_70%),radial-gradient(45%_55%_at_90%_100%,#ffe3ea_0%,transparent_70%)]"
-      />
-
-      <div className="relative">
+      <div>
         {/* Animasyonlu onay işareti */}
         <div className="relative mx-auto grid size-24 place-items-center">
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[#22c55e]/20 animate-[ring_1.6s_ease-out_0.5s_2_both]"
+            className="absolute inset-0 rounded-full bg-success/20 animate-[ring_1.6s_ease-out_0.5s_2_both]"
           />
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-gradient-to-br from-[#34d399] to-[#16a34a] shadow-[0_12px_30px_-8px_rgb(22_163_74/0.6)] animate-pop-in"
+            className="absolute inset-0 animate-pop-in rounded-full bg-success"
           />
-          <svg viewBox="0 0 52 52" aria-hidden="true" className="relative size-12">
+          <svg viewBox="0 0 52 52" aria-hidden="true" className="relative size-12 text-white">
             <path
               d="M14 27.5 22.5 36 39 17"
               fill="none"
-              stroke="#fff"
+              stroke="currentColor"
               strokeWidth="5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -88,16 +82,16 @@ export function ContactSuccess({
           ref={headingRef}
           tabIndex={-1}
           style={delay(250)}
-          className="mt-8 animate-fade-up text-3xl leading-tight outline-none sm:text-4xl"
+          className="t-title mt-8 animate-fade-up outline-none"
         >
           Teşekkürler{firstName ? `, ${firstName}` : ""}!
         </h2>
-        <p style={delay(350)} className="mx-auto mt-4 max-w-lg animate-fade-up text-lg leading-8">
+        <p style={delay(350)} className="t-lead mx-auto mt-4 max-w-lg animate-fade-up">
           Mesajınız ekibimize ulaştı. En kısa sürede
           {email ? (
             <>
               {" "}
-              <strong className="font-semibold text-heading [overflow-wrap:anywhere]">{email}</strong> adresine
+              <strong className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</strong> adresine
             </>
           ) : (
             " size"
@@ -113,11 +107,11 @@ export function ContactSuccess({
             1→2: tamamlanan kısım (soldan sağa dolar) · 2→3: henüz başlamamış kısım (kesikli)
           */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 hidden sm:block">
-            <span className="absolute left-1/2 h-0 w-1/3 -translate-y-1/2 border-t-2 border-dashed border-line" />
+            <span className="absolute left-1/2 h-0 w-1/3 -translate-y-1/2 border-t-2 border-dashed border-line-strong" />
             {/* translate (konum) ve transform (büyüme animasyonu) ayrı CSS özellikleri — çakışmaz */}
             <span
               style={delay(650)}
-              className="absolute left-1/6 h-0.5 w-1/3 origin-left -translate-y-1/2 rounded-full bg-gradient-to-r from-[#22c55e] to-accent animate-grow-x"
+              className="absolute left-1/6 h-0.5 w-1/3 origin-left -translate-y-1/2 animate-grow-x bg-success"
             />
           </div>
 
@@ -137,7 +131,7 @@ export function ContactSuccess({
                   </span>
                   <div>
                     <p
-                      className={`font-heading font-medium sm:mt-4 ${s.status === "upcoming" ? "text-body" : "text-heading"}`}
+                      className={`font-medium sm:mt-4 ${s.status === "upcoming" ? "text-body" : "text-ink"}`}
                     >
                       <span className="sr-only">
                         {i + 1}. adım ({statusLabel[s.status]}):{" "}
@@ -154,18 +148,18 @@ export function ContactSuccess({
 
         {/* Acil iletişim */}
         <div style={delay(900)} className="mt-12 animate-fade-up border-t border-line pt-10">
-          <p className="font-heading text-lg text-heading">Acil bir durum mu var?</p>
+          <p className="t-sub text-ink">Acil bir durum mu var?</p>
           <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
             <a
               href={site.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn bg-[#25D366] px-6 py-3.5 text-white hover:bg-[#1ebe5b]"
+              className="btn-ink"
             >
               <WhatsAppIcon className="size-5" />
               WhatsApp&apos;tan Yazın
             </a>
-            <a href={site.phoneHref} className="btn-outline bg-white px-6 py-3.5">
+            <a href={site.phoneHref} className="btn-secondary font-mono">
               <Phone aria-hidden="true" className="size-4" />
               {site.phoneDisplay}
             </a>
@@ -173,7 +167,7 @@ export function ContactSuccess({
           <button
             type="button"
             onClick={onReset}
-            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-body underline-offset-4 transition-colors hover:text-heading hover:underline"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-body underline-offset-4 transition-colors hover:text-ink hover:underline"
           >
             <RotateCcw aria-hidden="true" className="size-4" />
             Yeni bir mesaj gönder

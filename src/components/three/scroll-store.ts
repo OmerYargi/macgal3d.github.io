@@ -7,6 +7,10 @@
  * ilerleme tam `n` olur; iki bölüm arasında kalan kaydırma, kamerayı iki durak arasında taşır.
  * Bölüm ortalarında kısa bir "bekleme" (HOLD) vardır: metin okunurken kamera durur.
  *
+ * Telefonda 3D, bölümün başındaki boşlukta (`data-stop-window`) görünür, metin onun altındadır.
+ * O yerleşimde durak, bölümün değil bu pencerenin ekran ortasına geldiği andır: sahne tam
+ * göründüğünde kamera da yerinde olur. (Pencere gizliyse — masaüstü — bölümün ortası kullanılır.)
+ *
  * React render'ı tetiklemez: 3D tarafı değeri her karede okur (useFrame). Yalnızca etkin durak
  * değiştiğinde aboneler (durak gezgini) bilgilendirilir.
  */
@@ -42,8 +46,10 @@ function measure() {
   const sy = window.scrollY;
   anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-stop-index]"))
     .map((el) => {
-      const r = el.getBoundingClientRect();
-      return { y: r.top + sy + r.height / 2 - vh / 2, index: Number(el.dataset.stopIndex) };
+      const win = el.querySelector<HTMLElement>("[data-stop-window]");
+      const r = (win && win.offsetHeight > 0 ? win : el).getBoundingClientRect();
+      // 0'ın altına inmez: sayfanın en üstü her zaman tam olarak ilk duraktır
+      return { y: Math.max(0, r.top + sy + r.height / 2 - vh / 2), index: Number(el.dataset.stopIndex) };
     })
     .sort((a, b) => a.y - b.y);
   update();

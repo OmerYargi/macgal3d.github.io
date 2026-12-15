@@ -1,90 +1,45 @@
 "use client";
 
 import { useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial } from "three";
-import { BUDGET, useQuality } from "../quality";
+import { BackSide, ShaderMaterial } from "three";
 import { PALETTE } from "../palette";
-import { seeded } from "./shared";
 
 /**
- * Sahnenin ortak zemini:
- * - Ortam aydınlatması: HDR dosyası indirilmez; birkaç ışık panelinden (Lightformer) bir kez üretilir.
- * - Yıldız alanı: tek draw call'lık nokta bulutu, nabız gölgelendiricide (CPU yükü yok).
- * - Izgara zemin: uzaklaştıkça kaybolan ince teknik çizgiler (tek düzlem, tek shader).
+ * Sahnenin ortak zemini: aydınlık bir ürün stüdyosu.
+ * - Ortam aydınlatması: HDR dosyası indirilmez; açık gri bir kubbe ve birkaç ışık panelinden
+ *   (Lightformer = softbox) bir kez üretilir. Parlak yüzeylerdeki yansımalar buradan gelir.
+ * - Işıklar: gökyüzü/zemin dolgusu + bir ana ışık + bir karşı dolgu. Gölge haritası yoktur;
+ *   temas gölgeleri nesnelerin altındaki yumuşak lekelerdir (parts/ContactShadow).
+ * - Zemin: sayfa rengiyle aynı; üzerinde uzaklaştıkça kaybolan ince bir ölçü ızgarası
+ *   (1 m ve 5 m çizgileri, 5 m kesişimlerinde küçük artı işaretleri). Kamera duraklar arasında
+ *   ilerlerken hareket hissini bu ızgara verir.
  */
 export function Backdrop() {
   return (
     <>
-      <Environment resolution={64} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color={PALETTE.sky} position={[4, 5, 4]} scale={[6, 3, 1]} />
-        <Lightformer form="rect" intensity={1.4} color={PALETTE.cyan} position={[-5, 2, 2]} scale={[3, 6, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 8, -2]} scale={[10, 1, 1]} />
-        <Lightformer form="ring" intensity={0.8} color={PALETTE.blue} position={[0, 2, -8]} scale={4} />
+      <Environment resolution={128} frames={1}>
+        {/* kubbe: her yönden gelen yumuşak dolgu */}
+        <mesh scale={60}>
+          <sphereGeometry args={[1, 24, 16]} />
+          <meshBasicMaterial color={PALETTE.clayShade} side={BackSide} />
+        </mesh>
+        {/* üst softbox */}
+        <Lightformer form="rect" intensity={3.2} color={PALETTE.surface} position={[0, 9, 2]} rotation-x={Math.PI / 2} scale={[14, 9, 1]} />
+        {/* ana ışık (sol ön) ve karşı dolgu (sağ) */}
+        <Lightformer form="rect" intensity={2.4} color={PALETTE.surface} position={[-8, 4, 6]} rotation-y={Math.PI / 3} scale={[8, 7, 1]} />
+        <Lightformer form="rect" intensity={1.1} color={PALETTE.chrome} position={[9, 3, 2]} rotation-y={-Math.PI / 2} scale={[8, 6, 1]} />
+        {/* arka kenar ışığı: koyu gövdelerin kenarını zeminden ayırır */}
+        <Lightformer form="rect" intensity={1.6} color={PALETTE.surface} position={[0, 3, -10]} scale={[16, 4, 1]} />
+        {/* zemin: alttan gelen yansıma parlak yüzeyleri karartmasın */}
+        <Lightformer form="rect" intensity={0.9} color={PALETTE.paper} position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
       </Environment>
-      <hemisphereLight args={[PALETTE.sky, PALETTE.night, 0.7]} />
-      <directionalLight position={[4, 8, 6]} intensity={1.6} color="#dfefff" />
-      <directionalLight position={[-6, 3, -4]} intensity={1.2} color={PALETTE.cyan} />
-      <Stars />
+      <hemisphereLight args={[PALETTE.surface, PALETTE.clay, 0.85]} />
+      <directionalLight position={[-5, 9, 7]} intensity={1.9} color={PALETTE.surface} />
+      <directionalLight position={[7, 4, -3]} intensity={0.55} color={PALETTE.chrome} />
       <GridFloor />
     </>
   );
-}
-
-function Stars() {
-  const { tier, reduced } = useQuality();
-  const count = BUDGET[tier].stars;
-  const geometry = useMemo(() => {
-    const rnd = seeded(7);
-    const pos = new Float32Array(count * 3);
-    const phase = new Float32Array(count);
-    const size = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = (rnd() - 0.5) * 90;
-      pos[i * 3 + 1] = -4 + rnd() * 40;
-      pos[i * 3 + 2] = 20 - rnd() * 110;
-      phase[i] = rnd() * Math.PI * 2;
-      size[i] = 0.6 + rnd() * 1.8;
-    }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(pos, 3));
-    g.setAttribute("aPhase", new BufferAttribute(phase, 1));
-    g.setAttribute("aSize", new BufferAttribute(size, 1));
-    return g;
-  }, [count]);
-
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uColor: { value: PALETTE.sky.clone().lerp(PALETTE.white, 0.4) } },
-        vertexShader: /* glsl */ `
-          attribute float aPhase; attribute float aSize; uniform float uTime; varying float vAlpha;
-          void main() {
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            gl_Position = projectionMatrix * mv;
-            gl_PointSize = aSize * (34.0 / -mv.z);
-            vAlpha = 0.35 + 0.35 * sin(uTime * 0.8 + aPhase);
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor; varying float vAlpha;
-          void main() {
-            float d = length(gl_PointCoord - 0.5);
-            float a = smoothstep(0.5, 0.0, d) * vAlpha;
-            gl_FragColor = vec4(uColor, a);
-          }`,
-      }),
-    [],
-  );
-
-  useFrame((s) => {
-    if (!reduced) material.uniforms.uTime.value = s.clock.elapsedTime;
-  });
-
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 function GridFloor() {
@@ -93,10 +48,7 @@ function GridFloor() {
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: {
-          uColor: { value: PALETTE.sky },
-          uBase: { value: PALETTE.night2 },
-        },
+        uniforms: { uColor: { value: PALETTE.ink } },
         vertexShader: /* glsl */ `
           varying vec3 vWorld;
           void main() {
@@ -105,24 +57,31 @@ function GridFloor() {
             gl_Position = projectionMatrix * viewMatrix * w;
           }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uColor; uniform vec3 uBase; varying vec3 vWorld;
+          uniform vec3 uColor; varying vec3 vWorld;
           float line(float coord, float width) {
             float d = abs(fract(coord - 0.5) - 0.5) / fwidth(coord);
             return 1.0 - min(d / width, 1.0);
           }
           void main() {
             float minor = max(line(vWorld.x, 1.0), line(vWorld.z, 1.0));
-            float major = max(line(vWorld.x / 5.0, 1.2), line(vWorld.z / 5.0, 1.2));
+            vec2 g = vWorld.xz / 5.0;
+            float mx = line(g.x, 1.1);
+            float mz = line(g.y, 1.1);
+            float major = max(mx, mz);
+            // 5 m kesişimlerindeki artı işaretleri: çizginin, kesişime 0,22 m'den yakın bölümü
+            vec2 near = abs(fract(g - 0.5) - 0.5) * 5.0;
+            float cross = max(mx * step(near.y, 0.22), mz * step(near.x, 0.22));
             float dist = length(vWorld.xz - cameraPosition.xz);
-            float fade = smoothstep(26.0, 3.0, dist);
-            float a = (minor * 0.10 + major * 0.22) * fade;
-            gl_FragColor = vec4(mix(uBase, uColor, 0.9), a);
+            float fade = smoothstep(30.0, 4.0, dist);
+            float a = (minor * 0.045 + major * 0.09 + cross * 0.36) * fade;
+            gl_FragColor = vec4(uColor, a);
+            #include <colorspace_fragment>
           }`,
       }),
     [],
   );
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, -0.001, -30]} renderOrder={-1} material={material}>
+    <mesh rotation-x={-Math.PI / 2} position={[0, -0.001, -30]} renderOrder={-2} material={material}>
       <planeGeometry args={[160, 200]} />
     </mesh>
   );

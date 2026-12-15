@@ -56,92 +56,89 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
       {/* okuma ilerleme çubuğu (globals.css → .scroll-progress) */}
       <div
         aria-hidden="true"
-        className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[55] h-[3px] origin-left bg-gradient-to-r from-blue via-accent to-primary"
+        className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[55] h-0.5 origin-left bg-primary"
       />
 
-      <header className="relative overflow-hidden bg-soft pt-[125px] pb-36 lg:pb-48">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_80%_at_10%_0%,#dbeafe_0%,transparent_70%),radial-gradient(45%_90%_at_80%_100%,#d9d3ff_0%,transparent_70%)]"
-        />
-        <div className="container-x relative">
-          <div className="mx-auto max-w-3xl text-center">
-            <nav aria-label="Konum">
-              <ol className="flex flex-wrap justify-center gap-2 font-heading text-sm font-medium text-body uppercase">
-                <li>
-                  <Link href="/" className="hover:text-primary">
-                    Anasayfa
-                  </Link>
-                </li>
-                <li aria-hidden="true">/</li>
-                <li>
-                  <Link href="/blog/" className="hover:text-primary">
-                    Blog
-                  </Link>
-                </li>
-              </ol>
-            </nav>
-            <CategoryBadge className="mt-8">{post.category}</CategoryBadge>
-            <h1 className="mt-5 text-[32px] leading-[1.15] sm:text-[44px] lg:text-[50px]">{post.title}</h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-8">{post.description}</p>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-              <li className="inline-flex items-center gap-1.5">
-                <UserRound aria-hidden="true" className="size-4" />
-                {post.author}
+      <header className="pt-[calc(var(--header-h)+clamp(2.5rem,6vw,5.5rem))]">
+        <div className="container-x">
+          <nav aria-label="Konum">
+            <ol className="t-label flex flex-wrap gap-x-2.5 gap-y-1 text-muted">
+              <li>
+                <Link href="/" className="transition-colors hover:text-ink">
+                  Anasayfa
+                </Link>
               </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CalendarDays aria-hidden="true" className="size-4" />
-                <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link href="/blog/" className="transition-colors hover:text-ink">
+                  Blog
+                </Link>
               </li>
-              {post.updated && (
+            </ol>
+          </nav>
+
+          {/* Başlık solda, kapak görseli sağda (görsel kendi çözünürlüğünü aşmaz) */}
+          <div className="mt-8 grid gap-x-8 gap-y-10 lg:mt-10 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <CategoryBadge>{post.category}</CategoryBadge>
+              <h1 className="t-title mt-4">{post.title}</h1>
+              <p className="t-lead mt-6 max-w-[42rem]">{post.description}</p>
+              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 font-mono text-xs text-muted">
                 <li className="inline-flex items-center gap-1.5">
-                  <RefreshCw aria-hidden="true" className="size-4" />
-                  Güncellendi: <time dateTime={post.updated.toISOString()}>{formatDate(post.updated)}</time>
+                  <UserRound aria-hidden="true" className="size-3.5" />
+                  {post.author}
                 </li>
-              )}
-              <li className="inline-flex items-center gap-1.5">
-                <Clock aria-hidden="true" className="size-4" />
-                {post.readingMinutes} dk okuma
-              </li>
-            </ul>
+                <li className="inline-flex items-center gap-1.5">
+                  <CalendarDays aria-hidden="true" className="size-3.5" />
+                  <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>
+                </li>
+                {post.updated && (
+                  <li className="inline-flex items-center gap-1.5">
+                    <RefreshCw aria-hidden="true" className="size-3.5" />
+                    Güncellendi: <time dateTime={post.updated.toISOString()}>{formatDate(post.updated)}</time>
+                  </li>
+                )}
+                <li className="inline-flex items-center gap-1.5">
+                  <Clock aria-hidden="true" className="size-3.5" />
+                  {post.readingMinutes} dk okuma
+                </li>
+              </ul>
+            </div>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-sunken lg:col-span-5">
+              <Image
+                src={post.cover}
+                alt={post.coverAlt}
+                fill
+                preload
+                sizes="(min-width: 1024px) 42vw, 100vw"
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="container-x relative -mt-28 lg:-mt-36">
-        <div className="relative mx-auto aspect-[16/9] max-w-5xl overflow-hidden rounded-[24px] bg-soft shadow-card">
-          <Image
-            src={post.cover}
-            alt={post.coverAlt}
-            fill
-            preload
-            sizes="(min-width: 1080px) 1024px, 100vw"
-            className="object-cover"
-          />
-        </div>
-      </div>
-
-      <div className="container-x py-16 lg:py-24">
-        <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16">
-          <div className="min-w-0">
+      <div className="container-x pt-[clamp(3rem,6vw,6rem)] pb-[clamp(4rem,9vw,8.5rem)]">
+        <div className="grid gap-x-8 gap-y-12 border-t border-line pt-[clamp(2.5rem,5vw,4.5rem)] lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             {showToc && (
-              <details className="mb-10 rounded-2xl border border-line bg-soft lg:hidden">
-                <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 font-heading font-medium text-heading">
-                  <ListTree aria-hidden="true" className="size-5 text-accent" />
+              <details className="mb-10 rounded-card border border-line bg-surface lg:hidden">
+                <summary className="flex items-center gap-2 px-5 py-4 font-medium text-ink">
+                  <ListTree aria-hidden="true" className="size-5 text-primary" />
                   İçindekiler
                 </summary>
                 <TocList post={post} className="px-5 pb-5" />
               </details>
             )}
 
-            <article className="prose-blog">
+            <article className="prose-blog max-w-[72ch]">
               <Content />
             </article>
 
-            <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+            <div className="mt-14 flex max-w-[72ch] flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
               <Link
                 href="/blog/"
-                className="inline-flex items-center gap-2 font-heading text-sm font-medium tracking-wide text-navy uppercase transition-colors hover:text-primary"
+                className="inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-primary"
               >
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 Tüm yazılar
@@ -150,21 +147,18 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
             </div>
           </div>
 
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:col-span-3 lg:col-start-10 lg:block">
             <div className="sticky top-28 space-y-8">
               {showToc && (
                 <nav aria-label="İçindekiler">
-                  <p className="flex items-center gap-2 font-heading font-medium text-heading">
-                    <ListTree aria-hidden="true" className="size-5 text-accent" />
-                    İçindekiler
-                  </p>
+                  <p className="t-label text-muted">İçindekiler</p>
                   <TocList post={post} className="mt-4 border-l border-line pl-4" />
                 </nav>
               )}
-              <div className="rounded-[20px] bg-navy p-6 text-white/75">
-                <p className="font-heading text-lg leading-snug text-white">Otomatlarınızı tek panelden yönetin</p>
+              <div className="rounded-card bg-ink p-6 text-white/75">
+                <p className="t-sub text-white">Otomatlarınızı tek panelden yönetin</p>
                 <p className="mt-2 text-sm leading-6">Telemetri, ödeme ve stok takibi için ekibimizle görüşün.</p>
-                <Link href="/iletisim/" className="btn-primary mt-5 w-full px-4 py-3">
+                <Link href="/iletisim/" className="btn-on-dark mt-5 w-full">
                   Bize Ulaşın
                 </Link>
               </div>
@@ -173,23 +167,19 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
         </div>
 
         {/* Yazı sonu çağrısı */}
-        <div className="relative isolate mx-auto mt-20 max-w-5xl overflow-hidden rounded-[24px] bg-navy px-7 py-12 text-center sm:px-12 lg:py-16">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_0%_0%,rgb(0_107_239/0.35),transparent_70%),radial-gradient(45%_80%_at_100%_100%,rgb(0_228_252/0.3),transparent_70%)]"
-          />
-          <p className="font-heading text-[28px] leading-tight text-white sm:text-4xl">
-            Otomatlarınızı uzaktan, kazancınızı yakından takip edin
-          </p>
-          <p className="mx-auto mt-4 max-w-xl leading-7 text-white/75">
-            MOBVEND akıllı ödeme terminali ve telemetri platformunun işletmenize nasıl uyacağını birlikte
-            değerlendirelim.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="mt-[clamp(3.5rem,7vw,6rem)] grid gap-x-8 gap-y-8 border-y border-line-strong py-[clamp(2.5rem,5vw,4rem)] lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="t-title text-ink">Otomatlarınızı uzaktan, kazancınızı yakından takip edin</p>
+            <p className="mt-4 max-w-[36rem] leading-7">
+              MOBVEND akıllı ödeme terminali ve telemetri platformunun işletmenize nasıl uyacağını birlikte
+              değerlendirelim.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
             <Link href="/iletisim/" className="btn-primary">
               İletişime Geçin <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            <Link href="/cozumler/" className="btn border border-white/40 text-white hover:bg-white hover:text-navy">
+            <Link href="/cozumler/" className="btn-secondary">
               Çözümleri İnceleyin
             </Link>
           </div>
@@ -197,12 +187,12 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
       </div>
 
       {related.length > 0 && (
-        <section aria-labelledby="related" className="bg-soft py-24">
+        <section aria-labelledby="related" className="pb-[clamp(4rem,9vw,8.5rem)]">
           <div className="container-x">
-            <h2 id="related" className="text-3xl sm:text-4xl">
+            <h2 id="related" className="t-title">
               Diğer yazılar
             </h2>
-            <div className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+            <div className="section-gap grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <PostCard key={p.slug} post={p} headingLevel="h3" />
               ))}
@@ -255,10 +245,10 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
 
 function TocList({ post, className = "" }: { post: PostMeta; className?: string }) {
   return (
-    <ol className={`space-y-2.5 text-[15px] leading-6 ${className}`}>
+    <ol className={`space-y-2.5 text-[0.9375rem] leading-6 ${className}`}>
       {post.headings.map((h) => (
         <li key={h.id}>
-          <a href={`#${h.id}`} className="transition-colors hover:text-primary">
+          <a href={`#${h.id}`} className="transition-colors hover:text-ink">
             {h.text}
           </a>
         </li>
@@ -285,7 +275,7 @@ function Share({ url, title }: { url: string; title: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          className="grid size-10 place-items-center rounded-full bg-soft text-navy ring-1 ring-line transition-colors hover:bg-navy hover:text-white"
+          className="grid size-10 place-items-center rounded-btn border border-line-strong text-ink transition-colors hover:border-ink"
         >
           <Icon className="size-4" />
         </a>

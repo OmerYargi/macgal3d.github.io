@@ -10,10 +10,10 @@ import { MobvendMark } from "@/components/ui/MobvendMark";
 export function Loader() {
   return (
     <div className="site-loader" role="status" aria-label={home.loader.label}>
-      <div className="flex flex-col items-center gap-7">
-        <MobvendMark draw idPrefix="loader-mark" className="w-24 sm:w-28" />
-        <span aria-hidden="true" className="block h-px w-36 overflow-hidden bg-white/10">
-          <span className="loader-bar block h-full w-full bg-gradient-to-r from-blue via-sky to-cyan" />
+      <div className="flex flex-col items-center gap-8">
+        <MobvendMark draw idPrefix="loader-mark" className="w-20 sm:w-24" />
+        <span aria-hidden="true" className="block h-px w-32 overflow-hidden bg-line-strong">
+          <span className="loader-bar block h-full w-full bg-ink" />
         </span>
       </div>
     </div>

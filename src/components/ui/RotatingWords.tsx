@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-export function RotatingWords({ words, interval = 2200 }: { words: readonly string[]; interval?: number }) {
+/**
+ * Giriş başlığında dönen kelime. Tek vurgu rengiyle (gradyan/parlama yok) alt satırda durur;
+ * satır yüksekliği sabit olduğu için kelime değişirken sayfa kaymaz.
+ */
+export function RotatingWords({ words, interval = 2600 }: { words: readonly string[]; interval?: number }) {
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -15,7 +19,7 @@ export function RotatingWords({ words, interval = 2200 }: { words: readonly stri
     <span className="relative block">
       {/* Ekran okuyucular tüm kelimeleri bir kez okur; görsel animasyon gizlenir */}
       <span className="sr-only">{words.join(", ")}</span>
-      <span key={i} aria-hidden="true" className="text-gradient inline-block animate-word pb-2">
+      <span key={i} aria-hidden="true" className="inline-block animate-word text-primary">
         {words[i]}
       </span>
     </span>

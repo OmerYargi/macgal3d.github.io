@@ -32,8 +32,9 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `site` | Telefon, e-posta, adres, WhatsApp, sosyal medya, OG görseli |
 | `nav` | Üst menü |
-| `theme.colors` | **Tüm renkler** (CSS ve 3D sahne aynı değerleri kullanır) |
-| `home` | Ana sayfadaki 9 durağın tüm metinleri, listeler, butonlar; `stats`, `testimonials` aç/kapa; metin kartlarının sağda/solda yeri (`layout`) |
+| `theme.colors` | **Tüm arayüz renkleri** (CSS ve 3D sahne aynı değerleri kullanır) |
+| `theme.scene` | 3D malzeme renkleri: otomat gövdesi (grafit), "kil" modeller, ürün kutuları |
+| `home` | Ana sayfadaki 9 durağın tüm metinleri, listeler, butonlar; `stats`, `testimonials` aç/kapa; metnin sağda/solda yeri (`layout`) |
 | `world.cameras` | Her durakta kameranın nerede durduğu ve nereye baktığı (masaüstü + `mobile…`) |
 | `world.anchors` | 3D sahnelerin dünyadaki konumları |
 | `world.models.machine` | Gerçek otomat modeli eklemek için (bkz. §4) |
@@ -53,20 +54,22 @@ npm run dev                    # http://localhost:3000
 
 ```
 src/components/three/
-  ExperienceLoader.tsx   WebGL kontrolü + dynamic(ssr:false) yükleme; WebGL yoksa CSS gradyan yedeği
+  ExperienceLoader.tsx   WebGL kontrolü + dynamic(ssr:false) yükleme; WebGL yoksa ızgaralı düz zemin yedeği (CSS)
   Experience.tsx         Canvas, kalite seviyesi, PerformanceMonitor, AdaptiveDpr, hareketi azalt modu
   CameraRig.tsx          Kaydırma → kamera yolu (CatmullRom), fare paralaksı, maath yumuşatma
   scroll-store.ts        Sayfadaki <section data-stop-index> konumlarından sürekli durak ilerlemesi
-  quality.ts             Cihaz seviyesi (high/low) ve bütçeler (yıldız, nokta, paket sayısı, DPR)
+  quality.ts             Cihaz seviyesi (high/low) ve bütçeler (nokta, paket sayısı, DPR)
   World.tsx              Tüm durakları bir araya getirir
   parts/                 Yeniden kullanılan parçalar (otomat, terminal, veri hattı, M logosu, zemin…)
   stops/                 Her durağın sahnesi ayrı dosyada
 ```
 
+- **Görünüm ("Stüdyo", DECISIONS K21):** aydınlık zemin, `NeutralToneMapping`, açık ortam ışığı, ızgaralı zemin ve yumuşak temas gölgeleri. Post-processing (bloom, vinyet) ve yıldız yoktur. MOBVEND ürünleri grafit + vurgu mavisi, üçüncü taraf cihazlar tek ton "kil" modeldir.
 - **Kaydırma:** tarayıcının kendi kaydırması kullanılır (klavye, ekran okuyucu, bağlantılar `#bize-ulasin` vb. normal çalışır). Kamera, metin bölümlerinin ekrandaki konumuna göre hareket eder.
-- **Performans:** düşük seviye cihazlarda (≤4 çekirdek, ≤4 GB bellek, veri tasarrufu, küçük dokunmatik ekran) daha az nokta/paket, bloom yok, DPR ≤1.25. FPS düşerse `PerformanceMonitor` seviyeyi otomatik düşürür.
+- **Performans:** düşük seviye cihazlarda (≤4 çekirdek, ≤4 GB bellek, veri tasarrufu, küçük dokunmatik ekran) daha az nokta/paket, DPR ≤1.25. FPS düşerse `PerformanceMonitor` seviyeyi otomatik düşürür.
 - **Hareketi azalt** (`prefers-reduced-motion`): kamera duraklar arasında süzülmez, en yakın durağa atlar; sahne yalnızca kaydırınca yeniden çizilir; animasyonlar durur.
-- **WebGL yok / devre dışı:** 3D hiç yüklenmez, koyu gradyan arka plan gösterilir; tüm içerik aynen okunur.
+- **WebGL yok / devre dışı:** 3D hiç yüklenmez, aynı aydınlık zemin ince bir ızgarayla gösterilir; tüm içerik aynen okunur.
+- **Telefon ve dikey ekran:** 3D her bölümün başındaki pencerede, metin altında durur; kameralar `mobilePosition` / `mobileTarget` değerlerini kullanır. "Yan yana" yerleşim ekran ≥ 64rem genişlikte ve yatayken devreye girer (`globals.css` → `wide:` varyantı, `Experience.tsx` → `WIDE`).
 - **Yükleme ekranı:** SSR ile gelir; sahne ilk kareleri çizince kalkar, en geç 2,4 sn'de kendiliğinden kaybolur.
 
 ## 4. Gerçek bir 3D model (.glb) ekleme
@@ -121,20 +124,19 @@ Sayfa adresleri değişmedi (`/`, `/cozumler/`, `/hakkimizda/`, `/sss/`, `/ileti
 | `three` | WebGL 3D motoru |
 | `@react-three/fiber` | three.js'i React bileşenleriyle kurmak (sahne, kare döngüsü, temizlik) |
 | `@react-three/drei` | Hazır yardımcılar: `RoundedBox`, `Environment`/`Lightformer` (HDR indirmeden yansıma), `PerformanceMonitor`, `AdaptiveDpr`, `useGLTF` |
-| `@react-three/postprocessing` + `postprocessing` | Yalnızca güçlü cihazlarda hafif bloom + vinyet + ACES ton eşleme |
 | `maath` | Kare hızından bağımsız yumuşak kamera hareketi (`easing.damp3`) |
 | `@types/three` (geliştirme) | TypeScript tipleri |
 
-Bundle: 3D kodu ayrı bir parça olarak, sayfa metni geldikten sonra yüklenir (~1,26 MB ham / ~350 KB gzip). Sahnede indirilen model/doku/HDR dosyası yoktur (3D varlık toplamı: 0 MB).
+Bundle: 3D kodu ayrı bir parça olarak, sayfa metni geldikten sonra yüklenir (1,14 MB ham / 311 KB gzip; 14.12.2026 derlemesinde ölçüldü). Sahnede indirilen model/doku/HDR dosyası yoktur (3D varlık toplamı: 0 MB).
 
 ## 7. Lisanslar
 
 | Varlık | Lisans |
 |---|---|
-| three.js, React Three Fiber, drei, @react-three/postprocessing, maath, Next.js | MIT |
-| postprocessing | Zlib |
+| three.js, React Three Fiber, drei, maath, Next.js | MIT |
 | Lucide ikonları | ISC |
-| Outfit, DM Sans fontları (next/font ile derlemede yerel olarak sunulur) | SIL Open Font License 1.1 |
+| Claude Code tasarım skill'leri (`.claude/skills/`: impeccable, ui-ux-pro-max, design-taste-frontend) | Apache-2.0 / MIT / MIT — yalnızca geliştirme aracı, siteye girmez; ayrıntı `docs/SKILLS.md` |
+| IBM Plex Sans, IBM Plex Mono fontları (next/font ile derlemede indirilir, siteyle birlikte yerel olarak sunulur) | SIL Open Font License 1.1 |
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
 | Fotoğraflar (`about-*`, `home-slide-*`, kart tipi görselleri, terminal fotoğrafı, video) | **[DOLDURULACAK]** — eski siteden aynen kopyalandı; kaynak ve lisansları site sahibince doğrulanmalı (DECISIONS A9) |

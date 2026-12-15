@@ -1,23 +1,29 @@
 import { Color } from "three";
 import { theme } from "@/content/site.config";
 
-/** site.config.ts renklerinin 3D karşılıkları (tek kaynak). */
+/** site.config.ts renklerinin 3D karşılıkları (tek kaynak: theme.colors + theme.scene). */
 const c = theme.colors;
+const s = theme.scene;
 export const PALETTE = {
-  cyan: new Color(c.cyan),
-  sky: new Color(c.sky),
-  blue: new Color(c.blue),
-  accent: new Color(c.accent),
+  paper: new Color(c.paper),
+  surface: new Color(c.surface),
+  ink: new Color(c.ink),
+  ink2: new Color(c.ink2),
+  primary: new Color(c.primary),
+  primarySoft: new Color(c.primarySoft),
+  primaryOnDark: new Color(c.primaryOnDark),
   alert: new Color(c.alert),
-  night: new Color(c.night),
-  night2: new Color(c.night2),
-  navy: new Color(c.navy),
-  mist: new Color(c.mist),
-  white: new Color("#ffffff"),
-  success: new Color("#2ee59d"),
-  /** Otomat gövdeleri için koyu grafit-lacivert */
-  body: new Color("#1f2b47"),
-  bodyLight: new Color("#34446b"),
+  success: new Color(c.success),
+  warn: new Color(c.warn),
+  /** Ana otomat gövdesi (mat grafit) ve iç paneli */
+  graphite: new Color(s.graphite),
+  graphiteInset: new Color(s.graphiteInset),
+  /** "Kil" maketler: tek ton açık gövde ve onun gölge tonu */
+  clay: new Color(s.clay),
+  clayShade: new Color(s.clayShade),
+  steel: new Color(s.steel),
+  chrome: new Color(s.chrome),
 } as const;
 
-export const HEX = c;
+/** Tuval (2D canvas) çizimleri için onaltılık değerler */
+export const HEX = { ...c, ...s } as const;

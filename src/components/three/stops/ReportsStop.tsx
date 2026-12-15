@@ -6,8 +6,9 @@ import { RoundedBox } from "@react-three/drei";
 import { BoxGeometry, Color, Group, InstancedMesh, MeshStandardMaterial, Object3D } from "three";
 import { world, type Vec3 } from "@/content/site.config";
 import { FlowLine } from "../parts/FlowLine";
-import { glowMaterial, haloMaterial } from "../parts/shared";
-import { PALETTE } from "../palette";
+import { ContactShadow } from "../parts/ContactShadow";
+import { flatMaterial } from "../parts/shared";
+import { HEX, PALETTE } from "../palette";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
 import { useQuality } from "../quality";
@@ -19,22 +20,22 @@ const I = stopIndex("reports");
  * grafiğinin göreli şekli kullanıldı; değerler normalize edilmiştir ve ekranda rakam gösterilmez.
  */
 const HOURLY = [3, 2.5, 1.2, 1.2, 0.3, 0.5, 0.5, 1.4, 5, 6.5, 7.3, 10, 7.8, 8.3, 7.3, 6.2, 2, 1.7, 2.5, 4.2, 3, 3.9, 5.7, 1.5];
-const MAX_H = 2.3;
-const SPACING = 0.25;
-const BAR = 0.15;
+const MAX_H = 2.1;
+const SPACING = 0.2;
+const BAR = 0.12;
 
 /** Halka grafik dilimleri (oran, renk) — temsilî: başarılı / iade / hatalı */
-const DONUT: { share: number; color: string }[] = [
-  { share: 0.86, color: "#00E4FC" },
-  { share: 0.09, color: "#006BEF" },
-  { share: 0.05, color: "#EF305E" },
-];
+const DONUT = [
+  { share: 0.86, color: PALETTE.primary },
+  { share: 0.09, color: PALETTE.ink },
+  { share: 0.05, color: PALETTE.alert },
+] as const;
 /** Her dilimin başlangıç açısı (önceki dilimlerin toplamı) */
 const DONUT_START = DONUT.map((_, i) => DONUT.slice(0, i).reduce((a, d) => a + d.share * Math.PI * 2, 0));
 
 /**
- * Durak 5 — Raporlama: 24 çubuklu 3D saatlik dağılım grafiği tabandan sırayla yükselir;
- * üstünden ışıyan bir eğri geçer. Yanda dönen halka grafik ve cam bir panel çerçevesi.
+ * Durak 5 — Raporlama: beyaz bir pano önünde 24 çubuklu 3D saatlik dağılım grafiği tabandan sırayla
+ * yükselir; çubuk tepelerinden mürekkep rengi bir eğilim çizgisi geçer. Yanda dönen halka grafik.
  * Tümü temsilîdir (HTML'de belirtilir).
  */
 export function ReportsStop() {
@@ -51,12 +52,13 @@ export function ReportsStop() {
   const geo = useMemo(() => ({ bar: new BoxGeometry(BAR, 1, BAR), cap: new BoxGeometry(BAR, 0.02, BAR) }), []);
   const mats = useMemo(
     () => ({
-      bar: new MeshStandardMaterial({ metalness: 0.3, roughness: 0.35, emissive: "#0a2a6b", emissiveIntensity: 0.6 }),
-      cap: glowMaterial("#ffffff", 1),
-      panel: new MeshStandardMaterial({ color: PALETTE.navy, metalness: 0.2, roughness: 0.2, transparent: true, opacity: 0.35 }),
-      edge: glowMaterial(PALETTE.sky, 1.2, 0.55),
-      halo: haloMaterial(PALETTE.blue, 0.45),
-      donut: DONUT.map((d) => glowMaterial(d.color, 1.5)),
+      bar: new MeshStandardMaterial({ metalness: 0, roughness: 0.55, envMapIntensity: 0.7 }),
+      cap: flatMaterial(PALETTE.ink),
+      // pano: zeminden bir kademe koyu, düz renk (aydınlık zeminde biçimi kenarı değil tonu okutur)
+      panel: flatMaterial(PALETTE.clay),
+      base: new MeshStandardMaterial({ color: PALETTE.surface, metalness: 0, roughness: 0.85, envMapIntensity: 0.6 }),
+      edge: flatMaterial(PALETTE.ink, 0.2),
+      donut: DONUT.map((d) => flatMaterial(d.color)),
     }),
     [],
   );
@@ -64,17 +66,15 @@ export function ReportsStop() {
   const max = Math.max(...HOURLY);
   const xs = HOURLY.map((_, i) => (i - (HOURLY.length - 1) / 2) * SPACING);
 
-  // Çubuk renkleri yüksekliğe göre maviden camgöbeğine
+  // Çubuk renkleri yüksekliğe göre açık maviden vurgu mavisine (yoğun saatler daha doygun)
   useLayoutEffect(() => {
     const c = new Color();
     HOURLY.forEach((v, i) => {
       const k = v / max;
-      c.copy(PALETTE.blue).lerp(PALETTE.cyan, k);
+      c.copy(PALETTE.primaryOnDark).lerp(PALETTE.primary, Math.min(1, k * 1.25));
       bars.current?.setColorAt(i, c);
-      caps.current?.setColorAt(i, c.clone().multiplyScalar(2.2));
     });
     if (bars.current?.instanceColor) bars.current.instanceColor.needsUpdate = true;
-    if (caps.current?.instanceColor) caps.current.instanceColor.needsUpdate = true;
     face.current?.lookAt(cam[0], anchor[1], cam[2]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -112,7 +112,7 @@ export function ReportsStop() {
     return HOURLY.filter((_, i) => i % 2 === 0 || i === HOURLY.length - 1).map((v, j, arr) => {
       const i = j === arr.length - 1 ? HOURLY.length - 1 : j * 2;
       const x = xs[i];
-      const y = (HOURLY[i] / max) * MAX_H + 0.35;
+      const y = (HOURLY[i] / max) * MAX_H + 0.22;
       // yerel (x, y, 0.25) → dünya
       return [anchor[0] + x * cos + 0.25 * sin, anchor[1] + y, anchor[2] - x * sin + 0.25 * cos] as Vec3;
     });
@@ -127,31 +127,29 @@ export function ReportsStop() {
         <group ref={face}>
           <instancedMesh ref={bars} args={[geo.bar, mats.bar, HOURLY.length]} />
           <instancedMesh ref={caps} args={[geo.cap, mats.cap, HOURLY.length]} />
-          {/* taban plakası ve arkadaki cam panel */}
-          <RoundedBox args={[width, 0.05, 0.7]} radius={0.02} position={[0, -0.03, 0]} material={mats.panel} />
-          <mesh position={[0, -0.0, 0.36]} material={mats.edge}>
-            <boxGeometry args={[width, 0.008, 0.008]} />
-          </mesh>
-          <RoundedBox args={[width + 0.4, 3.2, 0.03]} radius={0.06} position={[0, 1.45, -0.6]} material={mats.panel} />
-          <mesh position={[0, 3.04, -0.58]} material={mats.edge}>
-            <boxGeometry args={[width + 0.2, 0.01, 0.01]} />
-          </mesh>
-          <mesh position={[0, 1.2, -0.8]} material={mats.halo}>
-            <planeGeometry args={[width * 1.3, 4.5]} />
-          </mesh>
-          {/* halka grafik */}
-          <group position={[width / 2 + 0.9, 1.6, -0.2]}>
+          {/* taban plakası ve arkadaki beyaz pano */}
+          <RoundedBox args={[width, 0.05, 0.6]} radius={0.02} position={[0, -0.03, 0]} material={mats.base} />
+          <RoundedBox args={[width + 0.3, 2.9, 0.03]} radius={0.015} position={[0, 1.32, -0.6]} material={mats.panel} />
+          {/* panodaki yatay kılavuz çizgileri (eksen değeri yok; yalnızca ölçek hissi) */}
+          {[0.25, 0.5, 0.75, 1].map((k) => (
+            <mesh key={k} position={[0, k * MAX_H, -0.582]} material={mats.edge}>
+              <boxGeometry args={[width - 0.2, 0.005, 0.002]} />
+            </mesh>
+          ))}
+          <ContactShadow size={[width * 1.35, 2.6]} opacity={0.24} position={[0, -anchor[1] + 0.004, -0.15]} />
+          {/* halka grafik: gece saatlerinin (alçak çubuklar) üstündeki boşlukta */}
+          <group position={[-width / 2 + 1.05, 1.95, -0.3]}>
             <group ref={donut}>
               {DONUT.map((d, i) => (
                 <mesh key={i} rotation-z={DONUT_START[i]} material={mats.donut[i]}>
-                  <torusGeometry args={[0.55, 0.07, 12, 64, d.share * Math.PI * 2 - 0.06]} />
+                  <torusGeometry args={[0.46, 0.06, 12, 64, d.share * Math.PI * 2 - 0.06]} />
                 </mesh>
               ))}
             </group>
           </group>
         </group>
       </group>
-      <FlowLine points={curve} radius={0.012} packets={4} packetSize={0.04} speed={0.12} color="#00E4FC" tubeOpacity={0.9} getIntensity={intensity} />
+      <FlowLine points={curve} radius={0.009} packets={4} packetSize={0.032} speed={0.12} color={HEX.ink} packetColor={HEX.ink} tubeOpacity={0.9} getIntensity={intensity} />
     </group>
   );
 }

@@ -38,51 +38,57 @@ export function MobileNav() {
         aria-label="Menüyü aç"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="grid size-11 place-items-center rounded-btn text-white"
+        className="-mr-2 grid size-11 place-items-center rounded-btn text-ink"
       >
-        <Menu className="size-7" />
+        <Menu className="size-6" strokeWidth={1.75} />
       </button>
 
       {mounted &&
         createPortal(
           <div
             id="mobile-menu"
-            className={`fixed inset-0 z-[60] bg-night/97 transition-opacity ${
+            className={`fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-paper transition-opacity duration-200 ${
               open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
             aria-hidden={!open}
           >
-            <div className="container-x flex h-[72px] items-center justify-end">
+            <div className="container-x flex h-[var(--header-h)] shrink-0 items-center justify-end border-b border-line">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Menüyü kapat"
                 tabIndex={open ? 0 : -1}
-                className="grid size-11 place-items-center rounded-btn text-white"
+                className="-mr-2 grid size-11 place-items-center rounded-btn text-ink"
               >
-                <X className="size-7" />
+                <X className="size-6" strokeWidth={1.75} />
               </button>
             </div>
-            <nav aria-label="Mobil menü" className="container-x mt-8">
-              <ul className="space-y-6">
-                {nav.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      tabIndex={open ? 0 : -1}
-                      className="font-heading text-3xl font-medium text-[#f2f2f2] hover:text-cyan"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+            <nav aria-label="Mobil menü" className="container-x flex flex-1 flex-col justify-between pt-4 pb-10">
+              <ul>
+                {nav.map((item) => {
+                  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  return (
+                    <li key={item.href} className="border-b border-line">
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        tabIndex={open ? 0 : -1}
+                        aria-current={active ? "page" : undefined}
+                        className={`block py-4 text-[1.75rem] leading-tight font-medium tracking-[-0.025em] ${
+                          active ? "text-primary" : "text-ink"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
-              <div className="mt-12 space-y-2 text-white/80">
-                <a href={site.phoneHref} tabIndex={open ? 0 : -1} className="block text-lg">
+              <div className="mt-12 space-y-3 font-mono text-[0.9375rem] text-ink">
+                <a href={site.phoneHref} tabIndex={open ? 0 : -1} className="block py-1">
                   {site.phoneDisplay}
                 </a>
-                <a href={`mailto:${site.email}`} tabIndex={open ? 0 : -1} className="block text-lg">
+                <a href={`mailto:${site.email}`} tabIndex={open ? 0 : -1} className="block py-1">
                   {site.email}
                 </a>
               </div>

@@ -19,16 +19,17 @@ const IDS: Record<(typeof STOP_ORDER)[number], string> = {
 };
 
 /**
- * Sağ kenarda dikey durak gezgini (masaüstü). Her nokta bir çapa bağlantısıdır: klavyeyle
+ * Sağ kenarda dikey durak gezgini (masaüstü). Her çizgi bir çapa bağlantısıdır: klavyeyle
  * Tab ile gezilebilir, Enter ile o durağa kaydırır. Etkin durak `aria-current` ile bildirilir.
+ * Durak adı yalnızca üzerine gelince/odaklanınca görünür (sağ sütundaki metnin üstüne binmesin).
  */
 export function StopNav() {
   useEffect(() => startScrollStore(), []);
   const active = useSyncExternalStore(subscribeActive, getActive, () => 0);
 
   return (
-    <nav aria-label="Ana sayfa bölümleri" className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 lg:block">
-      <ol className="flex flex-col gap-1">
+    <nav aria-label="Ana sayfa bölümleri" className="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 wide:block">
+      <ol className="flex flex-col">
         {STOP_ORDER.map((key, i) => {
           const on = i === active;
           return (
@@ -36,20 +37,16 @@ export function StopNav() {
               <a
                 href={`#${IDS[key]}`}
                 aria-current={on ? "step" : undefined}
-                className="group flex items-center justify-end gap-3 py-1.5"
+                className="group relative flex items-center justify-end py-2 pr-4 pl-6"
               >
-                <span
-                  className={`font-heading text-xs tracking-wide transition-all duration-300 ${
-                    on
-                      ? "translate-x-0 text-white opacity-100"
-                      : "translate-x-1 text-mist opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  }`}
-                >
+                <span className="pointer-events-none absolute right-full mr-[-0.75rem] rounded-[4px] bg-ink px-2.5 py-1.5 text-xs leading-none whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                   {home.stopNames[key]}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`block h-px transition-all duration-300 ${on ? "w-8 bg-cyan" : "w-4 bg-white/35 group-hover:w-6 group-hover:bg-white/70"}`}
+                  className={`block h-0.5 transition-[width,background-color] duration-300 ${
+                    on ? "w-7 bg-primary" : "w-3.5 bg-line-strong group-hover:w-5 group-hover:bg-ink"
+                  }`}
                 />
               </a>
             </li>

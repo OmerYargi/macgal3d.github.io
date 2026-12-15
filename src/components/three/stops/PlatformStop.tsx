@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Group, MeshStandardMaterial } from "three";
 import { home, world } from "@/content/site.config";
-import { glowMaterial, haloMaterial } from "../parts/shared";
+import { flatMaterial } from "../parts/shared";
 import { PALETTE } from "../palette";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
@@ -13,9 +13,24 @@ import { useQuality } from "../quality";
 const I = stopIndex("platform");
 /** Halkaların başlangıç (dağınık) ve bitiş (birleşmiş) eğimleri */
 const RINGS = [
-  { r: 1.25, from: [1.2, 0.2, 0.4], to: [1.35, 0, 0.0], offset: [-2.4, 0.9, 0.6] },
-  { r: 1.55, from: [0.3, 1.0, -0.6], to: [1.35, 0, 0.35], offset: [2.4, -0.5, 0.2] },
-  { r: 1.85, from: [-0.6, 0.4, 1.1], to: [1.35, 0, -0.35], offset: [0.2, 1.8, -1.2] },
+  {
+    r: 1.25,
+    from: [1.2, 0.2, 0.4],
+    to: [1.35, 0, 0.0],
+    offset: [-2.4, 0.9, 0.6],
+  },
+  {
+    r: 1.55,
+    from: [0.3, 1.0, -0.6],
+    to: [1.35, 0, 0.35],
+    offset: [2.4, -0.5, 0.2],
+  },
+  {
+    r: 1.85,
+    from: [-0.6, 0.4, 1.1],
+    to: [1.35, 0, -0.35],
+    offset: [0.2, 1.8, -1.2],
+  },
 ] as const;
 
 /**
@@ -29,23 +44,29 @@ export function PlatformStop() {
   const rings = useRef<(Group | null)[]>([]);
   const sats = useRef<(Group | null)[]>([]);
   const core = useRef<Group>(null);
+  const content = useRef<Group>(null);
 
   const mats = useMemo(() => {
-    const wire = glowMaterial(PALETTE.cyan, 1.6, 0.35);
+    const wire = flatMaterial(PALETTE.primary, 0.5);
     wire.wireframe = true;
     return {
       wire,
-      core: new MeshStandardMaterial({ color: "#1b2a4d", metalness: 0.8, roughness: 0.2, envMapIntensity: 1.6, flatShading: true }),
-      inner: glowMaterial(PALETTE.sky, 2.4),
-      halo: haloMaterial(PALETTE.blue, 0.6),
-      rings: home.platform.modules.map((m) => glowMaterial(m.color, 1.8)),
-      sats: home.platform.modules.map((m) => glowMaterial(m.color, 2.6)),
+      core: new MeshStandardMaterial({
+        color: PALETTE.ink,
+        metalness: 0.25,
+        roughness: 0.38,
+        envMapIntensity: 1,
+        flatShading: true,
+      }),
+      rings: home.platform.modules.map((m) => flatMaterial(m.color)),
     };
   }, []);
 
   useFrame((s, delta) => {
     const w = weightOf(I, 1.2);
     const e = w * w * (3 - 2 * w);
+    // Komşu duraklardan bakınca kadraja taşmasın: kamera yaklaştıkça büyür
+    if (content.current) content.current.scale.setScalar(Math.max(0.001, weightOf(I, 1)));
     const t = reduced ? 0 : s.clock.elapsedTime;
     rings.current.forEach((g, i) => {
       if (!g) return;
@@ -63,37 +84,32 @@ export function PlatformStop() {
       core.current.rotation.y += delta * 0.15;
       core.current.rotation.x += delta * 0.05;
     }
-    mats.inner.color.copy(PALETTE.sky).multiplyScalar(1.4 + e * 1.4);
   });
 
   return (
     <group ref={group} position={[...world.anchors.core]}>
-      <group ref={core}>
-        <mesh material={mats.core}>
-          <icosahedronGeometry args={[0.62, 1]} />
-        </mesh>
-        <mesh material={mats.wire} scale={1.04}>
-          <icosahedronGeometry args={[0.62, 1]} />
-        </mesh>
-      </group>
-      <mesh material={mats.inner}>
-        <sphereGeometry args={[0.28, 24, 16]} />
-      </mesh>
-      <mesh material={mats.halo}>
-        <planeGeometry args={[5, 5]} />
-      </mesh>
-      {RINGS.map((R, i) => (
-        <group key={i} ref={(el) => void (rings.current[i] = el)}>
-          <mesh material={mats.rings[i]}>
-            <torusGeometry args={[R.r, 0.014, 8, 160]} />
+      <group ref={content}>
+        <group ref={core}>
+          <mesh material={mats.core}>
+            <icosahedronGeometry args={[0.62, 1]} />
           </mesh>
-          <group ref={(el) => void (sats.current[i] = el)}>
-            <mesh position={[R.r, 0, 0]} material={mats.sats[i]}>
-              <capsuleGeometry args={[0.07, 0.22, 6, 16]} />
-            </mesh>
-          </group>
+          <mesh material={mats.wire} scale={1.16}>
+            <icosahedronGeometry args={[0.62, 1]} />
+          </mesh>
         </group>
-      ))}
+        {RINGS.map((R, i) => (
+          <group key={i} ref={(el) => void (rings.current[i] = el)}>
+            <mesh material={mats.rings[i]}>
+              <torusGeometry args={[R.r, 0.011, 8, 160]} />
+            </mesh>
+            <group ref={(el) => void (sats.current[i] = el)}>
+              <mesh position={[R.r, 0, 0]} material={mats.rings[i]}>
+                <capsuleGeometry args={[0.07, 0.22, 6, 16]} />
+              </mesh>
+            </group>
+          </group>
+        ))}
+      </group>
     </group>
   );
 }

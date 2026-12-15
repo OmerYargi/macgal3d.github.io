@@ -8,9 +8,9 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp üzerinden yazın"
-      className="fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-btn bg-[#25D366] text-white shadow-soft transition-transform hover:scale-105"
+      className="fixed right-4 bottom-4 z-40 grid size-12 place-items-center rounded-full bg-ink text-white shadow-raised transition-colors hover:bg-primary sm:right-6 sm:bottom-6"
     >
-      <WhatsAppIcon className="size-8" />
+      <WhatsAppIcon className="size-6" />
     </a>
   );
 }

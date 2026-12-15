@@ -98,30 +98,55 @@ export const nav = [
 /*  2) Renkler — hem sayfalar hem 3D dünya buradan okur                         */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * "Stüdyo" paleti (bkz. docs/DECISIONS.md → K21): aydınlık zemin, mürekkep laciverti yazı ve
+ * TEK vurgu rengi (logonun koyu mavisinden türetildi). Logo gradyanı (#00E4FC → #00B3FF → #006BEF)
+ * yalnızca logonun kendisinde yaşar (src/lib/brand-mark.ts); arayüzde gradyan yazı/parlama yoktur.
+ * Kontrastlar (WCAG AA): body/paper 7,1:1 · muted/paper 4,9:1 · primary/paper 5,4:1 · primary/beyaz 5,9:1.
+ */
 export const theme = {
   colors: {
-    /** Logo gradyanı: açık camgöbeği → mavi (3D ışıklar, vurgular) */
-    cyan: "#00E4FC",
-    sky: "#00B3FF",
-    blue: "#006BEF",
-    /** Logodaki kesişim gölgesi; ikon ve ince vurgular */
-    accent: "#007FC6",
-    /** Açık zeminde buton/bağlantı rengi (beyazla AA kontrastı) */
-    primary: "#006BEF",
-    primaryDark: "#0050B8",
-    /** Yalnızca uyarı/kritik durumlar (kritik stok, form hatası) — eski sitenin pembe tonu */
-    alert: "#EF305E",
-    /** Koyu zeminler (3D gece, footer, sayfa başlıkları) */
-    night: "#050B1A",
-    night2: "#0B1530",
-    navy: "#0D2451",
-    /** Açık zemindeki metinler */
-    heading: "#0D2451",
-    body: "#4A5878",
+    /** Zeminler: sayfa ve 3D stüdyo zemini · kart/form yüzeyi · ikincil (çökük) zemin */
+    paper: "#F4F5F7",
+    surface: "#FFFFFF",
+    sunken: "#E9ECF1",
+    /** Mürekkep: başlıklar ve koyu bölümler (footer, bant) · koyu bölümdeki ikinci ton */
+    ink: "#0B1426",
+    ink2: "#15233D",
+    /** Açık zemindeki metinler: gövde · ikincil (etiket, alt yazı) */
+    body: "#46536B",
+    muted: "#5F6B80",
+    /** Tek vurgu rengi: buton, bağlantı, etkin durum, 3D veri hatları */
+    primary: "#0A5BE0",
+    primaryDark: "#0847B8",
+    /** Vurgunun açık tonu (seçim, ince zemin) ve koyu zeminde okunur tonu */
+    primarySoft: "#E3ECFC",
+    primaryOnDark: "#7FB2FF",
+    /** Durum renkleri — yalnızca anlam taşıdığı yerde: kritik/hata · onay · azalıyor */
+    alert: "#D21F4C",
+    success: "#12805C",
+    warn: "#C7861A",
     /** Koyu zemindeki ikincil metin */
-    mist: "#A9B8D6",
-    /** Açık bölüm zemini */
-    soft: "#F3F7FC",
+    mist: "#A8B3C7",
+  },
+  /**
+   * 3D sahnenin malzeme renkleri (yalnızca three bileşenleri okur). Arayüz renkleri yukarıdadır.
+   * Ana otomat mat grafit; üçüncü taraf otomatlar ve uygulama alanı maketleri "kil" (açık, tek ton):
+   * sahnede renk taşıyan tek şey MOBVEND terminali ve veri hatlarıdır.
+   */
+  scene: {
+    graphite: "#1B2230",
+    graphiteInset: "#283144",
+    clay: "#D9DEE6",
+    clayShade: "#C2CAD5",
+    steel: "#A9B3C1",
+    chrome: "#E8EDF3",
+    /** Otomat içi aydınlık arka duvar (üst → alt) */
+    interior: ["#FFFFFF", "#DEE4EC"],
+    /** Raftaki ürünlerin renk seti (marka/ürün taklidi yok; yalnızca renk) */
+    products: ["#0A5BE0", "#7FB2FF", "#F4F5F7", "#15233D", "#E8A33D", "#D9644A", "#3F9E7C"],
+    /** Kil otomatlardaki ürünler (tek ton) */
+    productsClay: ["#F3F5F8", "#D9DEE6", "#B9C2CE"],
   },
 } as const;
 
@@ -240,9 +265,9 @@ export const home = {
     title: "Üç modül, tek platform.",
     text: "Ödeme, telemetri ve stok verileriniz aynı yerde birleşir; ayrı sistemler arasında gidip gelmeden karar verirsiniz.",
     modules: [
-      { key: "pay", label: "Ödeme Sistemleri", color: "#00E4FC" },
-      { key: "telemetry", label: "Telemetri & Uzaktan Yönetim", color: "#00B3FF" },
-      { key: "stock", label: "Envanter & Stok Takibi", color: "#006BEF" },
+      { key: "pay", label: "Ödeme Sistemleri", color: "#0A5BE0" },
+      { key: "telemetry", label: "Telemetri & Uzaktan Yönetim", color: "#7FB2FF" },
+      { key: "stock", label: "Envanter & Stok Takibi", color: "#0B1426" },
     ],
     featuresTitle: "Tüm Otomatlarınız, Tek Panelde",
     featuresText: "Satış verileri, cihaz durumu, stok seviyeleri ve finansal raporlarınıza tek bir ekrandan ulaşın.",
@@ -319,8 +344,8 @@ export const home = {
   },
 
   /**
-   * Metin kartının ekrandaki yeri (masaüstü): "left" | "right" | "center".
-   * 3D sahne kartın karşı tarafında görünecek şekilde kameralar ayarlanmıştır;
+   * Metnin ekrandaki yeri (masaüstü, yan yana yerleşim): "left" | "right" | "center".
+   * 3D sahne metnin karşı tarafında görünecek şekilde kameralar ayarlanmıştır;
    * değiştirirseniz world.cameras içindeki "target" değerini de kaydırmanız gerekebilir.
    */
   layout: {
@@ -379,58 +404,58 @@ export const world = {
   },
   cameras: {
     hero: {
-      position: [2.9, 1.7, 5.6],
-      target: [-0.95, 1.2, 0],
+      position: [2.45, 1.55, 4.55],
+      target: [-0.94, 1.24, 0.88],
       mobilePosition: [0.6, 2.0, 7.4],
-      mobileTarget: [0, 0.6, 0],
+      mobileTarget: [0, -0.55, 0],
     },
     payment: {
-      position: [2.02, 1.62, 2.4],
-      target: [-0.13, 1.3, 0.3],
+      position: [1.9, 1.5, 2.6],
+      target: [-0.42, 1.3, 0.7],
       mobilePosition: [0.67, 1.5, 2.6],
       mobileTarget: [0.42, 1.05, 0.4],
     },
     integration: {
-      position: [2.2, 4.2, 7.2],
-      target: [2.2, 1.0, -3],
+      position: [2.3, 4.3, 7.8],
+      target: [2.3, 1.0, -3],
       mobilePosition: [-1.0, 4.8, 10.2],
       mobileTarget: [-1.1, 0.2, -3],
     },
     telemetry: {
-      position: [3.0, 8.0, -7.5],
-      target: [-2.0, 8.8, -16],
-      mobilePosition: [0, 8.4, -3],
-      mobileTarget: [0, 7.4, -16],
+      position: [3.4, 11.2, -5.0],
+      target: [-2.4, 9.1, -14.4],
+      mobilePosition: [0, 10.4, -2.5],
+      mobileTarget: [0, 9.0, -16],
     },
     stock: {
       position: [2.98, 3.06, -19.89],
       target: [5.80, 1.75, -26.82],
-      mobilePosition: [4.84, 1.97, -13.4],
-      mobileTarget: [7, -1.55, -26],
+      mobilePosition: [4.84, 2.2, -13.4],
+      mobileTarget: [7, 1.7, -26],
     },
     reports: {
       position: [3.6, 3.4, -27.8],
-      target: [0.4, 1.3, -36],
-      mobilePosition: [-2.6, 3.6, -27.4],
-      mobileTarget: [-3, 0.6, -36],
+      target: [-0.5, 1.5, -37.5],
+      mobilePosition: [-2.6, 4.2, -22.4],
+      mobileTarget: [-3, 1.5, -36],
     },
     platform: {
       position: [-4.6, 4.0, -39.4],
-      target: [-1.4, 3.0, -46],
-      mobilePosition: [0, 4.6, -37],
-      mobileTarget: [0, 2.0, -46],
+      target: [-2.2, 3.0, -47.0],
+      mobilePosition: [0, 3.8, -36.5],
+      mobileTarget: [0, 3.0, -46],
     },
     applications: {
       position: [1.6, 2.6, -48.4],
-      target: [4.4, 0.9, -56],
-      mobilePosition: [6, 3.2, -46.5],
-      mobileTarget: [6, 0.2, -56],
+      target: [3.7, 0.7, -57.1],
+      mobilePosition: [6, 3.6, -45],
+      mobileTarget: [6, 0.6, -56],
     },
     contact: {
       position: [0, 3.0, -59],
       target: [0, 1.55, -68],
-      mobilePosition: [0, 3.4, -56],
-      mobileTarget: [0, -0.85, -68],
+      mobilePosition: [0, 3.6, -57.5],
+      mobileTarget: [0, 3.0, -68],
     },
   } satisfies Record<StopKey, StopCamera>,
 } as const;

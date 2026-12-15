@@ -3,17 +3,17 @@
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
-import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
+import { NeutralToneMapping } from "three";
 import { world } from "@/content/site.config";
 import { CameraRig } from "./CameraRig";
-import { Effects } from "./Effects";
 import { World } from "./World";
 import { BUDGET, QualityContext, detectTier, type Tier } from "./quality";
 import { startScrollStore, subscribeScroll } from "./scroll-store";
 import { PALETTE } from "./palette";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
-const PORTRAIT = "(max-aspect-ratio: 5/6)";
+/** "Yan yana" yerleşim koşulu — globals.css'teki `wide:` varyantıyla AYNI olmalı (birlikte değiştirin). */
+const WIDE = "(min-width: 64rem) and (min-aspect-ratio: 5/6)";
 
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -48,9 +48,9 @@ function InvalidateOnScroll() {
 
 export default function Experience() {
   const reduced = useMedia(REDUCED);
-  const portrait = useMedia(PORTRAIT);
+  // Yerleşim üst üsteyken (telefon, dikey tablet/monitör) kameralar `mobilePosition` / `mobileTarget` kullanır
+  const portrait = !useMedia(WIDE);
   const [tier, setTier] = useState<Tier>(() => detectTier());
-  const [initialTier] = useState(tier);
   const budget = BUDGET[tier];
   const hero = world.cameras.hero;
 
@@ -62,21 +62,19 @@ export default function Experience() {
         dpr={budget.dpr}
         frameloop={reduced ? "demand" : "always"}
         gl={{
-          // "high" seviyede kenar yumuşatmayı EffectComposer (multisampling) yapar
-          antialias: initialTier === "low",
+          antialias: true,
           alpha: false,
           stencil: false,
           powerPreference: "high-performance",
+          // Ürün stüdyosu: renkler olduğu gibi kalsın (ACES açık tonları grileştirir ve kontrastı artırır)
+          toneMapping: NeutralToneMapping,
         }}
         camera={{ fov: 38, near: 0.1, far: 140, position: [...hero.position] }}
         performance={{ min: 0.5 }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = ACESFilmicToneMapping;
-          gl.outputColorSpace = SRGBColorSpace;
-        }}
       >
-        <color attach="background" args={[PALETTE.night]} />
-        <fog attach="fog" args={[PALETTE.night, 16, 46]} />
+        {/* Zemin ve sis sayfa zeminiyle aynı renk: tuvalin kenarı görünmez, uzak nesneler zemine erir */}
+        <color attach="background" args={[PALETTE.paper]} />
+        <fog attach="fog" args={[PALETTE.paper, 15, 46]} />
 
         {/* Kare hızı düşerse "low"a geç; sürekli dalgalanırsa low'da kal */}
         <PerformanceMonitor flipflops={3} onDecline={() => setTier("low")} onFallback={() => setTier("low")} />
@@ -87,7 +85,6 @@ export default function Experience() {
         </Suspense>
 
         <CameraRig />
-        {tier === "high" && !reduced && <Effects />}
         <ReadySignal />
         {reduced && <InvalidateOnScroll />}
       </Canvas>

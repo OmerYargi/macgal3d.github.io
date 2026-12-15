@@ -21,69 +21,67 @@ export default function SolutionsPage() {
     <>
       <PageHero title={p.title} crumb={p.title} />
 
-      <section className="pt-24 lg:pt-32">
+      {/* 1 — Terminal ve kabul ettiği ödeme türleri */}
+      <section className="section-y">
         <div className="container-x">
           <SectionHead title={p.introTitle} text={p.introText} />
-          <ul className="mt-16 grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <ul className="section-gap grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {p.cardTypes.map((c) => (
-              <li key={c.img} className="text-center">
-                <Image
-                  src={c.img}
-                  alt={`MOBVEND terminali ile ${c.title}`}
-                  width={512}
-                  height={512}
-                  sizes="(min-width: 1024px) 280px, 45vw"
-                />
-                <h3 className="mt-4 text-lg">{c.title}</h3>
+              <li key={c.img}>
+                {/* Görsellerin zemini beyazdır; beyaz yüzeyde çerçevesiz durur */}
+                <div className="overflow-hidden rounded-media border border-line bg-surface">
+                  <Image
+                    src={c.img}
+                    alt={`MOBVEND terminali ile ${c.title}`}
+                    width={512}
+                    height={512}
+                    sizes="(min-width: 1024px) 25vw, 45vw"
+                    className="w-full"
+                  />
+                </div>
+                <h3 className="t-sub mt-4">{c.title}</h3>
               </li>
             ))}
           </ul>
-          <p className="mx-auto mt-10 max-w-xl pb-24 text-center leading-7 lg:pb-32">
-            {p.cardTypesNote}
-          </p>
+          <p className="t-lead mt-10 max-w-[44rem] lg:mt-14">{p.cardTypesNote}</p>
         </div>
+      </section>
 
-        <div className="bg-night-2 py-24">
-          <div className="container-x text-center">
-            <h2 className="mx-auto max-w-5xl text-3xl leading-tight text-white sm:text-[44px]">
-              {p.bandTitle}
-            </h2>
-            <p className="mx-auto mt-8 max-w-4xl text-xl leading-8 text-white/90">
-              {p.bandText}
-            </p>
-          </div>
+      {/* 2 — Önerme: sayfanın tek koyu bandı */}
+      <section className="section-y bg-ink">
+        <div className="container-x grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
+          <h2 className="t-title text-white lg:col-span-7">{p.bandTitle}</h2>
+          <p className="t-lead text-white/75 lg:col-span-4 lg:col-start-9">{p.bandText}</p>
         </div>
+      </section>
 
-        <div className="container-x py-24 lg:py-32">
-          <div className="grid items-center gap-16 lg:grid-cols-2">
-            <div className="grid gap-6 sm:grid-cols-2">
-              {p.terminalFeatures.map((f, i) => (
-                <div key={f.title} className={`card p-8 text-center ${i % 2 ? "sm:translate-y-8" : ""}`}>
-                  <Icon name={f.icon} strokeWidth={1.5} className="mx-auto size-11 text-accent" />
-                  <h3 className="mt-5 text-xl">{f.title}</h3>
-                  <p className="mt-3 text-[15px] leading-6">{f.text}</p>
-                </div>
-              ))}
-            </div>
-            <div>
-              <h2 className="text-3xl leading-tight sm:text-[36px]">
-                {p.futureTitle}
-              </h2>
-              <p className="mt-6 text-lg leading-8">
-                {p.futureText}
-              </p>
-              <Link href={p.futureCta.href} className="btn-primary mt-10">
+      {/* 3 — Terminalin öne çıkan özellikleri */}
+      <section className="section-y">
+        <div className="container-x">
+          <div className="grid gap-x-8 gap-y-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h2 className="t-title">{p.futureTitle}</h2>
+              <p className="mt-6 max-w-[34rem] leading-7">{p.futureText}</p>
+              <Link href={p.futureCta.href} className="btn-primary mt-9">
                 {p.futureCta.label} <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
+            <ul className="grid gap-x-8 border-t border-line-strong sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+              {p.terminalFeatures.map((f) => (
+                <li key={f.title} className="border-b border-line py-7">
+                  <Icon name={f.icon} strokeWidth={1.5} className="size-6 text-primary" />
+                  <h3 className="t-sub mt-5">{f.title}</h3>
+                  <p className="mt-2.5 text-[0.9375rem] leading-6">{f.text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="mt-28 grid items-center gap-16 lg:grid-cols-2">
-            <div className="relative mx-auto w-full max-w-[470px]">
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 rounded-b-full bg-blue" />
-              <Image src="/images/dots4.svg" alt="" width={115} height={115} className="absolute top-[25%] -left-6" />
-              {/* Terminal görselinin ekranı şeffaf; arkasında ekran videosu oynar (orijinaldeki gibi) */}
-              <div className="relative mx-auto flex w-[62%] items-center justify-center">
+          {/* 4 — Teknik özellikler */}
+          <div className="mt-[clamp(4rem,9vw,8.5rem)] grid items-center gap-x-8 gap-y-12 lg:grid-cols-12">
+            <div className="rounded-media border border-line bg-surface px-6 py-12 sm:py-16 lg:col-span-5">
+              {/* Terminal görselinin ekranı şeffaf; arkasında ekran videosu oynar */}
+              <div className="relative mx-auto flex w-[62%] max-w-[18rem] items-center justify-center">
                 <LazyVideo src="/images/mobvend-video.mp4" className="absolute w-[66%] -translate-x-px" />
                 <Image
                   src="/images/mobvend-terminal.webp"
@@ -95,32 +93,33 @@ export default function SolutionsPage() {
                 />
               </div>
             </div>
-            <div>
-              <h3 className="text-3xl">{p.specsTitle}</h3>
-              <dl className="mt-8 space-y-3">
+            <div className="lg:col-span-6 lg:col-start-7">
+              <h2 className="t-title">{p.specsTitle}</h2>
+              <dl className="mt-8 border-t border-line-strong">
                 {p.specs.map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="inline font-bold text-heading/80">{k}: </dt>
-                    <dd className="inline">{v}</dd>
+                  <div key={k} className="grid gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[11rem_1fr]">
+                    <dt className="t-label pt-1 text-muted">{k}</dt>
+                    <dd className="text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="mt-28 text-center">
-            <h2 className="text-3xl sm:text-4xl">{p.integrationsTitle}</h2>
-            <ul className="mx-auto mt-8 inline-flex flex-col gap-4 text-left">
-              {p.integrations.map((t) => (
-                <li key={t} className="flex items-center gap-3 font-heading text-lg text-heading sm:text-xl">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue/10 text-blue">
-                    <Check aria-hidden="true" className="size-4" />
-                  </span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
+      {/* 5 — Entegrasyon */}
+      <section className="section-y border-t border-line">
+        <div className="container-x grid gap-x-8 gap-y-10 lg:grid-cols-12">
+          <h2 className="t-title lg:col-span-5">{p.integrationsTitle}</h2>
+          <ul className="border-t border-line-strong lg:col-span-6 lg:col-start-7">
+            {p.integrations.map((t) => (
+              <li key={t} className="t-sub flex gap-4 border-b border-line py-5 font-normal text-ink">
+                <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

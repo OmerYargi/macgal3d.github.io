@@ -26,6 +26,8 @@ yeni logodaki "M" işaretinin 4 kapsül çizgisinden türetilir (veri hatları, 
 
 ## K2 — Renk: Yeni logonun mavi-camgöbeği sistemi birincil, pembe yalnızca uyarı rengi
 
+> **Geçersiz:** 14.12.2026'da K21 ile değişti (aydınlık "Stüdyo" paleti). Aşağıdaki metin tarihçe için duruyor.
+
 **Karar:**
 - 3D dünyanın ışığı ve vurgu renkleri: logodaki `#00E4FC → #00B3FF → #006BEF` gradyanı ve `#007FC6`.
 - Zemin: gece laciverti (`#050b1a`, `#0b1530`) ve marka laciverti `#0d2451`.
@@ -142,6 +144,8 @@ bunu React durumu sanıyor. Kural başka hiçbir klasörde kapatılmadı. Gerçe
 
 ## K13 — Alt sayfalar yeniden yazılmadı, yeni dile taşındı
 
+> **Geçersiz:** K21 ile alt sayfaların yerleşimi de yeniden düzenlendi (metinler aynı).
+
 Çözümler / Hakkımızda / SSS / İletişim / Blog / yasal sayfaların yerleşimi eski siteyle aynı; renk
 belirteçleri, koyu sayfa başlığı (PageHero), butonlar ve kartlar yeni sistemden geliyor. Çözümler ve
 Hakkımızda metinleri artık `site.config.ts`'den okunuyor. Çözümler'deki 4 özellik kartının ikonları
@@ -156,6 +160,8 @@ Kapak `home-slide-2.webp` (stok fotoğraf, A9) ve yazı içi şekil kırpılmı�
 şekil alt yazısı yeni görsele göre güncellendi.
 
 ## K15 — Mobilde 3D arka planda kalır
+
+> **Geçersiz:** K21 ile mobilde 3D, her bölümün başındaki pencerede görünür; metin kartı yoktur.
 
 Telefon dikey ekranında metin kartları ekranın tamamına yakınını kaplıyor; 3D, kart kenarlarında ve
 kartlar arası geçişlerde görünür. Kartları küçültmek metni okunamaz hale getireceği için metin önceliklendi.
@@ -212,6 +218,61 @@ durak gizlenip göründükçe ışık sayısı değişir ve sahnedeki tüm malze
 - **Görseller:** Optimizasyon sunucusu yok; özel yükleyici (`src/lib/image-loader.ts`) dosyayı olduğu gibi verir. Etkisi küçük: görsellerin hepsi WebP, en büyüğü ≈ 85 KB.
 - **Alt klasör:** Özel alan adı bağlanana kadar site `kullanici.github.io/<depo>/` altındadır. `NEXT_PUBLIC_BASE_PATH` iş akışında `configure-pages` çıktısından otomatik gelir; `next/link` ve `next/image` öneki kendisi ekler, düz adresler (`<video>`, RSS bağlantısı, .glb) `asset()` ile (`src/lib/base-path.ts`).
 - **Kaldırılan paketler:** `nodemailer`, `@types/nodemailer`. Eklenen paket yok (önizleme sunucusu `scripts/serve-static.mjs`, bağımlılıksız).
+
+## K20 — Tasarım skill'leri projeye eklendi (site sahibinin isteği)
+
+**Karar:** Üç Claude Code skill'i `.claude/skills/` altına, değiştirilmeden kopyalandı (kaynak, commit ve lisanslar: `docs/SKILLS.md`): `impeccable` (Apache-2.0), `ui-ux-pro-max` (MIT), `design-taste-frontend` (taste-skill, MIT). Sitenin koduna ve `out/` çıktısına girmezler; yalnızca bu projede çalışan yapay zekâ ajanının tasarım işlerinde kullanılır.
+
+**Bilinçli seçimler:**
+- `ui-ux-pro-max` deposunda 7 skill var; yalnızca deponun kendi resmi kurulumunun (`gh skill install … .claude/skills/ui-ux-pro-max`) kurduğu `ui-ux-pro-max` alındı. `design`, `brand`, `slides`, `banner-design`, `design-system`, `ui-styling` alınmadı (çok genel adlar, başka skill'lerle çakışır; `design` dış yapay zekâ servislerine API anahtarıyla bağlanıyor).
+- `impeccable` elle kopyalandı: **design hook kurulmadı.** Hook her dosya düzenlemesinde model onayı dışında çalışır ve ilk çalışmada GitHub'dan yerel bir motor ikili dosyası indirir. Kullanıcı isterse `npx impeccable install` ile kendisi kurar. Telemetri proje düzeyinde kapalı (`.impeccable/config.json`).
+- `design-taste-frontend` kendi ön bilgisinde (frontmatter) bir **Stop hook'u** taşır: skill etkinken her tur sonunda `node scripts/gate.mjs` çalışır (Chrome ile yerel kontrol). Skill'in parçası olduğu için olduğu gibi bırakıldı.
+- 39 MB'lık `design-taste-frontend` (çoğu örnek fotoğraf/bileşen) depoya girer; ESLint ve Tailwind sınıf taraması `.claude/` klasörünü yok sayar (`eslint.config.mjs`, `globals.css` → `@source not`).
+- Skill önerileri proje kurallarıyla çelişirse proje kuralları geçerli: `CLAUDE.md` (içerik uydurmama, sabit marka renkleri/fontları, tek yapılandırma, 3D performans, statik site).
+
+## K21 — Baştan tasarım: "Stüdyo" (site sahibinin isteği, 14.12.2026)
+
+**İstek:** "Tasarımı ve renkleri hiç beğenmedim. Profesyonel ve kurumsal tasarım istiyorum. Immersive…"
+Renk yönü ve yazı tipi uygulanmadan önce site sahibine soruldu (CLAUDE.md kuralı). Seçilenler:
+**"Aydınlık stüdyo"** ve **IBM Plex Sans**. Bu karar **K2'nin (renk), K13'ün (alt sayfalar) ve K15'in
+(mobil) yerini alır**; K1 (kamera yolculuğu, 9 durak) ve içerik kararları (K3–K7, K10, K11) aynen geçerlidir.
+
+**Karar:**
+- **Renk.** Zemin `paper #F4F5F7`, yüzey beyaz, yazı `ink #0B1426` / `body #46536B`, tek vurgu `primary #0A5BE0`.
+  `alert #D21F4C` yalnızca hata/kritik durum; `success`, `warn` yalnızca durum göstergesi. Gece laciverti zemin,
+  camgöbeği-mavi gradyanlar, gradyan yazı, parlama (glow) ve cam (backdrop-blur) paneller kaldırıldı.
+  Logo dosyaları ve logonun kendi gradyanı değişmedi (üst menü, alt bilgi, kapanıştaki 3D "M").
+- **Tipografi.** Outfit + DM Sans → IBM Plex Sans (başlık + metin) ve IBM Plex Mono (etiket, teknik değer,
+  telefon/e-posta). Kök yazı boyutu akışkandır (1440 px → 16 px, 2560 px → 18,5 px); tüm ölçek `rem`.
+- **Yerleşim.** 12 sütunlu ızgara, sola dayalı başlıklar, kart yerine ince çizgi (hairline). Ana sayfada metin
+  kartı yok: metin doğrudan zeminde durur; arkasında zemin rengine eriyen bir "sis" 3D nesnelerle çakışmayı önler.
+- **3D sanat yönetimi.** Sahne aydınlık bir ürün stüdyosu: `NeutralToneMapping`, açık ortam ışığı, teknik
+  çizim ızgaralı zemin, yumuşak temas gölgeleri. Bloom, vinyet, yıldızlar ve `Effects.tsx` kaldırıldı
+  (`@react-three/postprocessing` ve `postprocessing` paketleri de). MOBVEND otomatı ve terminali grafit + vurgu
+  mavisi; üçüncü taraf otomatlar ve uygulama alanı modelleri tek ton "kil" modeldir, üzerlerindeki tek renk
+  MOBVEND terminalidir (mesaj: "cihazınız ne olursa olsun, renkli olan bizim katkımız"). 3D malzeme renkleri
+  `theme.scene` içindedir.
+- **Alt sayfalar.** Çözümler, Hakkımızda, SSS, İletişim, Blog (liste + yazı), yasal sayfalar ve 404 aynı dille
+  yeniden düzenlendi: aydınlık sayfa başlığı, ince çizgili listeler/tablolar, tek buton çifti (dolu + çizgili).
+  Metinlerin hiçbiri değişmedi. Harita önizlemesi ve form alanları tema renklerini kullanır.
+- **Mobil.** Telefonda ve dikey ekranlarda 3D, her bölümün başındaki pencerede (ekran yüksekliğinin %46'sı)
+  görünür; metin altında, düz zeminde durur. Kaydırma eşlemesi durağı bu pencerenin ortasına sabitler
+  (`data-stop-window`, `scroll-store.ts`). "Yan yana" yerleşim yalnızca ekran ≥ 64rem genişlikte **ve** yatayken
+  devreye girer; CSS (`wide:` varyantı) ve kameralar (`Experience.tsx` → `WIDE`) aynı koşula bakar.
+- **Kaldırılanlar.** Alt bilgideki dev yazı işareti (`FooterWordmark`), ana sayfa üstündeki ilerleme çubuğu,
+  ödeme durağında terminalin çevresinde dönen diskler, WhatsApp yeşili (düğmeler mürekkep/çizgili).
+
+**Erişilebilirlik (kontrastlar hesaplandı, WCAG 2.x):** body/paper 7,10 · muted/paper 4,93 · muted/sunken 4,55 ·
+primary/paper 5,37 · beyaz/primary 5,86 · alert/beyaz 5,20 · beyaz/success 4,92 · primaryOnDark/ink 8,50.
+`warn #C7861A` beyazda 3,06:1 olduğu için **metin rengi olarak kullanılmaz** (yalnızca 3D stok göstergesi).
+Form alanı çerçevesi `ink %50` (beyazda ≈ 3,5:1).
+
+**Skill'ler.** `impeccable`, `ui-ux-pro-max`, `design-taste-frontend` başvuru ölçütü olarak kullanıldı; tam
+boru hatları çalıştırılmadı. Bilinçli sapma: bölüm başlıklarının üstündeki modül adı etiketleri korundu
+(skill'ler "eyebrow" etiketlerini şablon işareti sayar; burada ürün modülünün adını taşıdıkları için bilgi verirler).
+
+**Geri alma:** Renkler `site.config.ts` → `theme.colors` / `theme.scene`; fontlar `src/app/layout.tsx`.
+Önceki görünümün tamamı `20a45b3` commit'indedir.
 
 ## Site sahibinin doğrulaması gereken açık maddeler
 

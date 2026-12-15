@@ -25,40 +25,40 @@ export default async function BlogPage() {
     <>
       <PageHero title="Blog" crumb="Blog" />
 
-      <section className="py-24 lg:py-32">
+      <section className="section-y">
         <div className="container-x">
-          <div className="mb-14 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl leading-tight sm:text-4xl">Otomat işletmeciliği üzerine rehberler</h2>
-              <p className="mt-4 text-lg leading-8">
+          <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <h2 className="t-title">Otomat işletmeciliği üzerine rehberler</h2>
+              <p className="t-lead mt-5 max-w-[40rem]">
                 Telemetri, akıllı ödeme ve stok yönetimiyle sahadaki operasyonunuzu nasıl daha verimli hale
                 getirebileceğinizi anlatıyoruz.
               </p>
             </div>
             <a
               href={asset("/blog/feed.xml")}
-              className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-medium text-heading transition-colors hover:text-primary sm:self-auto"
+              className="inline-flex items-center gap-2 self-start text-sm font-medium text-ink transition-colors hover:text-primary lg:col-span-5 lg:self-end lg:justify-self-end"
             >
-              <Rss aria-hidden="true" className="size-4 text-primary" />
+              <Rss aria-hidden="true" className="size-4" />
               RSS ile takip edin
             </a>
           </div>
 
           {featured ? (
-            <>
+            <div className="section-gap">
               <FeaturedPost post={featured} />
               {rest.length > 0 && (
-                <div className="mt-20 grid gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-[clamp(3rem,6vw,5rem)] grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
                   {rest.map((p) => (
                     <PostCard key={p.slug} post={p} />
                   ))}
                 </div>
               )}
-            </>
+            </div>
           ) : (
-            <div className="card flex flex-col items-center px-6 py-20 text-center">
-              <BookOpen aria-hidden="true" strokeWidth={1.5} className="size-12 text-accent" />
-              <p className="mt-6 font-heading text-2xl text-heading">Yazılarımız çok yakında burada</p>
+            <div className="section-gap card flex flex-col items-start p-8 sm:p-12">
+              <BookOpen aria-hidden="true" strokeWidth={1.5} className="size-8 text-primary" />
+              <p className="t-heading mt-6 text-ink">Yazılarımız çok yakında burada</p>
               <p className="mt-3 max-w-md leading-7">
                 O zamana kadar sorularınız için ekibimize doğrudan ulaşabilirsiniz.
               </p>

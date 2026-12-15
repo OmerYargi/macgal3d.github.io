@@ -23,7 +23,8 @@ export const RAIL_POINTS: readonly Vec3[] = [
   add(A.fleet, [0, 0, 0]),
   add(A.fleet, [3.6, -2.6, -5]),
   add(A.stock, [0, 5.1, -0.8]),
-  add(A.stock, [-4.5, 2.6, -4.6]),
+  // raporlama kamerasının (sağ ön) üstünden geçer; grafiğe yukarıdan iner
+  add(A.stock, [-4.0, 6.6, -4.6]),
   add(A.chart, [0, 2.6, -1.0]),
   add(A.chart, [1.6, 2.6, -5.2]),
   add(A.core, [0, 0, 0]),
@@ -39,11 +40,11 @@ export function DataRail() {
   return (
     <FlowLine
       points={RAIL_POINTS}
-      radius={0.014}
+      radius={0.008}
       packets={BUDGET[tier].packets}
-      packetSize={0.04}
+      packetSize={0.026}
       speed={0.012}
-      tubeOpacity={0.45}
+      tubeOpacity={0.38}
     />
   );
 }
