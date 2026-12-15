@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code: kişisel ayarlar ve tasarım skill'lerinin çalışma dosyaları
+.claude/settings.local.json
+.taste-skill/
+.impeccable/*
+!.impeccable/config.json
+.claude/skills/impeccable/scripts/bin/
+__pycache__/

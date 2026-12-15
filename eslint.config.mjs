@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Claude Code tasarım skill'leri (üçüncü taraf, değiştirilmeden kopyalandı; bkz. docs/SKILLS.md)
+    ".claude/**",
   ]),
 ]);
 
