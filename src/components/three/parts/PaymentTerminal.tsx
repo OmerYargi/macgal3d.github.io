@@ -12,6 +12,13 @@ import { drawMark, flatMaterial } from "./shared";
  * Terminal ekranı: vurgu mavisi zemin, beyaz M işareti ve temassız ödeme dalgaları (metin yok).
  * Sahnedeki tek doygun renkli yüzeydir: göz her durakta önce terminali bulur.
  */
+let screenTex: CanvasTexture | null = null;
+function getScreenTexture() {
+  // Sahnede 7 terminal var: ekran bir kez çizilir, hepsi aynı dokuyu kullanır
+  screenTex ??= makeScreenTexture();
+  return screenTex;
+}
+
 function makeScreenTexture() {
   const w = 256;
   const h = 336;
@@ -60,7 +67,7 @@ function makeScreenTexture() {
  */
 export function PaymentTerminal({ getFlash, ...props }: { getFlash?: () => number } & ThreeElements["group"]) {
   const shell = useMemo(() => new MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.25, roughness: 0.38, envMapIntensity: 1 }), []);
-  const texture = useMemo(() => makeScreenTexture(), []);
+  const texture = useMemo(() => getScreenTexture(), []);
   const screen = useMemo(() => new MeshBasicMaterial({ map: texture, toneMapped: false }), [texture]);
   // Onay katmanı: ekranın hemen önünde, yalnızca satış anında görünür
   const ok = useMemo(() => flatMaterial(PALETTE.success, 0), []);

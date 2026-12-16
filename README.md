@@ -47,7 +47,7 @@ npm run dev                    # http://localhost:3000
 | `world.ambience` | Arka plan canlılığı (K24), katman başına güç (1 = varsayılan, 0 = kapalı): `glyphs` süzülen 3B semboller · `streaks` akan ışık izleri · `grid` zemin ızgarasındaki darbeler ve yayılan halka · `aurora` ufuk perdesi |
 | `world.anchors` | 3D sahnelerin dünyadaki konumları |
 | `world.facing` | Sahnelerin yönü (radyan). `chart`: raporlama grafiğinin kameraya dörtte üç açıyla durması; veri hattı da buna göre geçer |
-| `world.models` | Giriş, ödeme ve entegrasyon duraklarındaki gerçek otomat modeli (`machine`: dosya yolu; `""` = kodla çizilen eski otomat) ve o modelin ölçüleri, terminalin yeri (`machineSpec`) — bkz. §4, DECISIONS K26 |
+| `world.models` | Giriş, ödeme ve entegrasyon duraklarındaki gerçek otomat modeli (`machine`: dosya yolu; `""` = kodla çizilen eski otomat) ve o modelin ölçüleri, terminalin yeri (`machineSpec`); telemetri filosu (`fleet`); raporlama grafikleri (`charts`); raflardaki ürünler (`products`) ve raf düzeni (`machineSpec.shelves`); uygulama alanlarının modeli (`applications`); son duraktaki "M" modeli (`mark`) — bkz. §4, DECISIONS K26–K28 |
 | `solutionsPage`, `aboutPage`, `faqPage`, `contactPage` | Çözümler, Hakkımızda, SSS ve İletişim panellerinin metinleri (`**kalın**` yazılabilir) |
 | `faq` | SSS soruları (SSS paneli + JSON-LD) |
 
@@ -107,7 +107,7 @@ src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olara
 
 ## 4. Otomat modelini (.glb) değiştirme
 
-Giriş, ödeme ve entegrasyon duraklarında `public/models/otomat.opt.glb` kullanılır (DECISIONS K26). Yenilemek için:
+Giriş, ödeme, entegrasyon ve stok duraklarında `public/models/otomat.opt.glb` kullanılır (DECISIONS K26, K29). Yenilemek için:
 
 1. Modeli sıkıştırın (Meshopt önerilir):
    `npx gltfpack -i otomat.glb -o otomat.opt.glb -cc` (geometri Meshopt ile sıkıştırılır; dokular en fazla 2048 px
@@ -122,6 +122,28 @@ Giriş, ödeme ve entegrasyon duraklarında `public/models/otomat.opt.glb` kulla
    (gltfpack'e `-kn -km` verin, adlar korunsun). Dosya yüklenemezse kodla çizilen otomat gösterilir.
 
 Modelin **lisansı** (kendi üretiminiz / satın alınmış / CC0) README'nin 7. bölümüne eklenmelidir.
+
+**Son duraktaki "M"** (`public/models/mobvend-m.opt.glb`, DECISIONS K27) aynı yolla sıkıştırılır (`-cc -kn -km`) ve
+`world.models.mark` ile bağlanır; boş bırakılırsa kodla çizilen M gösterilir. Malzeme adları (`M_Cila`, `M_Isik`)
+`ModelMark.tsx` tarafından okunur.
+
+**Uygulama alanları** (`public/models/uygulama-alanlari.opt.glb`, DECISIONS K28) da aynı yolla sıkıştırılır ve
+`world.models.applications` ile bağlanır. Renkler malzeme adına göre `ModelApplications.tsx` → `FINISH`'ten gelir;
+`Terminal_1…6` ve `Firca_*` düğüm adları korunmalıdır.
+
+**Telemetri durağının filosu** (`public/models/filo.opt.glb`, DECISIONS K30) `-cc -kn -km` ile sıkıştırılır ve
+`world.models.fleet` ile bağlanır. `Halka_Dis`, `Halka_Ic`, `Cekirdek`, `Lokasyon`, `Yorunge`, `Cihaz` düğüm adları korunmalıdır;
+renkler `parts/finish.ts` → `FINISH`'ten gelir.
+
+**Raporlama grafikleri** (`public/models/rapor.opt.glb`, DECISIONS K31) `-cc -kn -km -vpf` ile sıkıştırılır ve `world.models.charts`
+ile bağlanır. `-vpf` zorunludur: çubukların boyu ve halkaların doluluğu köşe konumundan hesaplanır. `Kaide`, `Kafes`, `Cubuk`, `Disk`,
+`Dugum`, `Tarayici`, `Gosterge`, `Gosterge_Cetvel`, `Gosterge_Ayak`, `Yay_1…3`, `Yay_Uc` düğüm adları korunmalıdır; ölçüler
+`ModelCharts.tsx` başındaki sabitlerle aynı olmalıdır.
+
+**Raflardaki ürünler** (`public/models/urunler.opt.glb`, DECISIONS K29) `-cc -kn -km -noq` ile sıkıştırılır ve
+`world.models.products` ile bağlanır. Bir şeridin ürününü değiştirmek için `machineSpec.shelves` → `products` listesindeki adı
+değiştirmek yeter; ad, dosyadaki düğüm adıdır. Otomat modeli değişirse raf ölçüleri de güncellenmeli, yaylar `Yaylar` adlı
+ayrı düğümde kalmalıdır.
 
 ---
 
@@ -191,6 +213,11 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
 | Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
+| 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
+| Uygulama alanları modeli (`public/models/uygulama-alanlari.opt.glb`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir markanın cihazı ya da aracı örnek alınmadı |
+| Telemetri filosu modeli (`public/models/filo.opt.glb`) | Bu proje için Blender'da üretildi; dokusu ve markası yok |
+| Raporlama grafikleri modeli (`public/models/rapor.opt.glb`) | Bu proje için Blender'da üretildi; dokusu ve markası yok |
+| Ürün modelleri (`public/models/urunler.opt.glb`) | Bu proje için Blender'da üretildi; ambalaj grafikleri kodla çizildi. Marka, yazı ve gerçek ürün taklidi yok |
 | Fotoğraflar (`about-*`, `home-slide-*`, kart tipi görselleri, terminal fotoğrafı, video) | **[DOLDURULACAK]** — eski siteden aynen kopyalandı; kaynak ve lisansları site sahibince doğrulanmalı (DECISIONS A9) |
 
 3D sahnede telifli model, doku, font veya müzik kullanılmamıştır. Sitede ses/müzik yoktur.

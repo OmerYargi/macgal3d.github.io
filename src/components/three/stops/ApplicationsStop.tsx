@@ -7,6 +7,8 @@ import type { Group, Mesh } from "three";
 import { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import { world } from "@/content/site.config";
 import { ContactShadow } from "../parts/ContactShadow";
+import { ModelApplications } from "../parts/ModelApplications";
+import { ModelBoundary } from "../parts/ModelMachine";
 import { flatMaterial } from "../parts/shared";
 import { PALETTE } from "../palette";
 import { stopIndex } from "../stops";
@@ -19,10 +21,11 @@ const RADIUS = 1.65;
 type Mats = { body: MeshStandardMaterial; dark: MeshStandardMaterial; glow: MeshBasicMaterial; term: MeshBasicMaterial; soft: MeshBasicMaterial };
 
 /**
- * Durak 7 — Uygulama alanları: koyu bir döner tabla üzerinde 6 prosedürel "kil maket"
+ * Durak 7 — Uygulama alanları: koyu bir döner tabla üzerinde 6 self-servis cihaz
  * (otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası).
- * Her birinde vurgu mavisi küçük bir MOBVEND terminali vardır: maketlerdeki tek renk odur.
- * Sıra site.config.ts'deki listeyle aynıdır.
+ * Her birinde bir MOBVEND terminali vardır. Sıra site.config.ts'deki listeyle aynıdır.
+ * Cihazlar Blender modelidir (parts/ModelApplications); `world.models.applications` boşsa ya da dosya
+ * yüklenemezse aşağıdaki sade maketler gösterilir.
  */
 export function ApplicationsStop() {
   const group = useStopGroup(I, 1.4);
@@ -30,6 +33,35 @@ export function ApplicationsStop() {
   const shadow = useRef<Mesh>(null);
   const { reduced } = useQuality();
 
+  useFrame((_, delta) => {
+    const w = weightOf(I, 1.2);
+    if (table.current) {
+      if (!reduced) table.current.rotation.y += delta * 0.16;
+      table.current.scale.setScalar(0.6 + 0.4 * w);
+    }
+    shadow.current?.scale.setScalar(0.6 + 0.4 * w);
+  });
+
+  const simple = <SimpleTable />;
+  return (
+    <group ref={group} position={[...world.anchors.turntable]}>
+      <ContactShadow ref={shadow} size={[7.6, 7.6]} opacity={0.3} />
+      <group ref={table}>
+        {world.models.applications ? (
+          <ModelBoundary fallback={simple}>
+            <ModelApplications reduced={reduced} />
+          </ModelBoundary>
+        ) : (
+          simple
+        )}
+      </group>
+    </group>
+  );
+}
+
+/* ------------------------------------------- yedek: kodla çizilen sade tabla ve maketler */
+
+function SimpleTable() {
   const mats = useMemo<Mats & { disc: MeshStandardMaterial; rim: MeshBasicMaterial }>(
     () => ({
       body: new MeshStandardMaterial({ color: PALETTE.clay, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.9 }),
@@ -43,37 +75,25 @@ export function ApplicationsStop() {
     [],
   );
 
-  useFrame((_, delta) => {
-    const w = weightOf(I, 1.2);
-    if (table.current) {
-      if (!reduced) table.current.rotation.y += delta * 0.16;
-      table.current.scale.setScalar(0.6 + 0.4 * w);
-    }
-    shadow.current?.scale.setScalar(0.6 + 0.4 * w);
-  });
-
   const items = [VendingMini, CarWash, EvCharger, Coffee, WaterFill, TipPoint];
 
   return (
-    <group ref={group} position={[...world.anchors.turntable]}>
-      <ContactShadow ref={shadow} size={[7.6, 7.6]} opacity={0.3} />
-      <group ref={table}>
-        <mesh position={[0, 0.05, 0]} material={mats.disc}>
+    <>
+      <mesh position={[0, 0.05, 0]} material={mats.disc}>
           <cylinderGeometry args={[2.4, 2.45, 0.1, 96]} />
-        </mesh>
-        <mesh position={[0, 0.102, 0]} rotation-x={-Math.PI / 2} material={mats.rim}>
+      </mesh>
+      <mesh position={[0, 0.102, 0]} rotation-x={-Math.PI / 2} material={mats.rim}>
           <ringGeometry args={[2.3, 2.312, 128]} />
-        </mesh>
-        {items.map((Item, i) => {
+      </mesh>
+      {items.map((Item, i) => {
           const a = (i / items.length) * Math.PI * 2;
           return (
             <group key={i} position={[Math.sin(a) * RADIUS, 0.1, Math.cos(a) * RADIUS]} rotation-y={a}>
               <Item m={mats} />
             </group>
           );
-        })}
-      </group>
-    </group>
+      })}
+    </>
   );
 }
 

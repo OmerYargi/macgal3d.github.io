@@ -596,6 +596,113 @@ dönüşmesi demekti. Bu yüzden üç durakta da değişti. Stok durağı ve ent
 
 **Geri almak:** `world.models.machine: ""` (kameralar ve `anchors.terminal` K18 değerlerine döndürülmeli).
 
+## K27 — Son duraktaki "M": Blender modeli (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "Otomatlarınızı birlikte dijitalleştirelim" bölümündeki 3D M harfi Blender'da güzel bir modelle değiştirilsin.
+
+**Karar:** Kodla çizilen dört kapsülün (`MMark3D`) yerine `public/models/mobvend-m.opt.glb` (155 KB, 23 bin üçgen) geldi.
+**Logo değişmedi:** modelin önden silueti, orantıları ve renk geçişleri `src/lib/brand-mark.ts` verisinden üretilir.
+
+- Dört bacak iki katmandadır (ön: 1. ve 3., arka: 2. ve 4.); kesit yuvarlak değil yumuşak köşeli, yüzey cilalıdır.
+- Katmanların birbirine düşürdüğü gölge dokuya pişirildi (sahnede gölge haritası yok). Yan yüzde ince bir ışık kanalı var.
+- `parts/ModelMark.tsx` modeli yükler; dosya gelmezse kodla çizilen M gösterilir (404 ile denendi). Zayıf cihazda cila
+  katmanı kapanır.
+- M hafif yan durur ve ağır ağır iki yana döner (`ContactStop.tsx` → `TURN`): tam önden bakışta kalınlık görünmezdi.
+- Veri hatları artık M'nin arkasında biter; ana hat eskiden M'nin ön yüzünü delip geçiyordu (`DataRail.tsx`).
+- Telefonda M'nin ayağı bölüm etiketinin üstüne biniyordu: `cameras.contact.mobileTarget` y 3,0 → 2,2.
+
+**Geri almak:** `world.models.mark: ""`.
+
+## K28 — Uygulama alanları: altı cihazın Blender modeli (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "Doğru altyapı her şeyi değiştirir!" bölümündeki "sunucular" için profesyonel 3D tasarım.
+
+**Yorum:** O nesneler sunucu değil, bölümün listesindeki altı cihazın maketleriydi (K11, K21); o kadar sadeydiler ki sunucu
+kabini gibi okunuyorlardı. Sunucu koymak metinle çelişeceği için cihazların kendisi ayrıntılı modellendi.
+
+- `public/models/uygulama-alanlari.opt.glb` (1,15 MB, 114 bin üçgen): otomat, araç yıkama (araç ve üç fırça), şarj
+  istasyonu, kahve makinesi, su dolum, bahşiş noktası ve döner tabla. Marka, yazı, gerçek ürün taklidi yok.
+- Tablanın ortasındaki düğümden her cihaza ışıklı bir hat gider; ana veri hattı bu düğüme bağlanır.
+- Renkler dosyada değildir: doku yalnızca pişirilmiş gölgedir, tonlar `theme.scene`'den gelir (`parts/ModelApplications.tsx`
+  → `FINISH`). "Kil" kuralı korunur: cihazlar lacivert-gri tonlarda, tek doygun renk vurgu mavisi.
+- Terminaller modelde değil, sitenin kendi `PaymentTerminal`'ıdır; dosyadaki `Terminal_1…6` yuvalarına takılır.
+- Araç yıkamanın fırçaları döner ("hareketi azalt" modunda durur). Dosya gelmezse eski sade maketler gösterilir.
+- Telefonda öndeki cihaz bölüm etiketine değiyordu: `cameras.applications.mobileTarget` y 0,6 → −0,2. 1280×720'de tabla, cihaz listesinin ilk
+  satırına giriyordu: `target` y 0 → −0,45.
+
+**Bedel:** İlk yüklemeye 1,15 MB eklendi; üç modelin toplamı 2,5 MB. Gerçek telefonda ölçülmedi.
+
+**Geri almak:** `world.models.applications: ""`.
+
+## K29 — Stok durağı: gerçek otomat, dolu raflar (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "Boşalan ürünleri zamanında yenileyin" bölümündeki otomat, gerçek otomatın tasarımı olsun ve içi ürünle dolsun.
+
+**Karar:** Kodla çizilen otomat (`SpiralMachine`) yerine girişteki model (`otomat.opt.glb`, K26) rafları dolu olarak gösterilir
+(`parts/StockMachine.tsx`). `SpiralMachine` silinmedi: entegrasyon durağında ve yedek olarak kullanılıyor.
+
+- `public/models/urunler.opt.glb` (498 KB): 30 ürün (kutu, şişe, cips, kuruyemiş, bar, bisküvi, karton kutu, bardak) ve dönen yaylar.
+  Ambalajlar bu proje için çizildi: marka ve yazı yok, renkler `theme.scene.products` setinden ve karışımlarından.
+- Raf ölçüleri, yay yerleri ve hangi şeritte ne durduğu `world.models.machineSpec.shelves`'tedir (6 raf, 65 şerit).
+- Otomat modelinde yaylar ayrı düğüme (`Yaylar`) alındı; stok durağında yerlerine dönen yaylar gelir. Başka bir şey değişmedi.
+- Hikâye korundu: bir şerit satar (yay döner, ürün düşer, terminal onay verir), bir şerit boşalır, kırmızı yanar ve dolar.
+  Eski sürümde kritik şeritte bir ürün kalıyordu; gerçek rafta bu dolu göründüğü için şerit artık tamamen boşalıyor.
+- Eski otomatın kolonundaki doluluk ekranı gerçek cihazda olmadığı için yok. Rafın altındaki amber / kırmızı ışık da gerçek
+  cihazda yoktur; yalnızca azalan ve boşalan şeridi işaretler.
+- Otomat sahnede 1,85 kat büyütülür (`StockStop.tsx` → `SCALE`); masaüstü kamerası değişmedi. Telefonda kamera yaklaştırıldı
+  (`cameras.stock.mobilePosition` / `mobileTarget`): otomat eskisinden dar olduğu için küçük kalıyordu.
+
+**Geri almak:** `world.models.products: ""`.
+
+## K30 — Telemetri durağı: filo, Blender modeli oldu (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "Sahadaki gücünüz kontrol altında" bölümündeki yuvarlak nesneler için profesyonel ve modern 3D tasarım.
+
+**Karar:** Düz beyaz küreler ve köşeli top yerine `public/models/filo.opt.glb` (569 KB) geldi (`parts/ModelFleet.tsx`).
+
+- Merkez: panelli platform çekirdeği, iki jiroskop halkasının içinde kendi milinde döner.
+- Yedi lokasyon: her biri durum bantlı, halkalı bir küre. Cihazlar lokasyonun çevresindeki üç yörüngede dizilidir.
+- Bir cihaz kırmızıya döner, lokasyonu da kırmızı yanar, ~3 sn sonra yeşile dönüp normale iner: metindeki "arızayı anında tespit,
+  uzaktan müdahale". Eskiden kırmızı noktalar hiç düzelmeden yanıp sönüyordu.
+- Renkler dosyada değil `parts/finish.ts` → `FINISH`'tedir; dosyada yalnızca pişirilmiş gölge (köşe rengi) vardır, doku yoktur.
+- Lokasyonlar ve cihazlar örnekli ağdır; cihaz sayısı `quality.ts` → `BUDGET.fleet`'ten gelir (460 / düşük seviyede 180). Bu sayı
+  görseldir, gerçek cihaz sayısını göstermez.
+- Kamera yükseltildi, sis yaklaştırıldı (`cameras.telemetry`, `looks.telemetry.fog`): yörüngeler açıldı, filo rakamların altına
+  girmiyor, uzaktaki veri hattı arkadan görünmüyor. Stok otomatı bu duraktan görünmesin diye kamera yola çıkınca büyür.
+- Eski çizim `parts/SimpleFleet.tsx`'te yedek olarak duruyor; ışın demetleri ile kürelerin kayması düzeltildi.
+- Yüksek kalite seviyesinde K29'un beyaz ambalajları aşırı parlıyordu; ürün malzemeleri koyulaştırıldı (`tuneMaterial`).
+
+**Geri almak:** `world.models.fleet: ""`. Kamera ve sis de eski değerine alınmalı: position `[3.4, 11.2, -5]`, target `[-2.4, 9.1, -14.4]`,
+mobilePosition `[0, 10.4, -2.5]`, mobileTarget `[0, 9, -16]`, fog `[16, 52]`.
+
+## K31 — Raporlama: tek sıra yerine üç grafik, Blender modeli (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "Şeffaf ve Detaylı Finansal Raporlama" bölümünde çok daha göz alıcı, animasyonlu bir 3D grafik; tek çubuk dizisi yerine
+birden fazla çubuk grafiği.
+
+**Karar:** K23'ün kodla çizilen grafiğinin yerine `public/models/rapor.opt.glb` (428 KB) geldi (`parts/ModelCharts.tsx`).
+Üç grafik, metindeki üç filtrenin karşılığıdır:
+
+- **Tarih:** 12 sütun × 3 sıra = 36 ışıklı çubuk; önde alçak, arkada yüksek. Arkalarında arka sırayı izleyen eğilim çizgisi.
+- **Cihaz:** üst üste binen disklerden sekiz sütun (sütun başına en çok 12 disk).
+- **Ödeme yöntemi:** iç içe üç halkalı gösterge.
+
+**Canlandırma.** Işıklı bir kemer ~3,6 sn bekler, ~2,4 sn'de çubukların üstünden geçer. Geçtiği sütun yeni değerine yaylanır; diskler
+ve halkalar ardından güncellenir ("saniyeler içinde listeleyin"). Üç görünüm sırayla döner (`LEVELS`, `COUNTS`, `FILLS`).
+"Hareketi azalt" modunda ilk görünüm sabit durur.
+
+**Veri.** K11 geçerlidir: her şey temsilîdir, sahnede rakam yoktur. Arka sıranın ilk görünümü K23'teki saatlik dağılımın ikişer saatlik
+ortalamasıdır; öteki sıralar, görünümler, disk sayıları ve halka oranları yalnızca görseldir. HTML'deki "temsilîdir" notu duruyor.
+
+- Çubuklar ve diskler örnekli ağdır. Çubuk ölçeklenmez, üst yarısı taşınır: köşeler ve metal çerçeve her boyda aynı kalır.
+- Camdaki yansıma K23 yöntemidir (ikinci çizim yok), üç sıraya genişletildi; yalnızca çubuklar yansır.
+- Kırmızı "hatalı" dilimi kalktı: yeni halkalar ödeme yöntemini gösterir, uyarı rengi gerektiren bir durum yoktur.
+- Grafik, stok durağının kadrajına taşmasın diye kamera yola çıkınca büyür. Kamera ve metin değişmedi.
+- Yüzey tablosu (`FINISH`) filoyla ortak olduğu için `parts/finish.ts`'e taşındı.
+- K23'ün grafiği `parts/SimpleChart.tsx`'te yedektir: dosya yoksa ya da yüklenemezse o gösterilir.
+
+**Geri almak:** `world.models.charts: ""`.
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
@@ -617,4 +724,4 @@ dönüşmesi demekti. Bu yüzden üç durakta da değişti. Stok durağı ve ent
 | A16 | Blog ve 404 hâlâ aydınlık "Stüdyo" görünümünde: ana sayfadan bloga geçişte görünüm değişir. Ana sayfa onaylanırsa blog da aynı dile taşınacak (site sahibinin planı) | Blog, 404 | Tutarlılık |
 | A13 | İletişim formu mesajları artık Web3Forms (üçüncü taraf, yurt dışı) üzerinden iletiliyor; gizlilik politikası / KVKK aydınlatma metninde belirtilmesi gerekir. Metin yazılmadı **[DOLDURULACAK]** | İletişim, Gizlilik Politikası | KVKK |
 | A17 | Geçişi kendiliğinden tamamlama ve geçiş efektleri (K25) sorulmadan seçilen varsayılanlarla açık: sayfa, iki durağın arasında bırakılınca ~1 sn kendi kendine kayar; bulanıklık ve yatış hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. Onay ya da kısma bekliyor (`world.track.settle`, `world.transit`) | Ana sayfa | Kullanılabilirlik |
-| A18 | Ana otomat artık MAGMA markalı gerçek cihazın modeli (K26): tasarımın ve logonun ana sayfada kullanım izni | Ana sayfa | Marka / tasarım hakkı |
+| A18 | Ana otomat ve stok durağındaki otomat MAGMA markalı gerçek cihazın modeli (K26, K29): tasarımın ve logonun ana sayfada kullanım izni | Ana sayfa | Marka / tasarım hakkı |

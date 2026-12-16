@@ -526,7 +526,7 @@ export const world = {
     hero: { tint: "#05070B", fog: [13, 44], exposure: 1.0 },
     payment: { tint: "#04060A", fog: [9, 34], exposure: 1.05 },
     integration: { tint: "#070B12", fog: [14, 46], exposure: 1.0 },
-    telemetry: { tint: "#050D1C", fog: [16, 52], exposure: 1.08 },
+    telemetry: { tint: "#050D1C", fog: [15, 31], exposure: 1.08 },
     stock: { tint: "#0A0908", fog: [11, 38], exposure: 1.0 },
     reports: { tint: "#06080C", fog: [12, 40], exposure: 1.0 },
     platform: { tint: "#070A18", fog: [12, 40], exposure: 1.08 },
@@ -538,7 +538,7 @@ export const world = {
    * Boş bırakılırsa prosedürel (kodla çizilen) model kullanılır. Örn: machine: "/models/otomat.glb"
    */
   models: {
-    /** Giriş, ödeme ve entegrasyon duraklarının otomatı (K26) */
+    /** Giriş, ödeme, entegrasyon (K26) ve stok (K29) duraklarının otomatı */
     machine: "/models/otomat.opt.glb" as string,
     /**
      * Bu modelin ölçüleri (metre; taban y = 0, ön yüz +Z). Model değişirse birlikte güncelleyin.
@@ -551,7 +551,69 @@ export const world = {
       /** Kolonun içindeki kontrol kartı: merkezi ve [genişlik, yükseklik] (röntgen görünümü) */
       board: [0.456, 0.78, -0.1],
       boardSize: [0.15, 0.3],
+      /** Yaylar: ön ucun ve etiket rayının derinliği (z), boy, yayın ekseninin raftan yüksekliği */
+      coil: { front: 0.1938, length: 0.4748, coilY: 0.0397, railZ: 0.2061 },
+      /**
+       * Raflar, üstten alta: tabanının yüksekliği, yayların yeri (x), tur sayısı ve duruş açısı (derece).
+       * `products`: stok durağında her şeritte duran ürün (K29). Adlar urunler.opt.glb içindekilerdir: kutu_1…5,
+       * sise_1…4, cips_1…4, findik_1…3, bar_1…4, bisk_1…3, kutu_k1…2, karton_1…3, bardak_1…2.
+       * Şişe yalnızca 3., 4. ve 5. raflara sığar; cips 1. ve 6. raflara sığmaz.
+       */
+      shelves: [
+        {
+          y: 1.6344,
+          start: 245,
+          x: [-0.4277, -0.3143, -0.2284, -0.1577, -0.0815, -0.0078, 0.0676, 0.1419, 0.2162, 0.2895],
+          turns: [12, 10, 15, 18, 18, 15, 22, 18, 18, 18],
+          products: ["kutu_k1", "kutu_k2", "findik_1", "bisk_1", "bisk_2", "findik_2", "bar_1", "bar_2", "bisk_3", "bar_3"],
+        },
+        {
+          y: 1.4525,
+          start: 240,
+          x: [-0.4501, -0.3751, -0.3008, -0.2317, -0.1591, -0.0812, -0.0074, 0.0681, 0.1435, 0.2159, 0.2882],
+          turns: [10, 10, 10, 10, 12, 15, 18, 15, 15, 15, 12],
+          products: ["cips_1", "cips_2", "cips_3", "cips_4", "karton_2", "findik_1", "bar_4", "findik_3", "findik_2", "kutu_k1", "karton_1"],
+        },
+        {
+          y: 1.24,
+          start: 235,
+          x: [-0.4503, -0.3751, -0.3008, -0.2315, -0.1589, -0.0808, -0.0069, 0.0687, 0.1442, 0.2167, 0.2891],
+          turns: [10, 10, 10, 10, 10, 10, 12, 12, 15, 15, 12],
+          products: ["cips_2", "cips_4", "cips_1", "bardak_1", "bardak_2", "bardak_1", "karton_1", "karton_2", "findik_1", "kutu_k2", "karton_3"],
+        },
+        {
+          y: 1.0272,
+          start: 215,
+          x: [-0.4511, -0.3754, -0.2997, -0.2304, -0.1587, -0.0821, -0.0075, 0.0682, 0.1439, 0.2154, 0.2879],
+          turns: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+          products: ["sise_1", "sise_1", "sise_2", "sise_2", "sise_3", "sise_3", "sise_4", "sise_4", "sise_1", "sise_2", "sise_3"],
+        },
+        {
+          y: 0.8138,
+          start: 150,
+          x: [-0.4503, -0.3745, -0.3008, -0.2292, -0.1565, -0.0839, -0.0102, 0.0656, 0.1414, 0.213, 0.2867],
+          turns: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+          products: ["kutu_1", "kutu_1", "kutu_2", "kutu_2", "kutu_3", "kutu_3", "kutu_4", "kutu_4", "kutu_5", "kutu_5", "kutu_1"],
+        },
+        {
+          y: 0.6345,
+          start: 148,
+          x: [-0.4505, -0.3746, -0.3008, -0.2291, -0.1563, -0.0836, -0.0098, 0.0661, 0.142, 0.2137, 0.2875],
+          turns: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+          products: ["kutu_5", "kutu_5", "kutu_1", "kutu_1", "kutu_2", "kutu_4", "kutu_4", "kutu_3", "kutu_3", "kutu_2", "kutu_2"],
+        },
+      ],
     },
+    /** Stok durağında otomatın raflarını dolduran ürünler ve dönen yaylar (K29). Boşsa kodla çizilen otomat gösterilir */
+    products: "/models/urunler.opt.glb" as string,
+    /** Telemetri durağının çekirdeği, lokasyonları ve cihazları (K30). Boşsa kodla çizilen ağ şeması gösterilir */
+    fleet: "/models/filo.opt.glb" as string,
+    /** Raporlama durağının çubukları, disk sütunları ve halka göstergesi (K31). Boşsa kodla çizilen tek sıralı grafik gösterilir */
+    charts: "/models/rapor.opt.glb" as string,
+    /** Son duraktaki (İletişim) büyük MOBVEND "M"si (K27). Boşsa kodla çizilen kapsüllü M gösterilir */
+    mark: "/models/mobvend-m.opt.glb" as string,
+    /** Uygulama alanları durağının döner tablası ve 6 cihazı (K28). Boşsa kodla çizilen sade maketler gösterilir */
+    applications: "/models/uygulama-alanlari.opt.glb" as string,
   },
   /** Sahnelerin dünyadaki merkezleri (3D bileşenler buradan okur) */
   anchors: {
@@ -594,16 +656,16 @@ export const world = {
       mobileTarget: [-1.1, 0.2, -3],
     },
     telemetry: {
-      position: [3.4, 11.2, -5.0],
-      target: [-2.4, 9.1, -14.4],
-      mobilePosition: [0, 10.4, -2.5],
-      mobileTarget: [0, 9.0, -16],
+      position: [2.6, 13.0, -4.6],
+      target: [-1.2, 7.6, -15.6],
+      mobilePosition: [0, 13.6, -1.0],
+      mobileTarget: [0, 5.2, -16],
     },
     stock: {
       position: [2.98, 3.06, -19.89],
       target: [5.80, 1.75, -26.82],
-      mobilePosition: [4.84, 2.2, -13.4],
-      mobileTarget: [7, 1.7, -26],
+      mobilePosition: [5.32, 2.1, -16.2],
+      mobileTarget: [7, 0.95, -26],
     },
     reports: {
       // Yukarıdan ~25° ile bakar: sütunların üst yüzü ve cam kaidedeki yansıma görünür.
@@ -622,15 +684,15 @@ export const world = {
     },
     applications: {
       position: [1.6, 2.8, -48.2],
-      target: [4.3, 0.0, -57.1],
+      target: [4.3, -0.45, -57.1],
       mobilePosition: [6, 3.6, -45],
-      mobileTarget: [6, 0.6, -56],
+      mobileTarget: [6, -0.2, -56],
     },
     contact: {
       position: [0, 3.0, -59],
       target: [0, 1.55, -68],
       mobilePosition: [0, 3.6, -57.5],
-      mobileTarget: [0, 3.0, -68],
+      mobileTarget: [0, 2.2, -68],
     },
   } satisfies Record<StopKey, StopCamera>,
 } as const;

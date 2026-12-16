@@ -44,7 +44,32 @@ const TUNE: Record<string, readonly [env: number, glow: number]> = {
   Gobek_Turkuaz: [1.4, 0.4],
   Klips_Kirmizi: [1.2, 0.25],
   Beyaz_Plastik: [1, 0.45],
+  // Stok durağındaki ürünler (StockMachine)
+  Urun: [0.8, 0.5],
+  Urun_Folyo: [1.1, 0.46],
+  Urun_Sivi: [1.4, 0.46],
+  Urun_Metal: [1.6, 0.46],
 };
+
+/** Modelin malzemesinin, `TUNE` katsayıları uygulanmış kopyası (önbellekteki asıl malzemeye dokunulmaz) */
+export function tuneMaterial(src: MeshStandardMaterial): MeshStandardMaterial {
+  const mat = src.clone();
+  // Beyaz ambalaj, parlama açıkken (yüksek seviye) ışık kaynağı gibi taşmasın
+  if (src.name.startsWith("Urun")) mat.color.multiplyScalar(0.62);
+  const tune = TUNE[src.name];
+  if (tune) {
+    mat.envMapIntensity = tune[0];
+    if (tune[1] > 0) {
+      mat.emissive.copy(mat.color).multiplyScalar(tune[1]);
+      mat.emissiveMap = mat.map;
+      mat.emissiveIntensity = 1;
+    }
+  }
+  return mat;
+}
+
+/** Modelde yayların ayrı düğümü: stok durağında yerine dönen yaylar gelir */
+const COILS = "Yaylar";
 
 /** Satış döngüsü (sn): ödeme durağındaki telefonun dokunuşuyla (PaymentStop → CYCLE) eş zamanlıdır */
 const CYCLE = 3.2;
@@ -55,14 +80,27 @@ const OK = { from: 1.15, to: 2.55 } as const;
  * - Ölçüler, terminalin ve kontrol kartının yeri: site.config.ts → world.models.machineSpec
  * - `getActivity` 0–1: yüksekken (ödeme durağı) her 3,2 sn'de bir terminal onay verir
  * - `getXray` 0–1: gövde saydamlaşır; kenar çizgileri ve kontrol kartı görünür (entegrasyon durağı)
+ * - `getFlash` 0–1: verilirse terminalin onayını döngü değil bu değer belirler (stok durağı)
+ * - `coils={false}`: modelin kendi yayları gizlenir; `children` otomatın içine eklenir (stok durağının rafları)
  */
 export function ModelMachine({
   url,
   getXray,
   getActivity,
+  getFlash,
+  coils = true,
   reduced = false,
+  children,
   ...props
-}: { url: string; getXray?: () => number; getActivity?: () => number; reduced?: boolean } & ThreeElements["group"]) {
+}: {
+  url: string;
+  getXray?: () => number;
+  getActivity?: () => number;
+  getFlash?: () => number;
+  coils?: boolean;
+  reduced?: boolean;
+} & ThreeElements["group"]) {
+  const xray = !!getXray;
   const { scene } = useGLTF(asset(url), false, true);
 
   const { model, shell, glass } = useMemo(() => {
@@ -77,23 +115,14 @@ export function ModelMachine({
       const src = mesh.material as MeshStandardMaterial;
       let mat = copies.get(src);
       if (!mat) {
-        mat = src.clone();
+        mat = tuneMaterial(src);
         copies.set(src, mat);
-        const tune = TUNE[src.name];
-        if (tune) {
-          mat.envMapIntensity = tune[0];
-          if (tune[1] > 0) {
-            mat.emissive.copy(mat.color).multiplyScalar(tune[1]);
-            mat.emissiveMap = mat.map;
-            mat.emissiveIntensity = 1;
-          }
-        }
         // çift yüzlü saydam malzeme iki kez çizilmesin
         mat.forceSinglePass = true;
         if (src.name === GLASS) {
           mat.depthWrite = false;
           glassMats.push({ mat, opacity: mat.opacity });
-        } else if (SHELL.has(src.name)) {
+        } else if (xray && SHELL.has(src.name)) {
           // Baştan saydam işaretlenir: röntgen başlarken gölgelendirici yeniden derlenmesin
           mat.transparent = true;
           shellMats.push(mat);
@@ -102,8 +131,9 @@ export function ModelMachine({
       mesh.material = mat;
       if (src.name === GLASS) mesh.renderOrder = 2;
     });
+    if (!coils) root.getObjectByName(COILS)?.removeFromParent();
     return { model: root, shell: shellMats, glass: glassMats };
-  }, [scene]);
+  }, [scene, xray, coils]);
 
   const x = useMemo(() => {
     const [w, h, d] = SPEC.size;
@@ -141,7 +171,8 @@ export function ModelMachine({
   return (
     <group {...props}>
       <primitive object={model} />
-      <PaymentTerminal position={[...SPEC.terminal]} scale={SPEC.terminalScale} getFlash={() => flash.current} />
+      <PaymentTerminal position={[...SPEC.terminal]} scale={SPEC.terminalScale} getFlash={getFlash ?? (() => flash.current)} />
+      {children}
       {getXray && (
         <>
           <lineSegments geometry={x.edges} material={x.edgeMat} position={[0, SPEC.size[1] / 2, 0]} />
