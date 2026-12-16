@@ -570,6 +570,32 @@ sonraki durağa geçiş (≈2,4 sn), ok tuşuyla küçük kaydırmada durakta ka
   yüzeyin atalet kaydırması ile tamamlamanın birlikte davranışı, yüksek DPR. Kenar karartması `color-mix()`
   içinde `calc()` yüzdesi kullanır; desteklemeyen tarayıcıda yalnızca karartma çizilmez.
 
+## K26 — Ana otomat: gerçek cihazın 3D modeli (site sahibinin isteği, 16.12.2026)
+
+**İstek:** "`#giris` kısmında yeni yaptığım otomat 3D tasarımını kullan."
+
+**Karar:** Kodla çizilen ana otomatın (K18, `HERO_SPEC`) yerine, fotoğraflardan Blender'da modellenen otomat
+(`public/models/otomat.opt.glb`, 1,2 MB, 169 bin üçgen) geldi. Giriş, ödeme ve entegrasyon durakları aynı nesneyi
+gösterir ve kamera aralarında kesintisiz uçar; yalnızca girişte değiştirmek otomatın uçuş sırasında başka bir cihaza
+dönüşmesi demekti. Bu yüzden üç durakta da değişti. Stok durağı ve entegrasyondaki "kil" sıra aynıdır.
+
+**Yapılanlar:**
+- `parts/ModelMachine.tsx` modeli yükler ve üzerine MOBVEND terminalini takar: otomatın üstteki iki boş çelik
+  plakasının yerine, gerçek boyutta (20 × 28 cm). Ödeme durağındaki telefon, MDB hattı ve ana veri hattı bu yeni konumu
+  okur (`world.models.machineSpec`, `world.anchors.terminal`).
+- Röntgen: gövde malzemeleri saydamlaşır; modelin gerçek yayları, motorları ve göbekleri görünür kalır.
+- Yeni otomat eskisinden kısadır (2,20 → 1,83 m): giriş kamerası aynı oranda yaklaştırıldı, ödeme kamerası
+  terminalin yeni yüksekliğine kaydırıldı.
+- Model indirilemezse sahne çökmez, kodla çizilen otomat gösterilir (dosya isteği 404'e çevrilerek denendi).
+
+**Bedel / açık uçlar:**
+- Otomatın rafları boştur (model öyle): ödeme durağında terminal onay verir ama **artık ürün düşmez**.
+- "Üçüncü taraf cihazlar tek ton kil modeldir" kuralının istisnasıdır: ana otomat MAGMA markalı gerçek bir cihazdır ve
+  üzerinde MAGMA logosu vardır (bkz. A12, A18).
+- İlk yüklemeye 1,2 MB eklendi. Gerçek telefonda kare hızı ve yükleme süresi ölçülmedi.
+
+**Geri almak:** `world.models.machine: ""` (kameralar ve `anchors.terminal` K18 değerlerine döndürülmeli).
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
@@ -591,3 +617,4 @@ sonraki durağa geçiş (≈2,4 sn), ok tuşuyla küçük kaydırmada durakta ka
 | A16 | Blog ve 404 hâlâ aydınlık "Stüdyo" görünümünde: ana sayfadan bloga geçişte görünüm değişir. Ana sayfa onaylanırsa blog da aynı dile taşınacak (site sahibinin planı) | Blog, 404 | Tutarlılık |
 | A13 | İletişim formu mesajları artık Web3Forms (üçüncü taraf, yurt dışı) üzerinden iletiliyor; gizlilik politikası / KVKK aydınlatma metninde belirtilmesi gerekir. Metin yazılmadı **[DOLDURULACAK]** | İletişim, Gizlilik Politikası | KVKK |
 | A17 | Geçişi kendiliğinden tamamlama ve geçiş efektleri (K25) sorulmadan seçilen varsayılanlarla açık: sayfa, iki durağın arasında bırakılınca ~1 sn kendi kendine kayar; bulanıklık ve yatış hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. Onay ya da kısma bekliyor (`world.track.settle`, `world.transit`) | Ana sayfa | Kullanılabilirlik |
+| A18 | Ana otomat artık MAGMA markalı gerçek cihazın modeli (K26): tasarımın ve logonun ana sayfada kullanım izni | Ana sayfa | Marka / tasarım hakkı |

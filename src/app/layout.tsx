@@ -107,6 +107,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${plexSans.variable} ${plexMono.variable}`}
       style={cssVars}
+      // stageBoot, React yüklenmeden <html>'e data-stage yazar: bu etiketteki öznitelik farkı bilerek vardır.
+      // Yalnızca bu etiketi kapsar; içerideki hidrasyon hataları bildirilmeye devam eder.
+      suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
         <style dangerouslySetInnerHTML={{ __html: cineCss }} />

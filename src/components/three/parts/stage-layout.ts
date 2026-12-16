@@ -49,11 +49,11 @@ export const SCREEN = {
 
 /** Durağın asıl nesnesi: (merkez, yarıçap — metre). Ekrandaki izdüşümü arka plan öğelerine kapalıdır. */
 const SUBJECT: Record<StopKey, readonly (readonly [Vec3, number])[]> = {
-  hero: [[lift(A.machine, 1.1), 1.5]],
-  payment: [[lift(A.machine, 1.1), 1.7]],
+  hero: [[lift(A.machine, 0.92), 1.28]],
+  payment: [[lift(A.machine, 0.92), 1.6]],
   integration: [
     [lift(A.brandsRow, 1.2), 4.4],
-    [lift(A.machine, 1.1), 1.8],
+    [lift(A.machine, 0.92), 1.6],
   ],
   telemetry: [[lift(A.fleet, -1.5), 5.2]],
   stock: [[lift(A.stock, 1.5), 2.6]],

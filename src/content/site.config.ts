@@ -538,12 +538,25 @@ export const world = {
    * Boş bırakılırsa prosedürel (kodla çizilen) model kullanılır. Örn: machine: "/models/otomat.glb"
    */
   models: {
-    machine: "",
+    /** Giriş, ödeme ve entegrasyon duraklarının otomatı (K26) */
+    machine: "/models/otomat.opt.glb" as string,
+    /**
+     * Bu modelin ölçüleri (metre; taban y = 0, ön yüz +Z). Model değişirse birlikte güncelleyin.
+     * Terminal, otomatın iki boş çelik plakasının (kâğıt para / kart yuvası yeri) üstüne oturur.
+     */
+    machineSpec: {
+      size: [1.117, 1.83, 0.86],
+      terminal: [0.4565, 1.468, 0.457],
+      terminalScale: 1,
+      /** Kolonun içindeki kontrol kartı: merkezi ve [genişlik, yükseklik] (röntgen görünümü) */
+      board: [0.456, 0.78, -0.1],
+      boardSize: [0.15, 0.3],
+    },
   },
   /** Sahnelerin dünyadaki merkezleri (3D bileşenler buradan okur) */
   anchors: {
     machine: [0, 0, 0],
-    terminal: [0.455, 1.32, 0.47],
+    terminal: [0.4565, 1.468, 0.457],
     brandsRow: [-1.2, 0, -5],
     fleet: [0, 9, -16],
     stock: [7, 0, -26],
@@ -563,16 +576,16 @@ export const world = {
   },
   cameras: {
     hero: {
-      position: [2.45, 1.55, 4.55],
-      target: [-0.94, 1.24, 0.88],
-      mobilePosition: [0.6, 2.0, 7.4],
-      mobileTarget: [0, -0.55, 0],
+      position: [2.08, 1.3, 3.87],
+      target: [-0.8, 1.04, 0.75],
+      mobilePosition: [0.51, 1.69, 6.29],
+      mobileTarget: [0, -0.48, 0],
     },
     payment: {
-      position: [1.9, 1.5, 2.6],
-      target: [-0.42, 1.3, 0.7],
-      mobilePosition: [0.67, 1.45, 2.9],
-      mobileTarget: [0.42, 0.72, 0.4],
+      position: [1.9, 1.6, 2.6],
+      target: [-0.42, 1.36, 0.7],
+      mobilePosition: [0.67, 1.57, 2.9],
+      mobileTarget: [0.42, 0.84, 0.4],
     },
     integration: {
       position: [-7.6, 3.4, 6.4],

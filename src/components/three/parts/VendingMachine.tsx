@@ -1,32 +1,45 @@
 "use client";
 
+import { useGLTF } from "@react-three/drei";
 import type { ThreeElements } from "@react-three/fiber";
+import { world } from "@/content/site.config";
+import { asset } from "@/lib/base-path";
+import { ModelBoundary, ModelMachine } from "./ModelMachine";
 import { HERO_SPEC, SpiralMachine, boardOf, terminalOf } from "./SpiralMachine";
+
+const MODEL = world.models.machine;
+const M = world.models.machineSpec;
+
+// Model, sahne kurulmadan indirilmeye başlar (bu dosya yalnızca tarayıcıda, 3D parçasıyla birlikte yüklenir)
+if (MODEL) useGLTF.preload(asset(MODEL), false, true);
 
 /**
  * Ana otomatın ölçüleri (metre). Diğer bileşenler terminal ve kontrol kartı konumunu buradan okur:
  * ödeme durağında telefon terminale dokunur, entegrasyon durağında MDB hattı terminalden karta gider.
  */
-export const MACHINE = {
-  width: HERO_SPEC.width,
-  height: HERO_SPEC.height,
-  depth: HERO_SPEC.depth,
+export const MACHINE: {
   /** Terminalin otomat merkezine göre konumu (ön yüz, sağ kolon) */
-  terminal: terminalOf(HERO_SPEC),
+  terminal: readonly [number, number, number];
   /** Kolonun içindeki kontrol kartı (VMC) */
-  board: boardOf(HERO_SPEC),
-};
+  board: readonly [number, number, number];
+} = MODEL ? { terminal: M.terminal, board: M.board } : { terminal: terminalOf(HERO_SPEC), board: boardOf(HERO_SPEC) };
 
 /**
- * Giriş / ödeme / entegrasyon duraklarının otomatı: stok durağındaki modelin gerçek oranlı sürümü.
- * - `getActivity` 0–1: yüksekken (ödeme durağı) her 3,2 sn'de bir satış olur; terminal onay verir, ürün düşer
+ * Giriş / ödeme / entegrasyon duraklarının otomatı (üç durakta aynı nesnedir).
+ * `world.models.machine` doluysa gerçek otomatın modeli (ModelMachine), boşsa kodla çizilen otomat gösterilir;
+ * model indirilemezse de kodla çizilen otomata düşülür.
+ * - `getActivity` 0–1: yüksekken (ödeme durağı) her 3,2 sn'de bir satış olur; terminal onay verir
+ *   (kodla çizilen otomatta ürün de düşer)
  * - `getXray` 0–1: gövde saydamlaşır, kenar çizgileri ve kontrol kartı görünür (entegrasyon durağı)
  */
-export function VendingMachine({
-  getXray,
-  getActivity,
-  reduced,
-  ...props
-}: { getXray?: () => number; getActivity?: () => number; reduced?: boolean } & ThreeElements["group"]) {
-  return <SpiralMachine spec={HERO_SPEC} getXray={getXray} getActivity={getActivity} reduced={reduced} {...props} />;
+export function VendingMachine(
+  props: { getXray?: () => number; getActivity?: () => number; reduced?: boolean } & ThreeElements["group"],
+) {
+  const procedural = <SpiralMachine spec={HERO_SPEC} {...props} />;
+  if (!MODEL) return procedural;
+  return (
+    <ModelBoundary fallback={procedural}>
+      <ModelMachine url={MODEL} {...props} />
+    </ModelBoundary>
+  );
 }

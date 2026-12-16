@@ -47,7 +47,7 @@ npm run dev                    # http://localhost:3000
 | `world.ambience` | Arka plan canlılığı (K24), katman başına güç (1 = varsayılan, 0 = kapalı): `glyphs` süzülen 3B semboller · `streaks` akan ışık izleri · `grid` zemin ızgarasındaki darbeler ve yayılan halka · `aurora` ufuk perdesi |
 | `world.anchors` | 3D sahnelerin dünyadaki konumları |
 | `world.facing` | Sahnelerin yönü (radyan). `chart`: raporlama grafiğinin kameraya dörtte üç açıyla durması; veri hattı da buna göre geçer |
-| `world.models.machine` | Gerçek otomat modeli eklemek için (bkz. §4) |
+| `world.models` | Giriş, ödeme ve entegrasyon duraklarındaki gerçek otomat modeli (`machine`: dosya yolu; `""` = kodla çizilen eski otomat) ve o modelin ölçüleri, terminalin yeri (`machineSpec`) — bkz. §4, DECISIONS K26 |
 | `solutionsPage`, `aboutPage`, `faqPage`, `contactPage` | Çözümler, Hakkımızda, SSS ve İletişim panellerinin metinleri (`**kalın**` yazılabilir) |
 | `faq` | SSS soruları (SSS paneli + JSON-LD) |
 
@@ -105,7 +105,9 @@ src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olara
 - **Telefon ve dikey ekran:** metin ekranın alt yarısında, 3D üstünde; ek bilgiler "Ayrıntılar" ile alttan açılır, bağlantılar tam ekran menüdedir. Kameralar `mobilePosition` / `mobileTarget` değerlerini kullanır. "Geniş" yerleşim ekran ≥ 64rem genişlikte ve yatayken devreye girer (`globals.css` → `wide:` varyantı ve "SİNEMA" bölümü, `Experience.tsx` → `WIDE`).
 - **Yükleme ekranı:** gerçek adımlara bağlı ilerler (3D kodu indi → sahne kuruldu → gölgelendiriciler derlendi); sahne hazır olunca kalkar, en geç 9 sn'de kendiliğinden kaybolur.
 
-## 4. Gerçek bir 3D model (.glb) ekleme
+## 4. Otomat modelini (.glb) değiştirme
+
+Giriş, ödeme ve entegrasyon duraklarında `public/models/otomat.opt.glb` kullanılır (DECISIONS K26). Yenilemek için:
 
 1. Modeli sıkıştırın (Meshopt önerilir):
    `npx gltfpack -i otomat.glb -o otomat.opt.glb -cc` (geometri Meshopt ile sıkıştırılır; dokular en fazla 2048 px
@@ -113,8 +115,11 @@ src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olara
    KTX2Loader eklenmesi gerekir; şu an eklenmedi.
 2. Dosyayı `public/models/otomat.opt.glb` olarak koyun.
 3. `site.config.ts` → `world.models.machine: "/models/otomat.opt.glb"`.
-4. Model 1 birim = 1 metre ölçeğinde ve tabanı y=0'da olmalı. Prosedürel otomat yerine bu model gösterilir
-   (`src/components/three/parts/GltfModel.tsx`; Draco kullanılacaksa dosyadaki not izlenmeli).
+4. Model 1 birim = 1 metre ölçeğinde, tabanı y=0'da, ön yüzü +Z yönünde olmalı. Ölçüleri ve MOBVEND terminalinin
+   takılacağı yer `world.models.machineSpec`'tedir; terminal taşınırsa `world.anchors.terminal` da aynı değeri almalı.
+5. Röntgende saydamlaşan malzemeler ve karanlık sahneye uyarlama katsayıları malzeme adına göre çalışır
+   (`src/components/three/parts/ModelMachine.tsx` → `SHELL`, `TUNE`): yeni modelin malzeme adları farklıysa güncelleyin
+   (gltfpack'e `-kn -km` verin, adlar korunsun). Dosya yüklenemezse kodla çizilen otomat gösterilir.
 
 Modelin **lisansı** (kendi üretiminiz / satın alınmış / CC0) README'nin 7. bölümüne eklenmelidir.
 
@@ -185,6 +190,7 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | IBM Plex Sans, IBM Plex Mono fontları (next/font ile derlemede indirilir, siteyle birlikte yerel olarak sunulur) | SIL Open Font License 1.1 |
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
+| Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
 | Fotoğraflar (`about-*`, `home-slide-*`, kart tipi görselleri, terminal fotoğrafı, video) | **[DOLDURULACAK]** — eski siteden aynen kopyalandı; kaynak ve lisansları site sahibince doğrulanmalı (DECISIONS A9) |
 
 3D sahnede telifli model, doku, font veya müzik kullanılmamıştır. Sitede ses/müzik yoktur.
