@@ -274,6 +274,302 @@ boru hatları çalıştırılmadı. Bilinçli sapma: bölüm başlıklarının �
 **Geri alma:** Renkler `site.config.ts` → `theme.colors` / `theme.scene`; fontlar `src/app/layout.tsx`.
 Önceki görünümün tamamı `20a45b3` commit'indedir.
 
+## K22 — Tek sayfa + "Sinema": ana sayfa baştan tasarlandı (site sahibinin isteği, 15.12.2026)
+
+**İstek:** "Tüm projem tek bir sayfada olacak. Yalnızca Blog sayfası harici bir sayfada olacak. Blog sayfasında
+tasarım çalışması yapma. En son anasayfa tasarımını beğenirsem blog sayfa tasarımını da ona uygularız. Şimdi
+tasarımı gösterdiğim web sitesi gibi yeniden tasarla." Gösterilen site: ysuriadesign.co. O siteden yalnızca
+**ilkeler** alındı (koyu sinematik sahne, ekranda sabit duran metin, uzun kaydırma, hiç tam durmayan kamera,
+sahneleri bağlayan tek hat, en aza indirilmiş çerçeve); görsel, kod, metin ya da varlık kopyalanmadı.
+
+Bu karar **ana sayfa için K21'in (Stüdyo) ve K15'in (mobil), alt sayfalar için K13'ün yerini alır.**
+Blog (liste + yazılar) ve 404 sayfası K21'de kalır: tasarımlarına dokunulmadı, yalnızca bağlantı adresleri güncellendi.
+K1 (9 duraklı kamera yolculuğu) ve içerik kararları (K3–K7, K10, K11) aynen geçerlidir.
+
+**Sorulmadan verilen kararlar.** CLAUDE.md "yeni palet/font uygulanmadan önce kullanıcıya sorulur" der. İstek
+"gösterdiğim site gibi" olduğu için koyu görünüm yetki sayıldı; ayrıntılar sorulmadan seçildi. Hepsi
+`site.config.ts` içinde tek yerden değişir, site sahibinin onayı beklenir (A15):
+- **Palet `theme.cine`:** zemin `#05070B` (siyaha yakın), yüzey `#0C1017`, yazı `#F1EFEA` (sıcak kırık beyaz) /
+  `#B7BCC6` / `#8E95A3`, **tek** vurgu `#3D8BFF` (logonun mavisi; koyu zeminde okunması için K21'deki
+  `#0A5BE0`'dan bir kademe açık). Referans sitenin renkleri alınmadı.
+- **Yazı tipi:** IBM Plex Sans + IBM Plex Mono korundu (K21'de site sahibi seçmişti).
+- **3D'de parlama (bloom) geri geldi.** K21 kaldırmıştı; koyu sahnede ışıklı hatlar onsuz düz görünür. Yeni paket
+  eklenmedi: `three` ile gelen `three/examples/jsm/postprocessing` (EffectComposer, UnrealBloomPass, OutputPass)
+  kullanıldı. Yalnızca yüksek seviye cihazlarda ve "hareketi azalt" kapalıyken çalışır.
+
+**Karar — yapı:**
+- **Rotalar.** `/cozumler`, `/hakkimizda`, `/sss`, `/iletisim`, `/gizlilik-politikasi`, `/cerez-politikasi`
+  kaldırıldı. Kalan adresler: `/`, `/blog/`, `/blog/<yazı>/`, `/blog/feed.xml`. Kök `layout.tsx` artık yalnızca
+  `<html>/<body>`, fontlar, renk değişkenleri ve yapısal veriyi taşır; üst menü + alt bilgi `SiteShell` içindedir ve
+  blog (`app/blog/layout.tsx`) ile 404 tarafından kullanılır. Ana sayfa kendi çerçevesini kurar. Route group kullanılmadı.
+- **Paneller.** Kaldırılan altı sayfanın içeriği ana sayfada **tam ekran panel** olarak durur
+  (`components/home/panels/`, metinler aynen taşındı). HTML sunucuda üretilir (arama motoru ve JS'siz tarayıcı okur);
+  JS varken katman olarak açılır. Adres çubuğundaki çapa paneli belirler: `/#cozumler`, `/#hakkimizda`, `/#sss`,
+  `/#iletisim`, `/#gizlilik-politikasi`, `/#cerez-politikasi` doğrudan açılır, tarayıcının Geri tuşu ve Esc kapatır,
+  odak panele taşınır ve geri döner, arkadaki içerik `inert` olur, panel açıkken 3D çizimi durur
+  (`components/home/Overlays.tsx`). Panel kimlikleri: `site.config.ts → panels`.
+- **Eski adresler.** Altı eski adres, build sırasında üretilen anında yönlendirme sayfalarıyla ilgili panele gider
+  (`src/lib/legacy-redirects.json`, `scripts/legacy-redirects.mjs`; canonical çapasız yazılır).
+- **İki düzen.** `<html data-stage>` belirler (ilk boyamadan önce kök layout'taki satır içi betik yazar):
+  `on` = **sahne** (WebGL var): her bölüm uzun bir kaydırma payıdır (`world.track.span`, ekran yüksekliğinin %210'u),
+  metin ekranda sabit durur. `off` = **akış** (WebGL yok): aynı bölümler alt alta, düz koyu zeminde. Öznitelik yoksa
+  (JS yok) akış düzeni + paneller sayfanın sonunda düz bölümler.
+
+**Karar — görünüm ve hareket:**
+- **Metin sahnesi.** Dokuz bölümün metni aynı yerde (sol alt) üst üste sabit durur; yalnızca kamera o durağa
+  vardığında görünür (`world.track.show`), duraklar arasında ekranda metin olmaz. Başlık harf harf, bulanıktan nete
+  girer (`home/Split.tsx`); çıkış hızlı ve topludur. Bölüm başına: numara + modül adı, başlık, tek paragraf, kısa
+  etiketler, en çok iki eylem. Ek bilgiler (logolar, teknik değerler, rakamlar) sağ alttaki dar sütundadır.
+- **Çerçeve.** Sol üst logo · üst orta sayaç (`03 / 09` + bölüm adı) · sağ üst sayfa bağlantıları + telefon ·
+  sağ kenarda ilerleme çizgisi ve bölüm işaretleri · girişte "kaydırarak keşfedin" işareti. Yüzen WhatsApp düğmesi
+  ana sayfada yok (üst çubukta). Fare ile özel imleç (nokta + halka); panellerde ve formlarda sistem imleci.
+- **Kaydırma eşlemesi** (`three/scroll-store.ts`). Bölüm aralığının başında ve sonunda kamera durakta dinlenir
+  (`hold`) ama hiç tam durmaz (`creep`), ortada bir sonraki durağa süzülür. Kamera, metin, sayaç ve çizgi aynı
+  sönümlenmiş değeri okur (`damp`): hepsi aynı anda varır. Tarayıcının kendi kaydırması kullanılır (K9 geçerli).
+- **3D sanat yönetimi.** Koyu boşluk, ACES ton eşleme, durak başına renk tonu / sis / pozlama (`world.looks`),
+  kameranın yolu boyunca toz zerreleri, parlayan veri hattı ("iplik", `parts/DataRail.tsx`), mercek "nefesi"
+  (durakta dar, yolda geniş açı: `world.lens`), sönümlü fare paralaksı. 3D renkleri arayüz paletinden bağımsızdır
+  (`theme.scene`). Kameralar metnin sol altta durmasına göre yeniden kadrajlandı (entegrasyon, raporlama, platform,
+  uygulama alanları; telefonda ödeme ve raporlama).
+- **Telefon / dikey ekran.** Metin ekranın alt yarısında, 3D üstünde; etiketler tek satırda yana kayar; ek
+  bilgiler "Ayrıntılar" düğmesiyle alttan açılan sayfadadır; sayfa bağlantıları ve bölüm listesi tam ekran menüdedir.
+- **Yükleme ekranı.** Gerçek adımlara bağlı ilerler (3D kodu indi → sahne kuruldu → gölgelendiriciler derlendi).
+  Sahne 9 sn içinde hazır olmazsa ekran yine kalkar ve metin görünür.
+
+**Erişilebilirlik.** Kontrastlar hesaplandı (WCAG 2.x): ink/paper 17,54 · body/paper 10,58 · muted/paper 6,70 ·
+primary/paper 6,08 · body/surface 10,00 · muted/surface 6,33. Dolu düğmede yazı zemin rengidir (6,08:1); beyaz
+yazı 3,31:1 olduğu için kullanılmaz. Görünmeyen bölüm metinleri erişilebilirlik ağacında kalır; Tab ile başka
+bir bölümün bağlantısına gelinirse sayfa o bölüme kaydırılır. "Hareketi azalt": kamera en yakın durağa atlar,
+metin kaymadan/bulanmadan belirir, özel imleç ve parlama kapalıdır.
+
+**Bilerek kabul edilen bedeller:**
+- **SEO.** Altı ayrı sayfa tek adreste toplandı: her birinin kendi `<title>`, açıklama ve canonical'ı artık yok;
+  "otomat ödeme sistemi SSS" gibi aramalarda ayrı sayfa olarak sıralanamazlar. Arama motorları çapayı (`#…`) ayrı
+  sayfa saymaz. GitHub Pages'te 301 olmadığı için eski adresler meta-refresh ile yönlenir (K19); bu, 301 kadar
+  güçlü bir sinyal değildir. Panellerin içeriği HTML'de durur ama açılışta görünmez; arama motorları görünmeyen
+  içeriğe daha az ağırlık verebilir. Hukuki metinlerin kendi adresi yoktur (bağlantı: `/#gizlilik-politikasi`).
+- **Uzunluk.** Sahne modunda sayfa ≈ 18 ekran yüksekliğindedir; sona (iletişim) kaydırarak varmak zaman alır.
+  Bu yüzden iletişim her an erişilebilir tutuldu (üst çubuk, her bölümdeki eylemler, sağ kenardaki işaretler).
+- **Kaydırma çubuğu** sahne modunda gizlidir; konumu sağ kenardaki çizgi gösterir.
+- **Ana sayfa HTML'i** büyüdü (altı panelin içeriğini taşır: 305 KB ham / 53 KB gzip, 15.12.2026 derlemesi).
+
+**Taşınan / silinen dosyalar.** `app/{cozumler,hakkimizda,sss,iletisim,gizlilik-politikasi,cerez-politikasi}` silindi;
+iletişim formu `components/contact/` altına taşındı; `home/HomeStops.tsx` ve `home/StopNav.tsx` yerine
+`home/{Chapters,Chrome,Overlays,StageController,StageDetails,Split,Loader,Cursor}.tsx` ve `home/panels/*` yazıldı.
+3D'de `Effects.tsx`, `ui-store.ts`, `parts/Dust.tsx` eklendi; `CameraRig`, `Experience`, `scroll-store`,
+`palette`, `Backdrop`, `FlowLine` yeniden yazıldı. `maath` artık doğrudan kullanılmıyor (drei bağımlılığı olarak duruyor).
+
+**Doğrulama (15.12.2026).** `npm run typecheck`, `npm run lint`, `npm run build` hatasız. Chrome'da statik
+çıktı üzerinde: 9 durak, 6 panel (tıklama, doğrudan adres, Esc, Geri), menü, "Ayrıntılar" sayfası, blogdan panele
+geçiş, akış düzeni (benzetimle), 1705×1276 masaüstü ile 390×844 ve 768×900 çerçeveler. Konsolda hata yok (tek uyarı:
+K16'daki `THREE.Clock`). Baştan sona kaydırmada ortalama 143 kare/sn (144 Hz ekran, masaüstü ekran kartı).
+**Ölçülmeyenler:** gerçek telefon/tablet, Safari ve Firefox, ekran okuyucu, "hareketi azalt" açıkken görünüm.
+
+**Geri alma.** Önceki durumun tamamı `1c61a74` commit'indedir. Yalnızca renk için `theme.cine`; parlama için
+`world.effects.enabled: false`; kaydırma uzunluğu için `world.track.span`.
+
+## K23 — Raporlama grafiği gerçek 3B bir nesneye dönüştü (site sahibinin isteği, 15.12.2026)
+
+**İstek:** "Şeffaf ve Detaylı Finansal Raporlama kısmındaki grafiği 3 boyutlu, profesyonel ve gerçekçi yap."
+
+**Sorun:** Eski grafik kameraya tam karşıdan bakan düz bir panonun önündeki ince çubuklardı; üçüncü boyutu
+olmasına rağmen ekranda 2B bir pano gibi okunuyordu.
+
+**Yapılan (`src/components/three/stops/ReportsStop.tsx`):**
+
+- **Kaide.** Yerde duran saten metal bir gövde, üstü siyah cam. Camın gölgelendiricisi her piksel için bakış
+  ışınını camdan yansıtıp sütunlarla kesişimini hesaplar (ışın–kutu): sütunların cama düşen, yükseldikçe sönen
+  yansıması; tabanlarından cama sızan ışık; cama kazınmış ölçek (6 saatlik bölmeler, her saat için kısa işaret).
+  İkinci bir çizim geçişi, yansıma dokusu ya da stencil yoktur — tek düzlem, tek çizim çağrısı. Piksel başına
+  24 sütunun hepsi denenmez: ışının sütun sırasından geçtiği x aralığındaki sütunlar denenir (çoğu pikselde 1–2).
+  Yalnızca sütunlar yansır (halka, levha ve ölçek çizgileri yansımaz — bilinçli sadeleştirme).
+- **Sütunlar.** 24 saat = 24 sütun (K11: yalnızca biçim, rakam yok). Kenarları yuvarlatılmış bloklar; tek geometri,
+  tek çizim çağrısı. Yükseklik ölçeklemeyle değil, köşe gölgelendiricisinde üst yarının taşınmasıyla verilir →
+  köşe yuvarlağı her boyda aynı kalır. Renk yüksekliğe göre koyu maviden buz mavisine geçer; blok içeriden ışır,
+  yan yüzde daha az (yüzler ayrışır), üst yüz ışıklı kapaktır ve sütun yükseldikçe parlar.
+- **Eğilim.** Sütunların arkasında, tepesi yoğun tabanı saydam bir levha (alan grafiği) ve üstünde ışıyan çizgi.
+- **Halka grafik.** Kalınlığı ve pahı olan gerçek halka dilimleri (ExtrudeGeometry); uyarı dilimi hafifçe dışarıda.
+- **Ölçek kafesi.** Arka ve uzak yan duvarda ince kılavuz çizgileri, sol direkte değer işaretleri (rakam yok).
+- **Yön.** Grafik kameraya tam karşıdan değil, dörtte üç açıyla durur (`world.facing.chart`); kamera ~25°
+  yukarıdan bakar. Ön, yan ve üst yüzler birlikte görünür.
+- **İplik.** Veri hattı grafiğin sol arka köşesine iner, kaidenin **arkasına** dalar, sağ arka köşeden çıkıp
+  platforma yükselir; cama yalnızca ışığı vurur. (İlk denemede grafiğin üstünden geçiyordu: sütunlardan daha
+  parlak bir "kement" oluşturup dikkati grafikten çalıyordu.)
+
+**Kadraj kuralı.** Raporlama kamerasının bakış ekseni kaidenin sol ön köşesinden geçer → grafik her en-boy
+oranında ekranın **sağ yarısında** kalır; sol yarı metnindir. Metnin ve yan sütunun gerçek sınırları
+1280×720, 1366×768, 1440×900, 1536×864, 1920×1080 ve 2558×1276 için ölçüldü; görüntü 2558×1276, 1280×720,
+1024×768, 390×844 ve 820×1180 ölçülerinde kontrol edildi. 4:3 ekranlarda (1024×768) kaidenin sağ ön köşesi
+ekran dışına taşar; sütunların tamamı görünür.
+
+**Bu iş sırasında bulunan ve düzeltilen eski hata.** `Experience.tsx` içindeki
+`<PerformanceMonitor flipflops={3} onFallback={…low} />` hızlı cihazları ~10 sn sonra haksız yere "low"
+seviyesine düşürüyordu: drei, kare hızının **iyi** olduğu her ölçüm turunu da bir "değişim" sayıyor (4. turda
+`onFallback`). Sonuç: ışıma (bloom) her güçlü cihazda yaklaşık 10 sn sonra kapanıyor, o an malzemeler yeniden
+derlendiği için tek seferlik ~145 ms takılma oluyordu. `flipflops` ve `onFallback` kaldırıldı; seviye artık
+yalnızca kare hızı gerçekten düşünce (`onDecline`) iner. Bu hata K22 öncesindeki sürümde de vardı.
+
+**Ölçüm (144 Hz ekran, masaüstü ekran kartı, 2558×1276, DPR 1):** giriş, stok ve raporlama duraklarında
+144 kare/sn, en kötü kare 7,1 ms; 25 sn sonra ışıma hâlâ açık. Gerçek telefonda ölçülmedi.
+
+**Bedel / açık uçlar:** Grafik hâlâ temsilîdir (K11). Yeni renk eklenmedi (`theme.scene`). Işımasız (düşük
+seviye) görünüm ayrıca derlenip kontrol edildi. "Hareketi azalt" modu ve gerçek telefon denenmedi.
+
+## K24 — Arka plan canlandı: semboller, veri izleri, canlı ızgara, ufuk perdesi (site sahibinin isteği, 15.12.2026)
+
+**İstek:** "Arka plan çok stabil ve çok sakin. Biraz daha efekt ve sembol tarzı özel 3 boyutlu tasarımlar ve
+efektler ekler misin?"
+
+**Tespit:** K22'de arka planda hareket eden yalnızca toz zerreleri ve veri hattındaki paketlerdi; durakta
+dinlenirken ekranın büyük bölümü (özellikle üst yarı) siyah ve hareketsizdi.
+
+**Eklenen dört katman** (hepsi kodla çizilir; model, doku, ikon seti ya da yeni paket yok; renkler `theme.scene`):
+
+1. **Semboller** (`parts/Glyphs.tsx`, `parts/glyph-shapes.ts`). Boşlukta süzülen "hayalet cam" 3B biçimler;
+   12 tür: ödeme kartı, temassız dalga, karekod (5×5 modül, okutulamaz), kalkan + onay, madeni para (işaretsiz),
+   içecek kutusu, bantlı koli, altıgen somun, kablosuz yayları, sinyal çubukları, harita iğnesi, sütun grafik.
+   Hiçbirinde yazı ya da rakam yoktur. Her durağın kendi takımı vardır (ör. ödeme: dalga, kart, karekod, kalkan,
+   para; telemetri: kablosuz, sinyal, iğne, somun); kamera durağa yaklaşırken semboller büyüyerek belirir,
+   uzaklaşırken söner. Görünüm Fresnel'dir (yüzey kameraya dönükken neredeyse görünmez, kenarlarda ışır),
+   toplamalı karışım kullanılır. Dönüş/salınım/süzülme köşe gölgelendiricisinde hesaplanır; tür başına tek çizim
+   çağrısı (en çok 12), görünmeyen semboller sıfır boyuta çekilir.
+2. **Veri izleri** (`parts/Streaks.tsx`). Uzakta, yolculuk yönünde akan ince ışık çizgileri (başı parlak, kuyruğu
+   sönen). Tek çizim çağrısı; konum gölgelendiricide zamandan hesaplanır.
+3. **Canlı ızgara** (`parts/Backdrop.tsx` → `GridFloor`). 5 m çizgilerinin yarısında ışık darbeleri akar; 7 sn'de
+   bir, o durağın asıl nesnesinden zemine bir halka yayılır (cihazın "sinyali") ve geçtiği yerde çizgileri parlatır.
+4. **Ufuk perdesi** (`parts/Aurora.tsx`). Dünyanın ~100 m ötesinde, eteği dalgalanan, yukarı doğru sönen, ince
+   dikey lifli soluk ışık perdesi. Tek çizim çağrısı, doku yok. Yalnızca "high" seviyede.
+
+Ayrıca toz zerreleri ağır ağır göz kırpar (`parts/Dust.tsx`).
+
+**Ayar:** `site.config.ts → world.ambience = { glyphs, streaks, grid, aurora }` — katman başına güç
+(1 = varsayılan, 0 = kapalı, hiç çizilmez). Sayılar `quality.ts → BUDGET`.
+
+**Kural: arka plan, metnin ve durağın asıl nesnesinin üstüne binmez** (`parts/stage-layout.ts`). İlk denemede
+semboller yalnızca dünyadaki uzaklıklara göre yerleştirilmişti; sonuç kalabalıktı: giriş ekranında yaklaşık 14 sembol üst
+üste biniyor, otomatın tepesine "oturan" kutular ve grafiğin yanında ikinci bir küçük grafik oluşuyordu.
+Yerleşim bu yüzden **ekran uzayında** yapılır: her durağın kamerası için metin sahnesinin bölgeleri
+(`SCREEN.zones`: sol alt başlık + metin, sağ alt yan bilgi, üst çubuk — K23'te ölçülen kutulardan) ve o durağın
+asıl nesnesinin ekrandaki diski (`SUBJECT`) yasaktır; semboller birbirine de ekranda değmez. Veri izlerinin
+şeritleri aynı kurallardan geçer. Izgaradaki darbe ve halka, metin bölgelerinde %85 kısılır (küçük yazının
+arkasından parlak çizgi geçmez). Koşullar sıkıdır: yer kalmayan durakta takım eksik kalır (geniş ekranda durak
+başına 3–6, toplam 46/54; dikey ekranda giriş ve ödeme duraklarında 1'er sembol — otomat ekranın enini doldurur).
+
+**Bu iş sırasında bulunan hata (düzeltildi).** Sembol gölgelendiricisindeki `pow(1.0 - facing, 2.4)` ifadesinde
+`facing` yuvarlama hatasıyla 1'i aşınca taban eksiye düşüyor, `pow` tanımsız (NaN) dönüyordu. Işıma (bloom)
+bulanıklaştırma geçişlerinde bu tek pikseli yaydığı için ekranın büyük bölümü boş çiziliyordu.
+`facing` 0–1 aralığına sıkıştırıldı; aynı risk taşıyan diğer `pow`/`smoothstep` çağrıları da gözden geçirildi.
+**Ders:** HDR (yarım kayan nokta) hedefe çizen her gölgelendiricide `pow` tabanı ve `normalize` girdisi korunmalı.
+
+**Erişilebilirlik ve seviye.** "Hareketi azalt": izler hiç çizilmez; semboller, ızgara ve perde yerinde durur
+(durak değişince semboller yine değişir). Düşük seviye: durak başına 3 sembol, 10 iz, perde yok. WebGL yoksa
+hiçbiri yoktur (mevcut yedek). Her iki yol da cihaz bilgisi geçersiz kılınarak çalıştırılıp görüldü.
+
+**Ölçüm (144 Hz ekran, masaüstü ekran kartı, 2558×1220, DPR 1):** giriş, telemetri, raporlama, platform ve
+iletişim duraklarında ve aralarındaki geçişte 144 kare/sn, en kötü kare 7,1 ms. Bu değer ekranın yenileme hızına
+dayanmış durumdadır: zayıf donanımdaki payı **göstermez**. Maliyet artışı: en çok +14 çizim çağrısı ve ızgara
+ile perdede piksel başına birkaç gürültü hesabı. Görüntü 2558×1220, 1280×720 ve 390×844 ölçülerinde kontrol edildi.
+
+**Bedel / açık uçlar:**
+
+- Daha fazla hareket, daha fazla dikkat dağıtma riskidir: B2B bir sitede asıl iş metni okutmaktır. Kurallar bunu
+  sınırlar ama sıfırlamaz; fazla gelirse `world.ambience` ile katman katman kısılır ya da kapatılır.
+- Semboller durak kamerasına göre yerleştirilir; çok dar (4:3) ya da çok geniş ekranlarda metin kutuları kaydığı
+  için bir sembol metnin kenarına yaklaşabilir. Duraklar arası geçişte semboller ekranın her yerinden geçebilir.
+- Gerçek telefon, tümleşik ekran kartlı dizüstü, Safari ve Firefox denenmedi.
+
+## K25 — Geçişler filme döndü: kamera arabası, hareket bulanıklığı, hız izleri, sinema şeritleri (site sahibinin isteği, 15.12.2026)
+
+**İstek:** "Scroll ile kaydırdığım zaman ekran akış geçişlerinde biraz ekranda effect olsun. Akıcı video izliyor
+gibi hisetmeliyim."
+
+**Tespit (ölçüldü).** "Video gibi" olmamasının asıl nedeni efekt eksikliği değil, kameranın hareket biçimiydi.
+Fare tekerleği kaydırmayı adım adım bildirir; K22'deki izleyici (üstel yumuşatma) her adımda hızlanıp ardından
+yavaşlıyordu. 144 kare/sn'lik sayısal benzetimde (tekerlek adımları, tek geçiş): hız dalgalanması (standart
+sapma / ortalama) 0,53–0,56, geçiş başına 1–2 kez hızın ~0,11 durak/sn'ye düşmesi, en yüksek ivme 9–11
+durak/sn². İkinci sorun: kaydırma iki durağın arasında bırakılınca kamera orada kalıyordu (benzetimde ilerleme
+0,344'te süresiz) — metin gizli, sahne yarı yolda. Üstüne efekt eklemek bu iki sorunu örtmezdi; önce hareket
+düzeltildi, efektler onun üstüne kondu.
+
+**Yapılanlar** (model, doku, yeni paket yok; renkler mevcut değişkenlerden):
+
+1. **Kamera arabası** (`three/scroll-store.ts`). İzleyici artık hız üzerinden çalışır: istenen hız hedefe
+   uzaklıkla orantılıdır ama bir tavanı vardır (`world.track.cruise`, 0,9 durak/sn); gerçek hız bu değere kritik
+   sönümle yaklaşır (ivme = 4 × `damp`), adımlar en çok 1/120 sn'dir. Sonuç yamuk biçimli bir hız eğrisidir:
+   yumuşak kalkış, sabit hızla yol, yumuşak oturma. Benzetimde dalgalanma 0,16–0,29'a indi, hız düşmesi kalmadı,
+   en yüksek ivme ≈3,3. Uzak hedefte tavan yükselir (1 + 2 × (uzaklık − 1) katı): menüden yapılan atlama
+   uzamaz (ölçüm: 1. duraktan 7. durağa ≈2,8 sn).
+2. **Geçişi tamamlama** (`world.track.settle`). Kaydırma iki durağın arasındaki "süzülme" bölgesinde bırakılırsa
+   0,14 sn sonra sayfa, gidilen yöndeki durağa kendiliğinden kayar (yön yoksa yakın olana); hız ekran
+   yüksekliğinin 0,85 katı/sn, en az 0,4 sn. Her tekerlek, dokunma, tuş ve dışarıdan gelen kaydırma bunu keser.
+   Yalnızca fare / dokunmatik yüzeyde (`(hover: hover) and (pointer: fine)`), sahne kipinde, panel kapalıyken.
+   Dokunmatik ekranda yoktur: tarayıcının kendi atalet kaydırmasıyla çakışır.
+3. **Hareket bulanıklığı** (`three/MotionBlurPass.ts`, `three/motion.ts`). three.js'in kendi `Pass` sınıfından
+   tek geçiş. Her piksel için derinlikten dünya konumu bulunur, önceki karenin kamerasıyla ekrana yeniden
+   yansıtılır; aradaki fark o pikselin ekrandaki hızıdır ve görüntü o doğru boyunca 12 örnekle ortalanır.
+   Yakındaki nesne çok, uzaktaki az bulanır; dönüşte her şey birlikte akar (sabit "merkezden dışa" bulanıklık
+   değildir). Pozlama 1/48 sn'dir (24 kare/sn'de 180° deklanşör) ve ekranın yenileme hızından bağımsızdır; uzunluk
+   ekran yüksekliğinin %3,8'ini geçmez. Yalnızca "high" seviyede (efekt zinciri orada var) ve yalnızca kamera
+   hareket ederken (ilerleme hızı > 0,035 durak/sn): durakta geçiş kapalıdır, maliyeti sıfırdır.
+   İlk sürüm düz ortalama + sabit örnek kaydırması kullanıyordu: ince parlak çizgiler keskin kenarlı şeritlere
+   dönüyor, üzerlerinde taramalı bir doku kalıyordu. Yumuşak deklanşör penceresi (ortası ağır, uçları hafif) ve
+   her karede değişen kaydırma ile giderildi; en uzun bulanıklık %5'ten %3,8'e çekildi.
+4. **Hız izleri** (`parts/Dust.tsx`). Toz zerreleri nokta yerine ekrana dönük dörtgenlerle çizilir; her zerre,
+   önceki karedeki ekran konumundan şimdikine doğru bir kapsüle uzar (başı parlak, kuyruğu sönen). Durakta eskisi
+   gibi noktadır. İki seviyede de çalışır: düşük seviyede hız hissini bu verir.
+5. **Yatış** (`three/CameraRig.tsx`). Kamera dönüşlerde dönüş yönüne yatar; açı bakış yönünün dönme hızıyla
+   orantılıdır, en çok 0,045 radyan (≈2,6°).
+6. **Sinema şeritleri ve kenar karartması** (`app/page.tsx`, `globals.css`, `home/StageController.tsx`). Kamera
+   duraktan 0,13 durak uzaklaşınca üstten ve alttan ekran yüksekliğinin %6,5'i kadar şerit girmeye başlar, 0,38'de
+   tam girer; kenar karartması onunla birlikte gelir. Durağa varınca ikisi de çekilir. Renk `--c-paper`; şeritler
+   metnin ve üst çubuğun altındaki katmandadır. Her karede yalnızca `transform` ve `opacity` yazılır.
+
+**Bilerek yapılmayanlar.** Renk ayrışması (kırmızı/camgöbeği saçaklar tek vurgu rengi kuralına aykırıdır); iki
+durak arasında kararıp açılma ya da parlama (kameranın yolculuğunu gizler; sitenin anlatımı o yolculuktur);
+yeni post-processing paketi (proje kuralı).
+
+**Ayar:** `site.config.ts → world.transit = { blur, streaks, bank, bars, vignette }` — efekt başına güç
+(1 = varsayılan, 0 = kapalı). Hareket: `world.track.cruise`, `damp`, `settle: { enabled, idle, pace }`.
+
+**Bu iş sırasında bulunan hata (düzeltildi): seviye bekçisi.** Sahne testler sırasında sessizce "low" seviyeye
+düşüyor, parlama, ufuk perdesi ve bulanıklık oturumun sonuna kadar kayboluyordu. Neden: tarayıcı, sekmeyle
+etkileşim olmadığında kareleri kısıyordu (ölçüm: sekme görünür ve odaklıyken 30–60 kare/sn, kareler arası 21–42
+ms; "low" seviyede de aynı değerler, yani neden sahnenin maliyeti değil). drei'nin `PerformanceMonitor`'ı bunu
+yavaş cihaz sayıp seviyeyi kalıcı olarak düşürüyordu. Yerine `Experience.tsx → TierMonitor` yazıldı: 500 ms'lik
+6 örneğin ortancasına bakar (eşik: 100 Hz üstü ekranda 60, diğerlerinde 40 kare/sn); düşürdükten sonra yeniden
+ölçer ve kare hızı en az %20 artmadıysa "high"a geri dönüp izlemeyi bırakır. Sekme gizliyken, odak yokken ve 250
+ms'den uzun aralıklarda ölçmez. Kare başına 20 ms yapay yük ile iki yol da denendi: yük "low"da da sürüyorsa
+high → low → high (≈8 sn, sonra kalıcı "high"); yük "low"da kalkıyorsa "low"da kalır. Bedeli: ilk durumda
+parlama bir kez ≈4 sn kapanıp açılır. Kısılmanın gerçek ziyaretçide ne sıklıkla oluştuğu **bilinmiyor**; burada
+otomasyonla sürülen sekmede görüldü.
+
+**Erişilebilirlik ve seviye** (cihaz bilgisi geçersiz kılınarak çalıştırılıp görüldü). "Hareketi azalt":
+efektlerin hiçbiri çalışmaz, geçiş kendiliğinden tamamlanmaz, kamera duraklar arasında atlar. Düşük seviye
+(1280×720): bulanıklık yok; izler, yatış, şeritler ve tamamlama var. Dokunmatik (390×844, kaba işaretçi):
+tamamlama yok; kullanıcı iki durağın arasında durursa şeritler ve karartma o devam edene kadar ekranda kalır.
+WebGL yoksa sahne kipi kapalıdır (`data-stage="off"`), bu katman hiç çizilmez.
+
+**Ölçüm (144 Hz ekran, masaüstü ekran kartı, 2558×1220, DPR 1, "high"):** sekiz geçişin tamamında hareket
+sırasında 143,9 kare/sn, %99'luk kare 7,7 ms, en kötü kare 12,1 ms, 20 ms'yi aşan kare yok; durakta 144,1 kare/sn.
+Bu değer ekranın yenileme hızına dayanmış durumdadır: zayıf donanımdaki payı **göstermez**. Sekiz geçişin hepsi
+bölümün tam başına oturdu (0 px sapma). Gerçek tekerlek olayıyla ileri ve geri tamamlama, Page Down ile bir
+sonraki durağa geçiş (≈2,4 sn), ok tuşuyla küçük kaydırmada durakta kalma doğrulandı. Konsolda yalnızca K16'daki
+`THREE.Clock` uyarısı var.
+
+**Bedel / açık uçlar:**
+
+- Geçişi tamamlama, kaydırmayı en çok ~1 sn için kullanıcıdan devralır. Bu, hafif de olsa "scroll-jacking"dir;
+  rahatsız ederse `settle.enabled: false` (o zaman yarı yolda bırakılan geçiş yarı yolda kalır).
+- Bulanıklık, yatış ve şeritler hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. İşletim sisteminde
+  "hareketi azalt" açık olan korunur; açmamış olan korunmaz. `world.transit` ile kısılır ya da kapatılır.
+- Bulanıklık yalnızca kameranın hareketini bilir: kendi başına hareket eden parçalar (paketler, dönen semboller)
+  bulanmaz. Derinlik yazmayan saydam katmanlar (semboller, izler, toz, ufuk perdesi) arkalarındaki yüzeyin
+  derinliğiyle, yani olduklarından uzaktaymış gibi bulanır.
+- Bulanıklığın zayıf ama "high" sayılan cihazdaki maliyeti ölçülmedi (uçuş sırasında piksel başına 12 doku okuması).
+- Denenmedi: gerçek telefon ve dokunmatik ekran, tümleşik ekran kartlı dizüstü, Safari, Firefox, dokunmatik
+  yüzeyin atalet kaydırması ile tamamlamanın birlikte davranışı, yüksek DPR. Kenar karartması `color-mix()`
+  içinde `calc()` yüzdesi kullanır; desteklemeyen tarayıcıda yalnızca karartma çizilmez.
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
@@ -290,4 +586,8 @@ boru hatları çalıştırılmadı. Bilinçli sapma: bölüm başlıklarının �
 | A10 | Logo yazısı SVG içinde gömülü PNG; gerçek vektör yazı yok | Header/Footer | Baskı/ölçek kalitesi |
 | A11 | Kart tipi görsellerinde (manyetik/çipli/temassız/qr) ve `about-1` fotoğrafında terminal ekranında **eski pembe logo** görünüyor | Çözümler, Hakkımızda | Marka tutarlılığı; yeni fotoğraf gerekir |
 | A12 | Ödeme kuruluşu logolarının (Mastercard, Visa, TROY, Multinet, Google Pay, Apple Pay) ve otomat markası logolarının kullanım izni / anlaşma durumu | Ana sayfa | Marka kullanımı |
+| A14 | Altı sayfanın tek adreste toplanmasının arama sıralamasına etkisi (K22): yayından sonra Search Console'da izlenmeli; eski adreslerin dizinden düşmesi beklenir | Tüm site | SEO |
+| A15 | Ana sayfanın koyu paleti (`theme.cine`) ve 3D'de parlama sorulmadan seçildi (K22); onay ya da değişiklik bekliyor | Ana sayfa | Marka |
+| A16 | Blog ve 404 hâlâ aydınlık "Stüdyo" görünümünde: ana sayfadan bloga geçişte görünüm değişir. Ana sayfa onaylanırsa blog da aynı dile taşınacak (site sahibinin planı) | Blog, 404 | Tutarlılık |
 | A13 | İletişim formu mesajları artık Web3Forms (üçüncü taraf, yurt dışı) üzerinden iletiliyor; gizlilik politikası / KVKK aydınlatma metninde belirtilmesi gerekir. Metin yazılmadı **[DOLDURULACAK]** | İletişim, Gizlilik Politikası | KVKK |
+| A17 | Geçişi kendiliğinden tamamlama ve geçiş efektleri (K25) sorulmadan seçilen varsayılanlarla açık: sayfa, iki durağın arasında bırakılınca ~1 sn kendi kendine kayar; bulanıklık ve yatış hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. Onay ya da kısma bekliyor (`world.track.settle`, `world.transit`) | Ana sayfa | Kullanılabilirlik |

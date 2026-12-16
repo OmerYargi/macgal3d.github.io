@@ -1,8 +1,14 @@
 {
-  "$comment": "Eski WordPress adresleri → yeni adresler. GitHub Pages sunucu tarafı yönlendirme (301) yapamaz: tam adresler için build sonrası anında yönlendiren sayfalar üretilir (scripts/legacy-redirects.mjs), kalıplar 404 sayfasında tarayıcıda yönlendirilir (components/layout/LegacyRedirect.tsx).",
+  "$comment": "Eski adresler → yeni adresler. Site tek sayfa olduğu için (K22) eski alt sayfalar ana sayfadaki panellere (/#cozumler …) gider. GitHub Pages sunucu tarafı yönlendirme (301) yapamaz: tam adresler için build sonrası anında yönlendiren sayfalar üretilir (scripts/legacy-redirects.mjs), kalıplar 404 sayfasında tarayıcıda yönlendirilir (components/layout/LegacyRedirect.tsx).",
   "exact": {
     "/anasayfa/": "/",
-    "/hakkımızda/": "/hakkimizda/",
+    "/cozumler/": "/#cozumler",
+    "/hakkimizda/": "/#hakkimizda",
+    "/hakkımızda/": "/#hakkimizda",
+    "/sss/": "/#sss",
+    "/iletisim/": "/#iletisim",
+    "/gizlilik-politikasi/": "/#gizlilik-politikasi",
+    "/cerez-politikasi/": "/#cerez-politikasi",
     "/feed/": "/blog/feed.xml",
     "/comments/feed/": "/blog/feed.xml",
     "/wp-login.php/": "/"

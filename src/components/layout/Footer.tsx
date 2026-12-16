@@ -1,24 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/content/site.config";
+import { panels, site } from "@/content/site.config";
 import { CookieSettingsLink } from "./CookieConsent";
 
 const columns = [
   {
     title: "MOBVEND",
     links: [
-      { label: "Çözümler", href: "/cozumler/" },
-      { label: "Hakkımızda", href: "/hakkimizda/" },
-      { label: "Sıkça Sorulan Sorular", href: "/sss/" },
+      { label: "Çözümler", href: `/#${panels.solutions.id}` },
+      { label: "Hakkımızda", href: `/#${panels.about.id}` },
+      { label: "Sıkça Sorulan Sorular", href: `/#${panels.faq.id}` },
       { label: "Blog", href: "/blog/" },
     ],
   },
   {
     title: "Kurumsal",
     links: [
-      { label: "İletişim", href: "/iletisim/" },
-      { label: "Gizlilik Politikası", href: "/gizlilik-politikasi/" },
-      { label: "Çerez Politikası", href: "/cerez-politikasi/" },
+      { label: "İletişim", href: `/#${panels.contact.id}` },
+      { label: "Gizlilik Politikası", href: `/#${panels.privacy.id}` },
+      { label: "Çerez Politikası", href: `/#${panels.cookies.id}` },
     ],
   },
 ];

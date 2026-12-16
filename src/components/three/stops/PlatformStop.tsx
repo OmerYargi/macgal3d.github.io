@@ -47,18 +47,18 @@ export function PlatformStop() {
   const content = useRef<Group>(null);
 
   const mats = useMemo(() => {
-    const wire = flatMaterial(PALETTE.primary, 0.5);
+    const wire = flatMaterial(PALETTE.primary, 0.55, 1.8);
     wire.wireframe = true;
     return {
       wire,
       core: new MeshStandardMaterial({
-        color: PALETTE.ink,
-        metalness: 0.25,
-        roughness: 0.38,
-        envMapIntensity: 1,
+        color: PALETTE.graphiteInset,
+        metalness: 0.7,
+        roughness: 0.28,
+        envMapIntensity: 1.4,
         flatShading: true,
       }),
-      rings: home.platform.modules.map((m) => flatMaterial(m.color)),
+      rings: home.platform.modules.map((m) => flatMaterial(m.color, 1, 1.7)),
     };
   }, []);
 

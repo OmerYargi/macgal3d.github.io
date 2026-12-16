@@ -26,7 +26,8 @@ for (const [from, to] of Object.entries(rules.exact)) {
   fs.writeFileSync(
     file,
     `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Yönlendiriliyor…</title>` +
-      `<link rel="canonical" href="${esc(site + to)}">` +
+      // canonical çapasız yazılır (arama motorları "#…" bölümünü zaten yok sayar)
+      `<link rel="canonical" href="${esc(site + to.split("#")[0])}">` +
       `<meta http-equiv="refresh" content="0; url=${href}"></head>` +
       `<body><p>Bu sayfa taşındı: <a href="${href}">${href}</a></p></body></html>\n`,
   );

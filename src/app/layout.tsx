@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { CookieConsent } from "@/components/layout/CookieConsent";
-import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { BASE_PATH } from "@/lib/base-path";
 import { site, theme } from "@/content/site.config";
 import "./globals.css";
 
@@ -48,8 +45,8 @@ export const viewport: Viewport = {
 };
 
 /** site.config.ts renkleri → CSS değişkenleri (globals.css'teki @theme inline bunları kullanır) */
-const c = theme.colors;
-const cssVars = {
+type Palette = Record<keyof typeof theme.colors, string>;
+const toVars = (c: Palette) => ({
   "--c-paper": c.paper,
   "--c-surface": c.surface,
   "--c-sunken": c.sunken,
@@ -65,7 +62,25 @@ const cssVars = {
   "--c-success": c.success,
   "--c-warn": c.warn,
   "--c-mist": c.mist,
-} as React.CSSProperties;
+});
+/** Varsayılan (blog, 404): "Stüdyo" paleti, <html style> olarak yazılır */
+const cssVars = toVars(theme.colors) as React.CSSProperties;
+/**
+ * Ana sayfa: "Sinema" paleti aynı değişkenlerin üzerine yazılır (K22). Sayfada `.cine` kökü varken
+ * geçerlidir; satır içi stilin önüne geçebilmesi için !important gerekir.
+ */
+const cineCss = `html:has(.cine){${Object.entries(toVars(theme.cine))
+  .map(([k, v]) => `${k}:${v} !important`)
+  .join(";")}}`;
+
+/**
+ * Ana sayfa ilk boyamadan önce "sahne" mı "akış" mı olacağını bilmelidir (WebGL var mı?):
+ * metinler sahne düzeninde sabit durur, akış düzeninde alt alta akar (globals.css → html[data-stage]).
+ * Yalnızca ana sayfada çalışır; sonuç `window.__mvWebgl` olarak saklanır (ikinci kez ölçülmez).
+ * JS kapalıysa öznitelik hiç yazılmaz: sayfa akış düzeninde, paneller sayfanın sonunda okunur.
+ * Yedek: sahne 9 sn içinde "hazır" olmazsa metin yine de görünür (globals.css → .cine-loader ile aynı süre).
+ */
+const stageBoot = `(function(){var p=location.pathname.replace(/\\/+$/,"");if(p!==${JSON.stringify(BASE_PATH)})return;var ok=false;try{var c=document.createElement("canvas");ok=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}window.__mvWebgl=ok;var h=document.documentElement;h.dataset.stage=ok?"on":"off";setTimeout(function(){if(h.dataset.stage)h.dataset.scene="ready"},9000)})()`;
 
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -94,19 +109,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={cssVars}
     >
       <body className="flex min-h-screen flex-col">
+        <style dangerouslySetInnerHTML={{ __html: cineCss }} />
+        <script dangerouslySetInnerHTML={{ __html: stageBoot }} />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-btn focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-btn focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
         >
           İçeriğe geç
         </a>
-        <Header />
-        <main id="main" className="flex-1 overflow-x-clip">
-          {children}
-        </main>
-        <Footer />
-        <WhatsAppButton />
-        <CookieConsent />
+        {/* Sayfa kabuğu (üst menü, alt bilgi) sayfaya göre değişir: ana sayfa kendi sahnesini kurar,
+            blog ve 404 components/layout/SiteShell kullanır. */}
+        {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
     </html>

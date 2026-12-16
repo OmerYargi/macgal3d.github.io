@@ -3,8 +3,11 @@
 @source not "../../.claude";
 
 /* ==========================================================================
-   MOBVEND tasarım sistemi — "Stüdyo" (bkz. docs/DECISIONS.md → K21)
-   Aydınlık zemin, mürekkep laciverti yazı, tek vurgu rengi, ince çizgiler (hairline).
+   MOBVEND tasarım sistemi
+   İki görünüm aynı değişkenleri paylaşır:
+     "Stüdyo" (K21) — blog ve 404: aydınlık zemin, mürekkep laciverti yazı
+     "Sinema" (K22) — ana sayfa: koyu zemin, 3D yolculuk (aşağıda "SİNEMA" bölümü)
+   Ortak dil: tek vurgu rengi, ince çizgiler (hairline), IBM Plex Sans + Mono.
    Renk DEĞERLERİ burada değil, `src/content/site.config.ts → theme.colors` içindedir.
    layout.tsx bu renkleri <html style="--c-..."> olarak yazar; aşağıdaki @theme inline
    blokları Tailwind sınıflarını (bg-primary, text-ink ...) bu değişkenlere bağlar.
@@ -60,9 +63,10 @@
   --header-h: 4.5rem;
 }
 
-/* Ana sayfanın "yan yana" yerleşimi (metin bir yanda, 3D öbür yanda): ekran hem yeterince geniş hem de
-   yatayken. Aksi halde — telefon, dikey tablet, dikey monitör — 3D üstte, metin altta durur.
-   Kameralar da aynı koşula bakar: three/Experience.tsx → WIDE. İkisini birlikte değiştirin. */
+/* Ana sayfanın "geniş" yerleşimi (metin sol altta, ek bilgiler sağ altta): ekran hem yeterince geniş hem de
+   yatayken. Aksi halde — telefon, dikey tablet, dikey monitör — metin altta, ek bilgiler açılır sayfadadır.
+   Kameralar da aynı koşula bakar: three/Experience.tsx → WIDE. Aşağıdaki "SİNEMA" bölümündeki
+   @media sorguları da aynıdır. Üçünü birlikte değiştirin. */
 @custom-variant wide {
   @media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
     @slot;
@@ -259,25 +263,7 @@
   @apply rounded-card border border-line bg-surface;
 }
 
-/* ------------------------------------------------------------------ yükleme ekranı
-   Sunucuda render edilir. JS sahne hazır olunca html[data-scene="ready"] yazar ve ekran kaybolur.
-   JS hiç çalışmazsa ya da sahne gecikirse CSS en geç 2,4 sn'de kendisi kaybolur (ilk görüntü < 3 sn). */
-.site-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  background: var(--c-paper);
-  animation: loader-out 0.5s ease 2.4s forwards;
-  pointer-events: none;
-}
-html[data-scene="ready"] .site-loader {
-  animation: loader-out 0.6s ease forwards;
-}
-@keyframes loader-out {
-  to { opacity: 0; visibility: hidden; }
-}
+/* ------------------------------------------------------------------ logo çizimi (yükleme ekranı) */
 .loader-stroke {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -286,97 +272,1293 @@ html[data-scene="ready"] .site-loader {
 @keyframes loader-draw {
   to { stroke-dashoffset: 0; }
 }
-.loader-bar {
-  transform-origin: left;
-  animation: loader-bar 2.2s cubic-bezier(0.3, 0, 0.2, 1) forwards;
-}
-@keyframes loader-bar {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
 
-/* ------------------------------------------------------------------ 3D ana sayfa */
-/* WebGL yoksa / JS yoksa görünen statik zemin: stüdyo zemininin ince ızgarası */
-.scene-fallback {
-  background-color: var(--c-paper);
-  background-image:
-    linear-gradient(to bottom, var(--c-paper) 0%, transparent 35%, transparent 70%, var(--c-paper) 100%),
-    linear-gradient(to right, color-mix(in srgb, var(--c-ink) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--c-ink) 6%, transparent) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    4.5rem 4.5rem,
-    4.5rem 4.5rem;
-}
-/* 3D tuval yüklendiğinde ızgarayı sahnenin kendisi çizer */
-.scene-fallback:has(canvas) {
-  background-image: none;
-}
+/* ==========================================================================
+   SİNEMA — ana sayfa (bkz. docs/DECISIONS.md → K22)
 
-/* Giriş bölümü bir kez, sahne hazır olunca içeri girer (sahne gecikirse 2,4 sn'de kendiliğinden). */
-@keyframes enter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes enter-late {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero-enter > * {
-    animation: enter-late 0.9s var(--ease-out-expo) both;
-    animation-delay: calc(2.4s + var(--i, 0) * 80ms);
-  }
-  html[data-scene="ready"] .hero-enter > * {
-    animation-name: enter;
-    animation-delay: calc(0.15s + var(--i, 0) * 80ms);
-  }
-}
+   Koyu, tek sayfalık bir yolculuk: 3D sahne ekranı doldurur, metin ekranın sol altında SABİT durur
+   ve yalnızca kamera bir durağa vardığında görünür. Renk değerleri yine site.config.ts'tedir
+   (theme.cine); app/layout.tsx bunları `.cine` kökü varken aynı --c-* değişkenlerine yazar.
 
-/* Durak bölümü: metnin durduğu tarafta zemin rengine eriyen "sis". 3D nesneler metnin arkasına
-   geçerken silikleşir, metin her zaman temiz zeminde okunur. Kart/cam panel yoktur
-   (backdrop-filter de kullanılmaz: WebGL üzerinde her karede pahalıdır). */
-.stop {
+   İki düzen vardır, <html> üzerindeki `data-stage` belirler (app/layout.tsx → stageBoot):
+     data-stage="on"   SAHNE  WebGL var: uzun kaydırma payı + sabit metin sahnesi + 3D
+     data-stage="off"  AKIŞ   WebGL yok: bölümler alt alta, düz zeminde
+     (öznitelik yok)   JS yok: akış düzeni + paneller sayfanın sonunda düz bölümler
+
+   Katman sırası (z-index): tuval 0 · perdeler 1 · metin sahnesi 10 · çerçeve 20 · alt bilgi 30
+   · paneller ve menü 60 · çerez bandı 70 · yükleme ekranı 80 · imleç 90
+   ========================================================================== */
+html:has(.cine) {
+  color-scheme: dark;
+  scroll-padding-top: 0;
+  /* Bölümler arası geçişi kamera yumuşatır; sayfanın kendisi anında gider */
+  scroll-behavior: auto;
+}
+.cine {
   position: relative;
-  z-index: 10;
-}
-.stop-body {
-  position: relative;
+  z-index: 0;
+  flex: 1;
   background: var(--c-paper);
+  color: var(--c-body);
+  /* ince çizgiler: koyu zeminde mürekkepten (açık renk) türetilir */
+  --line: color-mix(in srgb, var(--c-ink) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--c-ink) 30%, transparent);
 }
-/* Telefonda: 3D üstteki boşlukta görünür, metin gövdesi düz zemindedir; üst kenarı yumuşak geçer */
-.stop-body::before {
-  content: "";
-  position: absolute;
-  inset: -5rem 0 auto 0;
-  height: 5rem;
-  background: linear-gradient(to bottom, transparent, var(--c-paper));
+/* Sahne modunda sayfanın kaydırma çubuğu gizlenir; ilerlemeyi sağ kenardaki çizgi gösterir */
+html[data-stage="on"] {
+  scrollbar-width: none;
+}
+html[data-stage="on"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ 3D tuval ve perdeler */
+.cine-canvas,
+.cine-fx {
+  display: none;
+}
+html[data-stage="on"] .cine-canvas {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* lvh: telefonda adres çubuğu açılıp kapanırken tuval yeniden boyutlanmasın */
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
   pointer-events: none;
 }
-/* `wide:` varyantıyla aynı koşul */
+/* Okunabilirlik perdeleri: alttan ve üstten zemin rengine eriyen karartma + köşe karartması.
+   Metin kartı / cam panel yoktur (WebGL üzerinde backdrop-filter her karede pahalıdır). */
+html[data-stage="on"] .cine-fx {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* telefon / dikey ekran: metin ekranın alt yarısını kaplar, karartma daha yüksek ve daha koyudur */
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--c-paper) 96%, transparent) 0%, color-mix(in srgb, var(--c-paper) 86%, transparent) 30%, color-mix(in srgb, var(--c-paper) 46%, transparent) 52%, transparent 72%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-paper) 72%, transparent) 0%, transparent 16%);
+}
 @media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
-  .stop-body {
+  html[data-stage="on"] .cine-fx {
+    background:
+      linear-gradient(to top, color-mix(in srgb, var(--c-paper) 92%, transparent) 0%, color-mix(in srgb, var(--c-paper) 62%, transparent) 26%, transparent 60%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--c-paper) 72%, transparent) 0%, transparent 20%),
+      radial-gradient(125% 95% at 55% 42%, transparent 52%, color-mix(in srgb, var(--c-paper) 78%, transparent) 100%);
+  }
+}
+/* Geçiş çerçevesi (K25): kamera iki durak arasındayken üstten ve alttan sinema şeritleri girer, kenarlar
+   kararır; durağa varınca geri çekilir. Değerleri her karede StageController yazar (transform / opacity:
+   yalnızca bileştirme, yeniden boyama yok). Güçleri: site.config.ts → world.transit.bars / vignette. */
+.cine-bar {
+  position: absolute;
+  inset-inline: 0;
+  height: calc(6.5vh * var(--transit-bars, 1));
+  background: var(--c-paper);
+  transform: scaleY(0);
+  will-change: transform;
+}
+.cine-bar-top {
+  top: 0;
+  transform-origin: 50% 0;
+}
+.cine-bar-bottom {
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+.cine-vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(
+    120% 100% at 50% 50%,
+    transparent 46%,
+    color-mix(in srgb, var(--c-paper) calc(62% * var(--transit-vignette, 1)), transparent) 100%
+  );
+}
+/* Film greni: tek bir küçük gürültü karosu (SVG, dosya yok), hareketsiz */
+html[data-stage="on"] .cine-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.085;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ bölüm metni (iki düzende ortak) */
+.chapter {
+  position: relative;
+}
+.stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.stage-num {
+  color: var(--c-ink);
+}
+.stage-rule {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+.stage-title {
+  margin-top: 1.25rem;
+  max-width: 18ch;
+  font-size: clamp(1.875rem, 0.95rem + 3.2vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+  color: var(--c-ink);
+}
+/* Giriş başlığı: en uzun kelime ("dijitalleştiriyoruz") 320px'lik ekrana sığacak şekilde ölçeklenir */
+.stage-title-hero {
+  max-width: none;
+  font-size: clamp(1.75rem, 0.5rem + 6.4vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.042em;
+}
+.stage-rotate {
+  display: block;
+  margin-top: 0.04em;
+}
+.wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+}
+.stage-line {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: clamp(0.9375rem, 0.9rem + 0.26vw, 1.1875rem);
+  line-height: 1.55;
+}
+.stage-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.stage-tags li {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.4375rem 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-paper) 45%, transparent);
+}
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.75rem;
+}
+
+/* Butonlar: dolu (birincil) + çizgili (ikincil). Koyu zeminde yazı zemin rengindedir (beyaz değil). */
+.cine-btn {
+  @apply btn;
+}
+.cine-btn-primary {
+  background: var(--c-primary);
+  color: var(--c-paper);
+}
+.cine-btn-primary:hover {
+  background: var(--c-ink);
+}
+.cine-btn-ghost {
+  border: 1px solid var(--line-strong);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-paper) 35%, transparent);
+}
+.cine-btn-ghost:hover {
+  border-color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+}
+.cine-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--c-ink);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.cine-link:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary-on-dark);
+}
+.cine-link svg {
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.cine-link:hover svg {
+  transform: translate(3px, 0);
+}
+/* Ortak bileşenlerin (form, çerez bandı) butonları koyu zeminde: yazı zemin renginde */
+.cine .btn-primary,
+.cine .btn-ink,
+.cine .btn-on-dark {
+  color: var(--c-paper);
+}
+.cine .btn-primary:hover {
+  background: var(--c-ink);
+}
+
+/* ------------------------------------------------------------------ bölümün ek bilgileri (sağ sütun / alt sayfa) */
+.stage-more,
+.stage-aside-close {
+  display: none;
+}
+.aside-label {
+  margin-bottom: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+* + .aside-label {
+  margin-top: 1.5rem;
+}
+.aside-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.625rem;
+}
+.aside-rows dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.aside-rows dd {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+}
+/* Marka ve ödeme logoları koyu yazılıdır: beyaz karo üzerinde durur */
+.aside-logos {
+  display: grid;
+  gap: 0.5rem;
+}
+.aside-logos-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.aside-logos-brands {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.aside-logos li {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.4375rem;
+}
+.aside-logos-6 li {
+  aspect-ratio: 1;
+}
+.aside-logos-brands li {
+  aspect-ratio: 5 / 2;
+  padding-inline: 0.625rem;
+}
+.aside-logos img {
+  max-height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.aside-stats > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem;
+}
+.aside-stats dt {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.aside-stat-value {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--c-ink);
+}
+.aside-stat-text {
+  grid-column: 1 / -1;
+  margin-top: 0.3125rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.aside-list li {
+  display: flex;
+  gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.aside-list strong {
+  display: block;
+  margin-bottom: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+.aside-list-tight li {
+  align-items: center;
+  padding-block: 0.5625rem;
+  font-size: 0.875rem;
+  color: var(--c-ink);
+}
+.aside-icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  color: var(--c-primary);
+}
+.aside-list-tight .aside-icon {
+  margin-top: 0;
+}
+.aside-note {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.aside-fine {
+  margin-top: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.aside-modules li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem;
+  color: var(--c-ink);
+}
+.aside-module-num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--c-muted);
+}
+.aside-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+.aside-contact {
+  font-style: normal;
+}
+.aside-contact a {
+  transition: color 0.2s ease;
+}
+.aside-contact a:hover {
+  color: var(--c-primary-on-dark);
+}
+
+/* ------------------------------------------------------------------ SAHNE düzeni */
+html[data-stage="on"] .chapter {
+  height: calc(var(--track-span) * 1vh);
+  height: calc(var(--track-span) * 1svh);
+}
+html[data-stage="on"] .chapter:last-child {
+  height: calc(var(--track-last) * 1vh);
+  height: calc(var(--track-last) * 1svh);
+}
+/* Dokuz bölümün metni aynı yerde, üst üste sabit durur; yalnızca etkin olan görünür.
+   Görünmeyenler erişilebilirlik ağacında kalır (ekran okuyucu tüm bölümleri okur; Tab ile gelince
+   StageController sayfayı o bölüme kaydırır). */
+html[data-stage="on"] .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(var(--header-h) + 1rem) var(--gutter) max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+html[data-stage="on"][data-scene="ready"] .chapter[data-active] .stage {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+html[data-stage="on"] .chapter[data-active] .stage-main,
+html[data-stage="on"] .chapter[data-active] .stage-aside {
+  pointer-events: auto;
+}
+/* Başlık harf harf, bulanıktan nete; diğer satırlar sırayla alttan yukarı girer. Çıkış hızlı ve topludur. */
+html[data-stage="on"] .ch {
+  opacity: 0;
+  transform: translate(0, 0.5em);
+  filter: blur(10px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+html[data-stage="on"][data-scene="ready"] .chapter[data-active] .ch {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition:
+    opacity 0.7s ease calc(var(--i) * 16ms + 120ms),
+    transform 0.95s var(--ease-out-expo) calc(var(--i) * 16ms + 120ms),
+    filter 0.8s ease calc(var(--i) * 16ms + 120ms);
+}
+html[data-stage="on"] .rv {
+  opacity: 0;
+  transform: translate(0, 14px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+html[data-stage="on"][data-scene="ready"] .chapter[data-active] .rv {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease var(--rv-d, 0.5s),
+    transform 1s var(--ease-out-expo) var(--rv-d, 0.5s);
+}
+.stage-meta { --rv-d: 0.05s; }
+.stage-rotate { --rv-d: 0.42s; }
+.stage-line { --rv-d: 0.52s; }
+.stage-tags { --rv-d: 0.64s; }
+.stage-actions { --rv-d: 0.76s; }
+.stage-more { --rv-d: 0.86s; }
+
+/* Telefon / dikey ekran: etiketler tek satırda yana kayar, ek bilgiler alttan açılan sayfadadır */
+html[data-stage="on"] .stage-tags {
+  flex-wrap: nowrap;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-stage="on"] .stage-tags::-webkit-scrollbar {
+  display: none;
+}
+html[data-stage="on"] .stage-more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+html[data-stage="on"] .chapter[data-active] .stage-more {
+  pointer-events: auto;
+}
+html[data-stage="on"] .stage-more svg {
+  transition: transform 0.3s var(--ease-out-expo);
+}
+html[data-stage="on"] .stage-more[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+html[data-stage="on"] .stage-aside {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  max-height: 78vh;
+  max-height: 78svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line-strong);
+  border-radius: var(--radius-media) var(--radius-media) 0 0;
+  background: var(--c-surface);
+  padding: 3.5rem var(--gutter) calc(1.75rem + env(safe-area-inset-bottom));
+  transform: translate(0, 102%);
+  visibility: hidden;
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    visibility 0s linear 0.5s;
+}
+html[data-stage="on"] .chapter[data-active] .stage-aside[data-open="true"] {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    visibility 0s;
+}
+html[data-stage="on"] .stage-aside-close {
+  position: absolute;
+  top: 0.5rem;
+  right: calc(var(--gutter) - 0.75rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--c-ink);
+}
+
+/* Geniş ve yatay ekran (`wide:` varyantıyla ve three/Experience.tsx → WIDE ile aynı koşul):
+   metin sol altta, ek bilgiler sağ altta açık durur */
+@media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
+  html[data-stage="on"] .stage {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+    /* sağda ilerleme çizgisine yer bırakılır */
+    padding: calc(var(--header-h) + 1rem) calc(var(--gutter) + 3.25rem) clamp(2rem, 6.5vh, 4.75rem) var(--gutter);
+  }
+  html[data-stage="on"] .stage-main {
+    max-width: min(46rem, 54vw);
+  }
+  html[data-stage="on"] .stage-tags {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  html[data-stage="on"] .stage-more,
+  html[data-stage="on"] .stage-aside-close {
+    display: none;
+  }
+  html[data-stage="on"] .stage-aside {
+    position: static;
+    flex-shrink: 0;
+    width: clamp(17rem, 21vw, 21rem);
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
     background: none;
+    padding: 0;
+    visibility: visible;
+    opacity: 0;
+    transform: translate(0, 14px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
   }
-  .stop-body::before {
-    content: none;
+  html[data-stage="on"][data-scene="ready"] .chapter[data-active] .stage-aside,
+  html[data-stage="on"][data-scene="ready"] .chapter[data-active] .stage-aside[data-open="true"] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 0.8s ease 0.6s,
+      transform 1s var(--ease-out-expo) 0.6s;
   }
-  .stop::before {
+}
+
+/* ------------------------------------------------------------------ AKIŞ düzeni (WebGL yok / JS yok) */
+html:not([data-stage="on"]) .chapter + .chapter {
+  border-top: 1px solid var(--line);
+}
+html:not([data-stage="on"]) .stage {
+  display: grid;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 105rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 10vw, 8rem) var(--gutter);
+}
+html:not([data-stage="on"]) .chapter:first-child .stage {
+  padding-top: calc(var(--header-h) + clamp(3rem, 9vw, 7rem));
+}
+html:not([data-stage="on"]) .stage-aside {
+  max-width: 34rem;
+}
+@media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
+  html:not([data-stage="on"]) .stage {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 4rem;
+  }
+}
+
+/* ------------------------------------------------------------------ çerçeve: üst çubuk */
+.cine-top {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+}
+html:not([data-stage="on"]) .cine-top {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--c-paper) 94%, transparent);
+}
+.cine-logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.cine-counter {
+  display: none;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-muted);
+}
+html[data-stage="on"] .cine-counter {
+  display: flex;
+}
+.cine-counter [data-counter-num] {
+  color: var(--c-ink);
+}
+.cine-counter-sep {
+  opacity: 0.5;
+}
+.cine-counter-name {
+  display: none;
+  margin-left: 0.75rem;
+  color: var(--c-ink);
+}
+.cine-nav {
+  display: none;
+  /* sayaç gizliyken de (akış düzeni) sağ sütunda kalsın */
+  grid-column: 3;
+  justify-self: end;
+  align-items: center;
+  gap: clamp(1.25rem, 1.9vw, 2.25rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.cine-nav > a:not(.cine-pill) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--c-body);
+  transition: color 0.2s ease;
+}
+.cine-nav > a:not(.cine-pill)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.625rem 0;
+  height: 1px;
+  background: var(--c-ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.cine-nav > a:not(.cine-pill):hover {
+  color: var(--c-ink);
+}
+.cine-nav > a:not(.cine-pill):hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.cine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding-inline: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-paper) 35%, transparent);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.cine-pill:hover {
+  border-color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+}
+.cine-top-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cine-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-paper) 35%, transparent);
+}
+.cine-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-left: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+/* Menü JS ile açılır: JS yokken düğme gizlidir (bağlantılar alt bilgide ve sayfanın sonunda vardır) */
+html[data-stage] .cine-menu-btn {
+  display: inline-flex;
+}
+.cine-menu-icon {
+  position: relative;
+  width: 1.375rem;
+  height: 0.5rem;
+  border-block: 1px solid currentColor;
+}
+@media (min-width: 40rem) {
+  .cine-counter-name {
+    display: inline;
+  }
+}
+@media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
+  .cine-nav {
+    display: flex;
+  }
+  .cine-top-actions {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ çerçeve: sağ kenardaki ilerleme çizgisi */
+.cine-rail,
+.cine-cue {
+  display: none;
+}
+html[data-stage="on"] .cine-rail {
+  display: block;
+  position: fixed;
+  top: 50%;
+  right: 0.625rem;
+  z-index: 20;
+  height: min(40vh, 20rem);
+  transform: translate(0, -50%);
+}
+.cine-rail-track {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: var(--line-strong);
+}
+.cine-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--c-primary);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Telefonda yalnızca çizgi görünür (bölümlere menüden gidilir) */
+.cine-rail ol {
+  display: none;
+}
+@media (min-width: 64rem) and (min-aspect-ratio: 5/6) {
+  html[data-stage="on"] .cine-rail {
+    right: calc(var(--gutter) * 0.5);
+    height: min(46vh, 24rem);
+  }
+  /* işaretler çizginin tam üstünde: ilk ve son bağlantının yarısı çizginin dışına taşar */
+  .cine-rail ol {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100% + 1.5rem);
+    margin-block: -0.75rem;
+  }
+  .cine-rail a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-width: 2.75rem;
+    height: 1.5rem;
+  }
+  .cine-tick-mark {
+    width: 0.5rem;
+    height: 1px;
+    background: var(--c-muted);
+    transition:
+      width 0.45s var(--ease-out-expo),
+      background-color 0.25s ease;
+  }
+  .cine-tick-label {
+    display: flex;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--c-ink);
+    opacity: 0;
+    transform: translate(6px, 0);
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--ease-out-expo);
+  }
+  .cine-tick-label span {
+    color: var(--c-muted);
+  }
+  .cine-rail a:hover .cine-tick-label,
+  .cine-rail a:focus-visible .cine-tick-label {
+    opacity: 1;
+    transform: none;
+  }
+  .cine-rail a:hover .cine-tick-mark,
+  .cine-rail a[aria-current] .cine-tick-mark {
+    width: 1.25rem;
+    background: var(--c-ink);
+  }
+
+  /* "Kaydırın" işareti: yalnızca giriş bölümünde, alt ortada */
+  html[data-stage="on"] .cine-cue {
+    position: fixed;
+    bottom: clamp(1.25rem, 4vh, 2.5rem);
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 0.4s ease,
+      visibility 0s linear 0.4s;
+  }
+  html[data-stage="on"][data-scene="ready"] .cine[data-shown="0"] .cine-cue {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.8s ease 1.2s,
+      visibility 0s;
+  }
+  .cine-cue-line {
+    position: relative;
+    width: 1px;
+    height: 2.5rem;
+    overflow: hidden;
+    background: var(--line-strong);
+  }
+  .cine-cue-line::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(90deg, var(--c-paper) 0%, var(--c-paper) 36%, transparent 60%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    background: var(--c-ink);
+    animation: cue-drop 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
-  .stop[data-side="right"]::before {
-    background: linear-gradient(270deg, var(--c-paper) 0%, var(--c-paper) 36%, transparent 60%);
+}
+@keyframes cue-drop {
+  from { transform: translate(0, -100%); }
+  to { transform: translate(0, 100%); }
+}
+
+/* ------------------------------------------------------------------ alt bilgi (yolculuğun sonunda sahnenin üstüne çıkar) */
+.cine-footer {
+  position: relative;
+  z-index: 30;
+  border-top: 1px solid var(--line);
+  background: var(--c-paper);
+}
+.cine-footer-inner {
+  display: grid;
+  gap: 3rem 2rem;
+  width: 100%;
+  max-width: 105rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 9vw, 7.5rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+}
+.cine-footer-tagline {
+  margin-top: 1.75rem;
+  max-width: 17ch;
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+.cine-footer-links {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+}
+.cine-footer-links a {
+  transition: color 0.2s ease;
+}
+.cine-footer-links a:hover {
+  color: var(--c-ink);
+}
+.cine-footer-address {
+  max-width: 22rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+.cine-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: 100%;
+  max-width: 105rem;
+  margin-inline: auto;
+  border-top: 1px solid var(--line);
+  padding: 1.5rem var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+.cine-footer-cookie,
+.cine-backtop {
+  color: var(--c-body);
+  transition: color 0.2s ease;
+}
+.cine-footer-cookie:hover,
+.cine-backtop:hover {
+  color: var(--c-ink);
+}
+.cine-backtop {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (min-width: 40rem) {
+  .cine-footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stop[data-side="center"]::before {
-    background: linear-gradient(0deg, var(--c-paper) 0%, var(--c-paper) 38%, transparent 68%);
-    mask-image: none;
+  .cine-footer-lead {
+    grid-column: 1 / -1;
   }
+}
+@media (min-width: 64rem) {
+  .cine-footer-inner {
+    grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  }
+  .cine-footer-lead {
+    grid-column: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ paneller (Çözümler, Hakkımızda, SSS, İletişim, hukuki metinler)
+   JS yokken sayfanın sonunda düz bölümlerdir; JS varken tam ekran katman olarak açılır (home/Overlays.tsx). */
+.panel {
+  position: relative;
+  z-index: 30;
+  border-top: 1px solid var(--line);
+  background: var(--c-paper);
+}
+.panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+}
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.panel-close {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding-inline: 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.panel-close:hover {
+  border-color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+}
+.panel-head {
+  padding-top: clamp(2.5rem, 7vw, 6.5rem);
+}
+.panel-title {
+  font-size: clamp(2.5rem, 1rem + 6vw, 7rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  color: var(--c-ink);
+}
+html:not([data-stage]) .cine-menu {
+  display: none;
+}
+html[data-stage] .panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(0, 2.5rem);
+  transition:
+    opacity 0.3s ease,
+    transform 0.45s var(--ease-out-expo),
+    visibility 0s linear 0.45s;
+}
+html[data-stage] .panel[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.75s var(--ease-out-expo),
+    visibility 0s;
+}
+html[data-stage] .panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--c-paper) 90%, transparent);
+  backdrop-filter: blur(14px);
+}
+html[data-stage] .panel-close {
+  display: inline-flex;
+}
+
+/* ------------------------------------------------------------------ menü (telefon / dikey ekran) */
+.cine-menu-grid {
+  display: grid;
+  gap: 2.75rem;
+  width: 100%;
+  max-width: 105rem;
+  margin-inline: auto;
+  padding: 2.5rem var(--gutter) max(3rem, env(safe-area-inset-bottom));
+}
+.cine-menu-pages a {
+  display: block;
+  padding-block: 0.1875rem;
+  font-size: clamp(2rem, 9.5vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.036em;
+  color: var(--c-ink);
+}
+.cine-menu-chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+.cine-menu-chapters a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--c-body);
+}
+.cine-menu-chapters span {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--c-muted);
+}
+.cine-menu-contact {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+.cine-menu-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--c-ink);
+}
+
+/* ------------------------------------------------------------------ yükleme ekranı
+   Yalnızca sahne modunda görünür. Sahne hazır olunca html[data-scene="ready"] yazılır ve ekran kaybolur;
+   sahne gecikirse 9 sn'de kendiliğinden kalkar (aynı süre: app/layout.tsx → stageBoot). */
+.cine-loader {
+  display: none;
+}
+html[data-stage="on"] .cine-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2.25rem;
+  background: var(--c-paper);
+  pointer-events: none;
+  animation: cine-loader-out 0.6s ease 9s forwards;
+}
+html[data-stage="on"][data-scene="ready"] .cine-loader {
+  animation: cine-loader-out 0.9s ease 0.15s forwards;
+}
+@keyframes cine-loader-out {
+  to { opacity: 0; visibility: hidden; }
+}
+.cine-loader-mark {
+  width: 3.5rem;
+  height: auto;
+}
+.cine-loader-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(15rem, 60vw);
+}
+.cine-loader-track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+.cine-loader-line {
+  position: absolute;
+  inset: 0;
+  background: var(--c-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.cine-loader-num {
+  min-width: 3ch;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-muted);
+}
+
+/* ------------------------------------------------------------------ özel imleç (yalnızca fare; home/Cursor.tsx)
+   Sahne ve çerçeve üzerinde sistem imleci gizlenir; panellerde, alt bilgide ve formlarda sistem imleci kalır. */
+.cine-cursor {
+  display: none;
+}
+html[data-cursor="on"] .cine-cursor {
+  display: block;
+}
+.cine-cursor-dot,
+.cine-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.cine-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--c-ink);
+  transition: opacity 0.2s ease;
+}
+.cine-cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 55%, transparent);
+  transition:
+    opacity 0.25s ease,
+    scale 0.4s var(--ease-out-expo),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.cine-cursor[data-state="on"] > *,
+.cine-cursor[data-state="hot"] .cine-cursor-ring {
+  opacity: 1;
+}
+.cine-cursor[data-state="hot"] .cine-cursor-ring {
+  scale: 1.75;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--c-ink) 14%, transparent);
+}
+html[data-cursor="on"] .cine :is(#main, .cine-top, .cine-rail, .cine-cue),
+html[data-cursor="on"] .cine :is(#main, .cine-top, .cine-rail, .cine-cue) * {
+  cursor: none;
 }
 
 /* ------------------------------------------------------------------ SSS akordeonu */
@@ -402,8 +1584,8 @@ html[data-scene="ready"] .site-loader {
 /* ------------------------------------------------------------------ hukuki metinler */
 @layer components {
   .prose-legal { @apply max-w-[72ch] text-body; }
-  .prose-legal h2 { @apply t-heading mt-14 mb-5; }
-  .prose-legal h3 { @apply t-sub mt-8 mb-3; }
+  .prose-legal h3 { @apply t-heading mt-14 mb-5; }
+  .prose-legal h4 { @apply t-sub mt-8 mb-3; }
   .prose-legal p,
   .prose-legal li { @apply leading-7; }
   .prose-legal p { @apply mb-4; }
@@ -469,14 +1651,24 @@ html[data-scene="ready"] .site-loader {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-  /* Yükleme ekranı: hareket yok, sahne hazır olur olmaz (ya da 2,4 sn'de) kaybolur */
-  .site-loader {
-    animation: loader-out 0.01ms linear 2.4s forwards !important;
+  /* Ana sayfa: metin kaymaz ve bulanmaz, yalnızca belirir; "kaydırın" çizgisi durur */
+  html[data-stage="on"] .ch,
+  html[data-stage="on"] .rv {
+    transform: none !important;
+    filter: none !important;
   }
-  html[data-scene="ready"] .site-loader {
-    animation: loader-out 0.01ms linear forwards !important;
+  .cine-cue-line::after {
+    animation: none !important;
+  }
+  /* Yükleme ekranı: hareket yok, sahne hazır olur olmaz (ya da 9 sn'de) kaybolur */
+  html[data-stage="on"] .cine-loader {
+    animation: cine-loader-out 0.01ms linear 9s forwards !important;
+  }
+  html[data-stage="on"][data-scene="ready"] .cine-loader {
+    animation: cine-loader-out 0.01ms linear forwards !important;
   }
 }
 

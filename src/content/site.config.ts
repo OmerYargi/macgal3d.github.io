@@ -7,7 +7,9 @@
  *    • Tırnak içindeki metinleri değiştirin ("..." işaretlerini silmeyin).
  *    • Renkleri #RRGGBB biçiminde yazın.
  *    • Değişiklikten sonra `npm run dev` ile kontrol edin, yayın için `npm run build`.
- *  Uzun hukuki metinler (Gizlilik/Çerez) kendi sayfa dosyalarında, blog yazıları
+ *  Site TEK SAYFADIR (bkz. docs/DECISIONS.md → K22): Çözümler, Hakkımızda, SSS, İletişim ve
+ *  hukuki metinler ana sayfada açılan panellerdir; yalnızca Blog ayrı sayfadır.
+ *  Uzun hukuki metinler `src/components/home/panels/` altında, blog yazıları
  *  `src/content/blog/*.mdx` içindedir.
  *
  *  İkon adları: https://lucide.dev/icons adresindeki adlar (ör. "CreditCard").
@@ -84,14 +86,29 @@ export const site = {
   ogImage: { url: "/images/temassiz.webp", width: 512, height: 512, alt: "MOBVEND Akıllı Ödeme Terminali" },
 } as const;
 
-/** Üst menü (sıra burada belirlenir) */
+/**
+ * Ana sayfada açılan paneller (eski alt sayfalar). `id` adres çubuğundaki çapadır:
+ * mobvend.com/#cozumler paneli doğrudan açar. Eski adresler (/cozumler/ vb.) buraya yönlendirilir
+ * (src/lib/legacy-redirects.json).
+ */
+export const panels = {
+  solutions: { id: "cozumler", label: "Çözümler" },
+  about: { id: "hakkimizda", label: "Hakkımızda" },
+  faq: { id: "sss", label: "SSS" },
+  contact: { id: "iletisim", label: "İletişim" },
+  privacy: { id: "gizlilik-politikasi", label: "Gizlilik Politikası" },
+  cookies: { id: "cerez-politikasi", label: "Çerez Politikası" },
+} as const;
+export type PanelKey = keyof typeof panels;
+
+/** Üst menü (sıra burada belirlenir). "/#..." adresleri ana sayfadaki paneli açar. */
 export const nav = [
   { label: "Ana Sayfa", href: "/" },
-  { label: "Çözümler", href: "/cozumler/" },
-  { label: "Hakkımızda", href: "/hakkimizda/" },
-  { label: "SSS", href: "/sss/" },
+  { label: panels.solutions.label, href: `/#${panels.solutions.id}` },
+  { label: panels.about.label, href: `/#${panels.about.id}` },
+  { label: panels.faq.label, href: `/#${panels.faq.id}` },
   { label: "Blog", href: "/blog/" },
-  { label: "İletişim", href: "/iletisim/" },
+  { label: panels.contact.label, href: `/#${panels.contact.id}` },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
@@ -99,12 +116,39 @@ export const nav = [
 /* -------------------------------------------------------------------------- */
 
 /**
- * "Stüdyo" paleti (bkz. docs/DECISIONS.md → K21): aydınlık zemin, mürekkep laciverti yazı ve
- * TEK vurgu rengi (logonun koyu mavisinden türetildi). Logo gradyanı (#00E4FC → #00B3FF → #006BEF)
- * yalnızca logonun kendisinde yaşar (src/lib/brand-mark.ts); arayüzde gradyan yazı/parlama yoktur.
- * Kontrastlar (WCAG AA): body/paper 7,1:1 · muted/paper 4,9:1 · primary/paper 5,4:1 · primary/beyaz 5,9:1.
+ * İki palet vardır:
+ *  • `colors` — "Stüdyo" (K21): aydınlık zemin. BLOG ve 404 sayfaları bunu kullanır.
+ *  • `cine`   — "Sinema" (K22): ANA SAYFA. Siyaha yakın zemin, sıcak kırık beyaz yazı, TEK vurgu rengi
+ *    (logonun mavisi; koyu zeminde okunsun diye bir kademe açık). Anahtarlar `colors` ile aynıdır:
+ *    ana sayfada aynı CSS değişkenlerinin (--c-…) üzerine yazılır (src/app/layout.tsx).
+ * Logo gradyanı (#00E4FC → #00B3FF → #006BEF) yalnızca logonun kendisinde yaşar (src/lib/brand-mark.ts).
+ * Kontrastlar (WCAG AA) — Stüdyo: body/paper 7,1:1 · muted/paper 4,9:1 · primary/paper 5,4:1.
+ * Sinema (hesaplandı): ink/paper 17,5:1 · body/paper 10,6:1 · muted/paper 6,7:1 · primary/paper 6,1:1;
+ *   panel yüzeyinde (surface) body 10,0:1 · muted 6,3:1. Dolu düğmede yazı zemin rengidir (paper/primary 6,1:1);
+ *   beyaz yazı kullanılmaz (beyaz/primary 3,3:1, AA'yı geçmez).
  */
 export const theme = {
+  cine: {
+    /** Zeminler: sayfa ve 3D boşluk · panel/kart yüzeyi · ikincil (çökük) zemin */
+    paper: "#05070B",
+    surface: "#0C1017",
+    sunken: "#121824",
+    /** Yazı: başlıklar · üzerine gelince (en açık) · gövde · ikincil */
+    ink: "#F1EFEA",
+    ink2: "#FFFFFF",
+    body: "#B7BCC6",
+    muted: "#8E95A3",
+    /** Tek vurgu rengi (düğme zemini, etkin durum, bağlantı). Düğme yazısı zemin rengidir (koyu). */
+    primary: "#3D8BFF",
+    primaryDark: "#6FA9FF",
+    primarySoft: "#10233F",
+    primaryOnDark: "#8FC1FF",
+    /** Durum renkleri — yalnızca anlam taşıdığı yerde */
+    alert: "#FF6B88",
+    success: "#35D49C",
+    warn: "#F0A93B",
+    mist: "#8E95A3",
+  },
   colors: {
     /** Zeminler: sayfa ve 3D stüdyo zemini · kart/form yüzeyi · ikincil (çökük) zemin */
     paper: "#F4F5F7",
@@ -130,23 +174,50 @@ export const theme = {
     mist: "#A8B3C7",
   },
   /**
-   * 3D sahnenin malzeme renkleri (yalnızca three bileşenleri okur). Arayüz renkleri yukarıdadır.
-   * Ana otomat mat grafit; üçüncü taraf otomatlar ve uygulama alanı maketleri "kil" (açık, tek ton):
-   * sahnede renk taşıyan tek şey MOBVEND terminali ve veri hatlarıdır.
+   * 3D sahnenin TÜM renkleri (yalnızca three bileşenleri okur; arayüz paletlerinden bağımsızdır).
+   * Dünya karanlık bir sahnedir (K22): nesneler boşlukta, kenar ışıklarıyla okunur. Ana otomat mat grafit;
+   * üçüncü taraf otomatlar ve uygulama alanı maketleri koyu "kil" (tek ton). Sahnede ışıyan şeyler
+   * MOBVEND'e aittir: terminal ekranı, otomatın vitrini ve tüm durakları bağlayan mavi veri hattı ("iplik").
    */
   scene: {
-    graphite: "#1B2230",
-    graphiteInset: "#283144",
-    clay: "#D9DEE6",
-    clayShade: "#C2CAD5",
-    steel: "#A9B3C1",
-    chrome: "#E8EDF3",
+    /** Boşluk: tuvalin zemini (theme.cine.paper ile aynı tutun; durak tonları world.looks içinde) */
+    void: "#05070B",
+    /** Koyu gövde ve ekran zemini (terminal kasası, telefon, ekran dokuları, vitrin içi gölgeler) */
+    ink: "#0A0F1A",
+    /** Işıklı yüzey beyazı (LED şeritler, ekran çizgileri, düğümler) */
+    surface: "#FFFFFF",
+    /** Karanlık zemindeki ince çizgiler: ölçü ızgarası, halka, kılavuz çizgisi, toz */
+    line: "#B9C6DA",
+    /** Veri hattı ("iplik"), terminal ekranı ve onun koyu/açık tonları */
+    primary: "#2F7BFF",
+    primaryDark: "#0A4FD0",
+    primaryOnDark: "#8FC1FF",
+    /** Durum renkleri (stok uyarısı, arıza, onay) */
+    alert: "#FF3D62",
+    success: "#2BD79B",
+    warn: "#F0A93B",
+    mist: "#A8B3C7",
+    /** Işıklar: ana ışık (soğuk beyaz) · karşı kenar ışığı · gökyüzü dolgusu · zemindeki ışık havuzu */
+    key: "#EAF1FF",
+    rim: "#8FC1FF",
+    sky: "#7F93B5",
+    pool: "#5E8FD8",
+    /** Yansımalardaki karanlık stüdyo kubbesi */
+    dome: "#0B1019",
+    /** MOBVEND otomatının gövdesi ve iç paneli */
+    graphite: "#222B3C",
+    graphiteInset: "#2E394E",
+    /** Üçüncü taraf cihaz maketleri (koyu kil) ve gölge tonu · metal parçalar */
+    clay: "#4A566B",
+    clayShade: "#3A4558",
+    steel: "#6E7B91",
+    chrome: "#DCE4EF",
     /** Otomat içi aydınlık arka duvar (üst → alt) */
-    interior: ["#FFFFFF", "#DEE4EC"],
+    interior: ["#E4ECF8", "#9FB1CC"],
     /** Raftaki ürünlerin renk seti (marka/ürün taklidi yok; yalnızca renk) */
-    products: ["#0A5BE0", "#7FB2FF", "#F4F5F7", "#15233D", "#E8A33D", "#D9644A", "#3F9E7C"],
+    products: ["#2F7BFF", "#8FC1FF", "#F4F5F7", "#15233D", "#E8A33D", "#D9644A", "#3F9E7C"],
     /** Kil otomatlardaki ürünler (tek ton) */
-    productsClay: ["#F3F5F8", "#D9DEE6", "#B9C2CE"],
+    productsClay: ["#6E7B91", "#56627A", "#3F4A60"],
   },
 } as const;
 
@@ -163,7 +234,7 @@ export const home = {
     titleLead: "Otomatlarınızı",
     rotatingWords: ["akıllandırıyoruz", "yönetiyoruz", "dijitalleştiriyoruz"],
     text: "Sahadaki tüm cihazlarınızı anlık takip edin, veriye dayalı raporlarla verimliliğinizi artırın ve satışlarınızı büyütün.",
-    primaryCta: { label: "Hemen Başlayın", href: "/iletisim/" },
+    primaryCta: { label: "Hemen Başlayın", href: "#iletisim" },
     secondaryCta: { label: "MOBVEND'i Keşfet", href: "#home-explore" },
     scrollHint: "Kaydırarak keşfedin",
   },
@@ -256,7 +327,7 @@ export const home = {
       { icon: "TrendingUp", title: "Sürdürülebilir gelir", text: "Ürün ve dolum kararlarınızı veriye dayandırın." },
     ],
     disclaimer: "3D grafikler temsilîdir; gerçek veri içermez.",
-    link: { label: "Çözümleri inceleyin", href: "/cozumler/" },
+    link: { label: "Çözümleri inceleyin", href: "#cozumler" },
   },
 
   platform: {
@@ -265,9 +336,9 @@ export const home = {
     title: "Üç modül, tek platform.",
     text: "Ödeme, telemetri ve stok verileriniz aynı yerde birleşir; ayrı sistemler arasında gidip gelmeden karar verirsiniz.",
     modules: [
-      { key: "pay", label: "Ödeme Sistemleri", color: "#0A5BE0" },
-      { key: "telemetry", label: "Telemetri & Uzaktan Yönetim", color: "#7FB2FF" },
-      { key: "stock", label: "Envanter & Stok Takibi", color: "#0B1426" },
+      { key: "pay", label: "Ödeme Sistemleri", color: "#2F7BFF" },
+      { key: "telemetry", label: "Telemetri & Uzaktan Yönetim", color: "#8FC1FF" },
+      { key: "stock", label: "Envanter & Stok Takibi", color: "#F1EFEA" },
     ],
     featuresTitle: "Tüm Otomatlarınız, Tek Panelde",
     featuresText: "Satış verileri, cihaz durumu, stok seviyeleri ve finansal raporlarınıza tek bir ekrandan ulaşın.",
@@ -279,7 +350,7 @@ export const home = {
       { icon: "ShieldCheck", title: "Güvenli Ödeme Altyapısı", text: "PCI DSS ve EMV uyumlu, uçtan uca şifrelenmiş ödeme işlemleri." },
       { icon: "Headset", title: "7/24 Teknik Destek", text: "Uzman ekibimiz her an yanınızda. Cihaz arızalarında hızlı müdahale garantisi." },
     ],
-    cta: { label: "Çözümleri İnceleyin", href: "/cozumler/" },
+    cta: { label: "Çözümleri İnceleyin", href: "#cozumler" },
   },
 
   applications: {
@@ -296,7 +367,7 @@ export const home = {
       { icon: "GlassWater", title: "Otomatik Su Dolum Makineleri" },
       { icon: "HandCoins", title: "Bahşiş Alma Noktaları" },
     ],
-    cta: { label: "Dönüşümü Başlatın", href: "/iletisim/" },
+    cta: { label: "Dönüşümü Başlatın", href: "#iletisim" },
   },
 
   /**
@@ -338,29 +409,37 @@ export const home = {
     eyebrow: "İletişim",
     title: "Otomatlarınızı birlikte dijitalleştirelim",
     text: "Ödeme, telemetri ve stok yönetimi ihtiyaçlarınızı konuşalım; işletmenize uygun çözümü birlikte belirleyelim.",
-    primaryCta: { label: "Bize Ulaşın", href: "/iletisim/" },
+    primaryCta: { label: "Bize Ulaşın", href: "#iletisim" },
     whatsappLabel: "WhatsApp'tan Yazın",
     labels: { phone: "Telefon", email: "E-posta", address: "Adres", directions: "Yol tarifi al" },
   },
 
-  /**
-   * Metnin ekrandaki yeri (masaüstü, yan yana yerleşim): "left" | "right" | "center".
-   * 3D sahne metnin karşı tarafında görünecek şekilde kameralar ayarlanmıştır;
-   * değiştirirseniz world.cameras içindeki "target" değerini de kaydırmanız gerekebilir.
-   */
-  layout: {
-    hero: "left",
-    payment: "left",
-    integration: "right",
-    telemetry: "left",
-    stock: "left",
-    reports: "right",
-    platform: "left",
-    applications: "left",
-    contact: "center",
-  } satisfies Record<StopKey, "left" | "right" | "center">,
+  /** Arayüz etiketleri (düğme ve erişilebilirlik adları) */
+  ui: {
+    menu: "Menü",
+    close: "Kapat",
+    details: "Ayrıntılar",
+    chapters: "Bölümler",
+    pages: "Sayfalar",
+    backToTop: "Başa dön",
+    whatsapp: "WhatsApp",
+    chaptersNav: "Ana sayfa bölümleri",
+    mainNav: "Ana menü",
+    homeLink: "MOBVEND ana sayfa",
+  },
 
-  /** Sağ kenardaki durak gezgini ve ekran okuyucu için kısa adlar (durak sırasıyla) */
+  /** Sayfa sonu (yolculuğun bitişi): bağlantı sütunları */
+  footer: {
+    columns: [
+      { title: "MOBVEND", links: ["solutions", "about", "faq", "blog"] },
+      { title: "Kurumsal", links: ["contact", "privacy", "cookies"] },
+    ],
+    contactTitle: "Bize Ulaşın",
+    blogLabel: "Blog",
+    rights: "Tüm hakları saklıdır",
+  },
+
+  /** Sağ kenardaki bölüm gezgini, üstteki sayaç ve ekran okuyucu için kısa adlar (durak sırasıyla) */
   stopNames: {
     hero: "Giriş",
     payment: "Ödeme",
@@ -384,6 +463,77 @@ export const home = {
 
 export const world = {
   /**
+   * Kaydırma izi. Her durak `span` ekran yüksekliği kadar kaydırma alır (son durak `last`):
+   * büyüttükçe yolculuk uzar ve yavaşlar. `hold` (0–0.5): aralığın başında ve sonunda kameranın
+   * durakta "dinlendiği" pay; `creep`: dinlenirken bile süren yavaş ilerleme (kamera hiç tam durmaz).
+   * `show`: metnin göründüğü pencere (durak indeksine uzaklık); `damp`: kameranın kaydırmayı
+   * izleme hızı (büyüdükçe daha çevik, küçüldükçe daha "süzülen").
+   * `cruise` (K25): kameranın komşu durağa giderkenki en yüksek hızı (durak/sn). Tekerleği savurarak
+   * kaydırınca kamera sıçramaz, bu hızda "seyreder"; küçüldükçe geçiş uzar. Uzak atlamalarda (sağ kenardaki
+   * işaretler) tavan mesafeyle büyür.
+   * `settle` (K25): kaydırma iki durağın ARASINDA bırakılırsa geçiş kendiliğinden tamamlanır (kaydırma yönündeki
+   * durağa). Yalnızca fare / dokunmatik yüzeyde çalışır (dokunmatik ekranda tarayıcının kendi ataleti vardır).
+   * `idle`: kaç saniye hareketsizlikten sonra devreye girer; `pace`: tamamlarken sayfanın hızı
+   * (ekran yüksekliği/sn). Kapatmak için enabled: false.
+   */
+  track: {
+    span: 210,
+    last: 120,
+    hold: 0.27,
+    creep: 0.1,
+    show: 0.34,
+    damp: 3.2,
+    cruise: 0.9,
+    settle: { enabled: true, idle: 0.14, pace: 0.85 },
+  },
+  /**
+   * Mercek. Görüş açısı durakta dar (`fov`), duraklar arasında geniştir (`fovTravel`): geçişte hız
+   * hissi verir. Dikey ekranda (telefon) `fovPortrait` / `fovPortraitTravel`.
+   * `parallax`: farenin kamerayı kaydırdığı mesafe [yatay, dikey] metre; `sway`: boşta salınım.
+   */
+  lens: { fov: 38, fovTravel: 50, fovPortrait: 52, fovPortraitTravel: 62, parallax: [0.24, 0.15], sway: 0.035 },
+  /**
+   * Geçiş efektleri (K25). Yalnızca kamera iki durak arasında HAREKET EDERKEN görünür; durakta hepsi sıfırdır
+   * (metin okunurken ekranda efekt yoktur). Her değer o efektin gücüdür: 1 = varsayılan, 0 = kapalı.
+   * - blur    : hareket bulanıklığı — her piksel, kameranın o andaki hareketi yönünde bulanır; yakındaki nesne
+   *             çok, uzaktaki az (film kamerasının deklanşörü). Yalnızca güçlü cihazlarda.
+   * - streaks : toz zerreleri hızla birlikte ışık çizgisine uzar
+   * - bank    : kamera dönüşlerde dönüş yönüne hafifçe yatar
+   * - bars    : üstten ve alttan giren sinema şeritleri
+   * - vignette: kenarların kararması
+   * "Hareketi azalt" modunda hiçbiri çalışmaz.
+   */
+  transit: { blur: 1, streaks: 1, bank: 1, bars: 1, vignette: 1 },
+  /**
+   * Işıma (bloom) — yalnızca güçlü cihazlarda. `threshold` üstündeki parlaklıklar taşar:
+   * veri hattı, LED'ler, ekranlar ve metal yansımaları. Kapatmak için enabled: false.
+   */
+  effects: { enabled: true, strength: 0.42, radius: 0.62, threshold: 0.78, threadBoost: 4.2 },
+  /**
+   * Arka plan canlılığı (K24). Her değer o katmanın gücüdür: 1 = varsayılan, 0 = kapalı (hiç çizilmez).
+   * - glyphs : boşlukta süzülen 3B semboller (kart, temassız, karekod, kalkan, koli, somun, sinyal …)
+   * - streaks: uzakta, yolculuk yönünde akan ışık izleri
+   * - grid   : zemin ızgarasında çizgiler boyunca akan ışık darbeleri ve yayılan halka
+   * - aurora : ufukta ağır ağır dalgalanan ışık perdesi (yalnızca güçlü cihazlarda)
+   * "Hareketi azalt" modunda izler ve ızgara hareketi kapanır; semboller ve perde yerinde durur.
+   */
+  ambience: { glyphs: 1, streaks: 1, grid: 1, aurora: 1 },
+  /**
+   * Her durağın atmosferi: zemin/sis tonu, sisin başladığı ve bittiği uzaklık (metre), pozlama.
+   * Kamera ilerledikçe komşu duraklar arasında yumuşak geçilir ("renk senaryosu").
+   */
+  looks: {
+    hero: { tint: "#05070B", fog: [13, 44], exposure: 1.0 },
+    payment: { tint: "#04060A", fog: [9, 34], exposure: 1.05 },
+    integration: { tint: "#070B12", fog: [14, 46], exposure: 1.0 },
+    telemetry: { tint: "#050D1C", fog: [16, 52], exposure: 1.08 },
+    stock: { tint: "#0A0908", fog: [11, 38], exposure: 1.0 },
+    reports: { tint: "#06080C", fog: [12, 40], exposure: 1.0 },
+    platform: { tint: "#070A18", fog: [12, 40], exposure: 1.08 },
+    applications: { tint: "#080A0D", fog: [12, 40], exposure: 1.0 },
+    contact: { tint: "#03050A", fog: [12, 42], exposure: 1.05 },
+  } satisfies Record<StopKey, { tint: string; fog: readonly [number, number]; exposure: number }>,
+  /**
    * İsteğe bağlı gerçek 3D modeller (.glb, Meshopt ile sıkıştırılmış, public/models/ altında).
    * Boş bırakılırsa prosedürel (kodla çizilen) model kullanılır. Örn: machine: "/models/otomat.glb"
    */
@@ -397,10 +547,19 @@ export const world = {
     brandsRow: [-1.2, 0, -5],
     fleet: [0, 9, -16],
     stock: [7, 0, -26],
-    chart: [-3, 0.4, -36],
+    /** Raporlama grafiği: y, kaidenin yüksekliğidir (kaidenin üstü = grafiğin sıfır düzlemi) */
+    chart: [-3, 0.22, -36],
     core: [0, 3, -46],
     turntable: [6, 0, -56],
     logo: [0, 3.2, -68],
+  },
+  /**
+   * Sahnelerin yönü: Y ekseni çevresinde dönüş (radyan; 0 = +Z yönüne bakar).
+   * Raporlama grafiği kameraya tam karşıdan değil, dörtte üç açıyla durur: ön, yan ve üst yüzleri birlikte görünür.
+   * Veri hattı ("iplik") grafiğin üstünden bu yöne göre geçer; değişirse kameralarla birlikte ayarlayın.
+   */
+  facing: {
+    chart: 0.93,
   },
   cameras: {
     hero: {
@@ -412,12 +571,12 @@ export const world = {
     payment: {
       position: [1.9, 1.5, 2.6],
       target: [-0.42, 1.3, 0.7],
-      mobilePosition: [0.67, 1.5, 2.6],
-      mobileTarget: [0.42, 1.05, 0.4],
+      mobilePosition: [0.67, 1.45, 2.9],
+      mobileTarget: [0.42, 0.72, 0.4],
     },
     integration: {
-      position: [2.3, 4.3, 7.8],
-      target: [2.3, 1.0, -3],
+      position: [-7.6, 3.4, 6.4],
+      target: [-2.4, 0.8, -2.0],
       mobilePosition: [-1.0, 4.8, 10.2],
       mobileTarget: [-1.1, 0.2, -3],
     },
@@ -434,20 +593,23 @@ export const world = {
       mobileTarget: [7, 1.7, -26],
     },
     reports: {
-      position: [3.6, 3.4, -27.8],
-      target: [-0.5, 1.5, -37.5],
-      mobilePosition: [-2.6, 4.2, -22.4],
-      mobileTarget: [-3, 1.5, -36],
+      // Yukarıdan ~25° ile bakar: sütunların üst yüzü ve cam kaidedeki yansıma görünür.
+      // Bakış ekseni kaidenin sol ön köşesinden geçer → grafik her en-boy oranında ekranın SAĞ yarısında kalır
+      // (sol yarı metnindir; 1280×720 dahil ölçülerek ayarlandı).
+      position: [2.55, 5.5, -26.1],
+      target: [-5.72, -1.07, -34.79],
+      mobilePosition: [6.2, 8.6, -21.6],
+      mobileTarget: [-2.7, -3.6, -35.6],
     },
     platform: {
       position: [-4.6, 4.0, -39.4],
-      target: [-2.2, 3.0, -47.0],
+      target: [-1.5, 2.6, -47.0],
       mobilePosition: [0, 3.8, -36.5],
       mobileTarget: [0, 3.0, -46],
     },
     applications: {
-      position: [1.6, 2.6, -48.4],
-      target: [3.7, 0.7, -57.1],
+      position: [1.6, 2.8, -48.2],
+      target: [4.3, 0.0, -57.1],
       mobilePosition: [6, 3.6, -45],
       mobileTarget: [6, 0.6, -56],
     },
@@ -461,8 +623,40 @@ export const world = {
 } as const;
 
 /* -------------------------------------------------------------------------- */
-/*  5) Alt sayfalar                                                            */
+/*  5) Paneller (eski alt sayfalar) — ana sayfada açılır                        */
 /* -------------------------------------------------------------------------- */
+
+export const faqPage = {
+  title: "Sıkça Sorulan Sorular",
+  countSuffix: "soru",
+  introTitle: "Merak ettikleriniz, tek yerde",
+  introText:
+    "MOBVEND ödeme terminalleri, telemetri platformu, kurulum ve teknik destek hakkında en çok sorulan soruları cevapladık.",
+  askTitle: "Sorunuzun cevabını bulamadınız mı?",
+  askText: "Ekibimize doğrudan ulaşın, size yardımcı olalım.",
+  askCta: { label: "Sorunuzu İletin", href: "#iletisim" },
+  whatsappLabel: "WhatsApp'tan yazın",
+} as const;
+
+export const contactPage = {
+  title: "İletişim",
+  introTitle: "Bizimle iletişime geçin",
+  introText: "Sorularınız, projeleriniz, teknik destek veya iş birliği talepleriniz için bize ulaşabilirsiniz.",
+  cards: {
+    address: { title: "Adres", cta: "Haritada Gör" },
+    phone: { title: "İletişim Telefonu", cta: "Bize Ulaşın" },
+    email: { title: "E-Posta", cta: "Mail Gönderin" },
+  },
+  visitTitle: "Bizi ziyaret edin",
+  directions: "Yol tarifi al",
+  openInMaps: "Google Haritalar'da aç",
+  formIntroTitle: "Detaylı Bilgi ve Talepleriniz İçin",
+  formIntroText:
+    "Sistemlerimiz hakkında merak ettikleriniz, teknik destek veya iş birliği talepleriniz için bize doğrudan yazabilirsiniz.",
+  formTitle: "İletişim Formu",
+  faqLinkTitle: "Sıkça sorulan sorulara göz atın",
+  faqLinkText: "Kurulum süresi, sertifikalar, ödeme yöntemleri ve teknik destek hakkında hızlı cevaplar.",
+} as const;
 
 export const solutionsPage = {
   metaTitle: "Çözümler — Akıllı Ödeme Terminali",
@@ -492,7 +686,7 @@ export const solutionsPage = {
   futureTitle: "Satış Noktalarınızı Akıllı, Güvenli ve Kesintisiz Bir Geleceğe Taşıyın.",
   futureText:
     "MOBVEND akıllı ödeme terminalleri, otomatlarınıza saniyeler içinde entegre olarak müşteri deneyimini mükemmelleştirir. Satış ve stok verilerini anlık olarak bulut sisteme aktarırken, gelişmiş raporlama özellikleriyle sahadaki operasyonunuzun tüm kontrolünü size bırakır.",
-  futureCta: { label: "Dönüşümü Başlatın", href: "/iletisim/" },
+  futureCta: { label: "Dönüşümü Başlatın", href: "#iletisim" },
   specsTitle: "Teknik Özellikler",
   specs: [
     ["İşletim Sistemi", "Android tabanlı, özel güvenlik katmanlı sistem"],

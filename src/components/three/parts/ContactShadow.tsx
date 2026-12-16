@@ -5,7 +5,7 @@ import type { ThreeElements } from "@react-three/fiber";
 import { shadowMaterial } from "./shared";
 
 /**
- * Nesnenin zemindeki yumuşak temas gölgesi (stüdyo zemini hissini veren şey).
+ * Nesnenin altındaki ışık havuzu: karanlık zeminde nesneyi yere bağlar (bkz. shared.ts → shadowMaterial).
  * `size`: [genişlik, derinlik] metre. Yerde yatay durur; `position` nesnenin tabanına göre verilir.
  */
 export function ContactShadow({

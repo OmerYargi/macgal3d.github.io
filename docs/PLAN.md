@@ -15,7 +15,7 @@ Ziyaretçi sayfayı kaydırdıkça kamera tek, kesintisiz bir yol izler. Yolun b
 | 2 | **Entegrasyon** | Otomatın gövdesi saydamlaşır (röntgen). Terminalden kontrol kartına MDB hattı ışır. Arkada farklı tipte 5 otomat (atıştırmalık, kahve, çift gövde, masaüstü, kombi — `parts/BrandMachines.tsx`, logosuz) yerden yükselir; her birinin MOBVEND terminalinden veri hattı çıkar. | "Sektörün lider otomat markalarıyla tam uyumlu" + marka logoları + teknik özet | "Benim otomatıma da uyar" |
 | 3 | **Telemetri** | Paket gökyüzüne yükselir. Yüzlerce düğümden (instancing) oluşan bir takımyıldızı (filo). Düğümler nabız atar, bazıları merkeze sinyal gönderir. | "Telemetri & Uzaktan Yönetim" + yetenekler + Rakamlarla MOBVEND | Ölçek, kontrol |
 | 4 | **Stok** | Spiralli otomatın 3/4 açıdan kesit görünümü (`parts/SpiralMachine.tsx`): 5 raf × 5 krom helezon, rafta farklı ürün tipleri; satış olunca spiral döner ve ürün düşer, kritik şerit pembe yanıp söner ve yeniden dolar, kolondaki ekran şerit doluluğunu gösterir. | "Envanter & Stok Takibi" + yetenekler | Önceden görmek |
-| 5 | **Raporlama** | Saatlik satış dağılımı şeklinde yükselen 24 çubukluk 3D grafik peyzajı, halka (donut) grafiği, yüzen cam panel. Temsilîdir, rakam yoktur. | "Şeffaf ve Detaylı Finansal Raporlama" + filtreler + analitik içgörüler | Şeffaflık |
+| 5 | **Raporlama** | Siyah cam kaidede saatlik satış dağılımı biçiminde yükselen 24 yuvarlatılmış, ışıklı sütun (cama yansır), arkada eğilim levhası ve ölçek kafesi, kalın 3B halka grafik; dörtte üç açıyla (K23). Temsilîdir, rakam yoktur. | "Şeffaf ve Detaylı Finansal Raporlama" + filtreler + analitik içgörüler | Şeffaflık |
 | 6 | **Tek platform** | Üç modül halkası (ödeme / telemetri / stok) bir çekirdeğin etrafında birleşir. | "Üç modül, tek platform" + "Tüm Otomatlarınız, Tek Panelde" 6 özellik | Bütünlük |
 | 7 | **Uygulama alanları** | Döner tabla üzerinde 6 prosedürel silüet: otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası. | "Doğru altyapı her şeyi değiştirir!" + 6 alan | Kapsam |
 | 8 | **İletişim (CTA)** | Kamera geri çekilir. Tüm veri hatları birleşip büyük **3D M logosunu** (4 kapsül) oluşturur. | "Otomatlarınızı birlikte dijitalleştirelim" + telefon, WhatsApp, e-posta, adres, form bağlantısı | Kapanış, eylem |
@@ -30,9 +30,9 @@ mobvend-3d/
   docs/                     PLAN.md, DECISIONS.md
   public/images/            Kaynaktan kopyalanan (seçilmiş) görseller + logo
   src/
-    app/                    Route'lar (URL yapısı kaynak siteyle birebir aynı)
-      page.tsx              Ana sayfa: SSR durak bölümleri + istemci 3D deneyimi
-      cozumler/ hakkimizda/ sss/ blog/ iletisim/ gizlilik-politikasi/ cerez-politikasi/
+    app/                    Route'lar: yalnızca ana sayfa ve blog (K22'den beri site tek sayfadır)
+      page.tsx              Ana sayfa: SSR bölümler + paneller (Çözümler, Hakkımızda, SSS, İletişim, hukuki) + istemci 3D deneyimi
+      blog/
       sitemap.ts robots.ts not-found.tsx layout.tsx globals.css
     content/
       site.config.ts        ★ TEK DÜZENLEME DOSYASI: metinler, renkler, kamera noktaları, aç/kapa anahtarları
@@ -44,11 +44,13 @@ mobvend-3d/
       three/                3D deneyim (yalnızca istemci)
         Experience.tsx      Canvas + kalite ayarı + PerformanceMonitor
         ExperienceLoader.tsx  dynamic(ssr:false) sarmalayıcısı + WebGL tespiti + yedek
-        CameraRig.tsx       Kamera yolu, bekleme noktaları, paralaks
-        scroll-store.ts     Kaydırma → durak ilerlemesi
+        CameraRig.tsx       Kamera yolu, bekleme noktaları, paralaks, dönüşte yatış
+        scroll-store.ts     Kaydırma → durak ilerlemesi (hız tavanı, geçişi tamamlama — K25)
+        motion.ts · MotionBlurPass.ts   Kameranın kare hareketi + hareket bulanıklığı (K25)
         quality.ts          Cihaz seviyesi (yüksek / düşük)
         palette.ts          site.config renklerinden THREE.Color'lar
-        parts/              VendingMachine, PaymentTerminal, MMark3D, DataRail, Backdrop
+        parts/              VendingMachine, PaymentTerminal, MMark3D, DataRail, Backdrop,
+                            Glyphs, Streaks, Aurora, stage-layout (arka plan canlılığı — K24)
         stops/              Her durak ayrı bileşen
       ui/                   Faq, SectionHead, MapEmbed, LazyVideo
       blog/                 PostCard, Callout, Figure
@@ -94,9 +96,10 @@ mobvend-3d/
 
 ## 5. URL ve SEO
 
-- URL'ler aynen korunur (`trailingSlash: true`): `/`, `/cozumler/`, `/hakkimizda/`, `/sss/`, `/blog/`,
-  `/blog/[slug]/`, `/blog/feed.xml`, `/iletisim/`, `/gizlilik-politikasi/`, `/cerez-politikasi/`.
-- Kaynak sitedeki 308 yönlendirmeleri aynen taşınır. Yeni URL değişikliği **yok**, bu yüzden ek yönlendirme gerekmez.
+- **K22 (15.12.2026) ile değişti:** gerçek adresler yalnızca `/`, `/blog/`, `/blog/[slug]/`, `/blog/feed.xml`.
+  `/cozumler/`, `/hakkimizda/`, `/sss/`, `/iletisim/`, `/gizlilik-politikasi/`, `/cerez-politikasi/` ana sayfadaki
+  panellere (`/#cozumler` …) yönlenir (`src/lib/legacy-redirects.json`). SEO bedeli: DECISIONS K22, A14.
+- Kaynak sitedeki yönlendirmeler aynen taşınır (GitHub Pages'te 301 yok: K19).
 - Ana sayfadaki eski çapa `#home-explore` korunur (ödeme durağının `id`'si).
 - Metadata, Open Graph, Organization / BreadcrumbList / FAQPage / BlogPosting JSON-LD taşınır.
 
@@ -125,6 +128,7 @@ mobvend-3d/
 | 5 Optimizasyon | Tamam — kalite seviyeleri, hareketi azalt, WebGL'siz yedek, lint | Üretim derlemesinde: sahne hazır 1,3–2,1 sn (masaüstü/mobil), hareketi azalt 1,4 sn, WebGL'siz 0,8 sn |
 | 6 Teslim | Tamam — `README.md` | — |
 | 7 Baştan tasarım (K21, 14.12.2026) | Tamam — "Stüdyo" tasarım dili, ana sayfa + tüm alt sayfalar | typecheck + lint + build temiz; üretim derlemesinde masaüstü 2558×1276, 1280×720, dikey 1024×1366 ve mobil 390×844 ekran görüntüleri. **Yeniden ölçülmedi:** FPS, yükleme süreleri, hareketi azalt modu ve gerçek cihaz |
+| 8 Tek sayfa + "Sinema" (K22, 15.12.2026) | Tamam — ana sayfa koyu sinematik görünümde baştan tasarlandı; alt sayfalar panellere taşındı; blog değişmedi | typecheck + lint + build temiz; statik çıktıda masaüstü 1705×1276 ile 390×844 ve 768×900 çerçeveler, paneller, menü, akış düzeni; konsolda hata yok; baştan sona kaydırmada ortalama 143 kare/sn (144 Hz, masaüstü ekran kartı). **Ölçülmedi:** gerçek telefon, Safari/Firefox, ekran okuyucu, hareketi azalt |
 
 Ölçüm ortamı notu: FPS ve süreler tek makinede (RTX 3070 Ti, headless Chrome, yerel sunucu) ölçüldü.
 Orta seviye bir telefonda 30 FPS hedefi **gerçek cihazda test edilmedi**; düşük seviye bütçesi bu hedef

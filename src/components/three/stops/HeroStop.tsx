@@ -16,13 +16,13 @@ const I_PAY = stopIndex("payment");
 const I_INT = stopIndex("integration");
 
 /**
- * Durak 0 — Giriş: aydınlık stüdyoda tek otomat. Aynı otomat ödeme (1) ve entegrasyon (2)
+ * Durak 0 — Giriş: karanlık sahnede tek otomat; vitrini ve terminali ışır. Aynı otomat ödeme (1) ve entegrasyon (2)
  * duraklarında da sahnededir; entegrasyonda gövdesi saydamlaşır (röntgen).
  */
 export function HeroStop() {
   const group = useStopGroup(I_HERO, I_INT + 1.4 - I_HERO);
   const { reduced } = useQuality();
-  const ring = useMemo(() => flatMaterial(PALETTE.ink, 0.16), []);
+  const ring = useMemo(() => flatMaterial(PALETTE.line, 0.22), []);
 
   const modelUrl = world.models.machine;
   return (

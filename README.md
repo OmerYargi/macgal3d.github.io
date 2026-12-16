@@ -1,12 +1,14 @@
 # MOBVEND — 3D web sitesi
 
-Ana sayfa, kaydırdıkça kameranın tek bir 3D dünyada ilerlediği **"Bir Ödemenin Yolculuğu"** deneyimidir
-(9 durak: Giriş → Ödeme → Entegrasyon → Telemetri → Stok → Raporlama → Platform → Uygulama alanları → İletişim).
-Alt sayfalar (Çözümler, Hakkımızda, SSS, İletişim, Blog, yasal metinler) aynı tasarım dilinde, 2D'dir.
+Site **tek sayfadır**: ana sayfa, kaydırdıkça kameranın tek bir koyu 3D dünyada ilerlediği **"Bir Ödemenin Yolculuğu"**
+deneyimidir (9 durak: Giriş → Ödeme → Entegrasyon → Telemetri → Stok → Raporlama → Platform → Uygulama alanları → İletişim).
+Çözümler, Hakkımızda, SSS, İletişim ve yasal metinler ana sayfada açılan tam ekran **panellerdir** (`/#cozumler`, `/#sss` …).
+Ayrı adresi olan tek bölüm **Blog**'dur (aydınlık "Stüdyo" görünümünde; bkz. DECISIONS K22).
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
 - three.js + React Three Fiber + drei, sahnelerin tamamı **kodla (prosedürel)** üretilir: dışarıdan model/doku/HDR indirilmez
 - Metinler HTML'dir (SEO ve erişilebilirlik); 3D yalnızca arka plandır ve tarayıcıda yüklenir
+- WebGL yoksa aynı içerik alt alta, düz zeminde okunur ("akış" düzeni)
 
 Tasarım ve içerik kararları: [`docs/DECISIONS.md`](docs/DECISIONS.md) · Aşama planı ve durak haritası: [`docs/PLAN.md`](docs/PLAN.md)
 
@@ -31,46 +33,77 @@ npm run dev                    # http://localhost:3000
 | Bölüm | Neyi değiştirir |
 |---|---|
 | `site` | Telefon, e-posta, adres, WhatsApp, sosyal medya, OG görseli |
+| `panels` | Panellerin adresleri (`/#cozumler` …) ve menüdeki adları |
 | `nav` | Üst menü |
-| `theme.colors` | **Tüm arayüz renkleri** (CSS ve 3D sahne aynı değerleri kullanır) |
-| `theme.scene` | 3D malzeme renkleri: otomat gövdesi (grafit), "kil" modeller, ürün kutuları |
-| `home` | Ana sayfadaki 9 durağın tüm metinleri, listeler, butonlar; `stats`, `testimonials` aç/kapa; metnin sağda/solda yeri (`layout`) |
+| `theme.cine` | **Ana sayfanın renkleri** (koyu "Sinema" paleti) |
+| `theme.colors` | Blog ve 404 sayfalarının renkleri (aydınlık "Stüdyo" paleti) |
+| `theme.scene` | 3D renkleri: boşluk, ışıklar, otomat gövdesi (grafit), "kil" modeller, ürün kutuları |
+| `home` | Ana sayfadaki 9 durağın tüm metinleri, listeler, butonlar; `stats`, `testimonials` aç/kapa; arayüz yazıları (`ui`), alt bilgi (`footer`) |
 | `world.cameras` | Her durakta kameranın nerede durduğu ve nereye baktığı (masaüstü + `mobile…`) |
+| `world.track` | Kaydırma: bölüm başına kaydırma payı (`span`, ekran yüksekliğinin yüzdesi), durakta dinlenme (`hold`), yumuşaklık (`damp`), kameranın en yüksek hızı (`cruise`, durak/sn), geçişi kendiliğinden tamamlama (`settle`; `enabled: false` kapatır) |
+| `world.looks` | Durak başına renk tonu, sis ve pozlama |
+| `world.lens`, `world.effects` | Mercek açısı ve fare paralaksı · parlama (bloom) gücü; `effects.enabled: false` kapatır |
+| `world.transit` | Geçiş efektleri (K25) — yalnızca kamera duraklar arasında hareket ederken; efekt başına güç (1 = varsayılan, 0 = kapalı): `blur` hareket bulanıklığı · `streaks` toz zerrelerinin ışık çizgisine uzaması · `bank` dönüşte yatış · `bars` sinema şeritleri · `vignette` kenar karartması |
+| `world.ambience` | Arka plan canlılığı (K24), katman başına güç (1 = varsayılan, 0 = kapalı): `glyphs` süzülen 3B semboller · `streaks` akan ışık izleri · `grid` zemin ızgarasındaki darbeler ve yayılan halka · `aurora` ufuk perdesi |
 | `world.anchors` | 3D sahnelerin dünyadaki konumları |
+| `world.facing` | Sahnelerin yönü (radyan). `chart`: raporlama grafiğinin kameraya dörtte üç açıyla durması; veri hattı da buna göre geçer |
 | `world.models.machine` | Gerçek otomat modeli eklemek için (bkz. §4) |
-| `solutionsPage`, `aboutPage` | Çözümler ve Hakkımızda sayfalarının metinleri (`**kalın**` yazılabilir) |
-| `faq` | SSS soruları (SSS sayfası + JSON-LD) |
+| `solutionsPage`, `aboutPage`, `faqPage`, `contactPage` | Çözümler, Hakkımızda, SSS ve İletişim panellerinin metinleri (`**kalın**` yazılabilir) |
+| `faq` | SSS soruları (SSS paneli + JSON-LD) |
+
+Gizlilik ve çerez politikası metinleri uzun oldukları için ayrı dosyadadır: `src/components/home/panels/PrivacyPanel.tsx`, `CookiesPanel.tsx`.
 
 İpuçları:
 - Metinlerde tırnak içindeki yazıyı değiştirin, tırnakları ve virgülleri silmeyin. Kaydettikten sonra `npm run typecheck` hatasızsa dosya geçerlidir.
 - İkonlar ad ile yazılır (ör. `"CreditCard"`). Yeni bir ikon için [lucide.dev](https://lucide.dev/icons) adını bulup `src/components/ui/Icon.tsx` listesine ekleyin.
 - `testimonials.enabled` **gerçek ve izinli** yorumlar girilmeden `true` yapılmamalı (bkz. DECISIONS K4).
-- Kamera değerleri `[x, y, z]` (metre). Küçük adımlarla (0.2–0.5) değiştirip tarayıcıda bakın.
+- Kamera değerleri `[x, y, z]` (metre). Küçük adımlarla (0.2–0.5) değiştirip tarayıcıda bakın. Metin ekranın sol altında durduğu için 3D nesne kadrajın sağında / üstünde kalmalıdır.
 - Blog yazıları: `src/content/blog/*.mdx` (başlık, tarih, kapak görseli dosyanın başındaki alanlarda).
 
 ---
 
-## 3. 3D deneyimin yapısı
+## 3. Ana sayfanın yapısı
 
 ```
-src/components/three/
-  ExperienceLoader.tsx   WebGL kontrolü + dynamic(ssr:false) yükleme; WebGL yoksa ızgaralı düz zemin yedeği (CSS)
-  Experience.tsx         Canvas, kalite seviyesi, PerformanceMonitor, AdaptiveDpr, hareketi azalt modu
-  CameraRig.tsx          Kaydırma → kamera yolu (CatmullRom), fare paralaksı, maath yumuşatma
-  scroll-store.ts        Sayfadaki <section data-stop-index> konumlarından sürekli durak ilerlemesi
-  quality.ts             Cihaz seviyesi (high/low) ve bütçeler (nokta, paket sayısı, DPR)
+src/app/
+  layout.tsx             <html>/<body>, fontlar, renk değişkenleri, "sahne mi akış mı" betiği
+  page.tsx               Ana sayfa: 3D tuval + metin sahnesi + çerçeve + paneller + alt bilgi
+  blog/                  Blog (kendi kabuğu: components/layout/SiteShell)
+
+src/components/home/     Metin katmanı (HTML)
+  Chapters.tsx           9 bölümün metni (sunucuda render edilir)
+  StageController.tsx    Hangi bölümün metni görünür, sayaç, ilerleme çizgisi, geçiş çerçevesi (şeritler)
+  Chrome.tsx             Logo, sayaç, sayfa bağlantıları, sağ kenar çizgisi, menü içeriği, alt bilgi
+  Overlays.tsx           Paneller ve menü: açma/kapama, adres çubuğu (#…), Esc, odak
+  panels/                Çözümler, Hakkımızda, SSS, İletişim, Gizlilik, Çerez panelleri
+  Split.tsx · StageDetails.tsx · Loader.tsx · Cursor.tsx
+
+src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olarak yüklenir)
+  ExperienceLoader.tsx   WebGL kontrolü + dynamic(ssr:false) yükleme
+  Experience.tsx         Canvas, kalite seviyesi, kare hızı bekçisi (TierMonitor), durak görünümleri, "hazır" işareti
+  CameraRig.tsx          Kaydırma → kamera yolu (CatmullRom), mercek açısı, fare paralaksı, dönüşte yatış
+  Effects.tsx            Hareket bulanıklığı + parlama (bloom): three/examples EffectComposer; yalnızca yüksek seviyede
+  MotionBlurPass.ts      Kamera hareket bulanıklığı geçişi (derinlikten piksel hızı; three/examples Pass)
+  motion.ts              Kameranın kareden kareye hareketi (önceki karenin matrisi, pozlama) — bulanıklık ve toz izleri okur
+  scroll-store.ts        <section data-chapter> konumlarından durak ilerlemesi: yumuşak kalkış, hız tavanı, geçişi tamamlama
+  ui-store.ts            Açık panel + yükleme ilerlemesi (React dışı küçük durum)
+  quality.ts             Cihaz seviyesi (high/low) ve bütçeler (nokta, paket, toz, sembol, iz sayısı, DPR)
   World.tsx              Tüm durakları bir araya getirir
-  parts/                 Yeniden kullanılan parçalar (otomat, terminal, veri hattı, M logosu, zemin…)
+  parts/                 Yeniden kullanılan parçalar (otomat, terminal, veri hattı, toz, M logosu, zemin…)
+                         Arka plan canlılığı (K24): Glyphs + glyph-shapes (semboller), Streaks (izler),
+                         Aurora (ufuk perdesi), stage-layout (metne ve nesneye binmeme kuralları)
   stops/                 Her durağın sahnesi ayrı dosyada
 ```
 
-- **Görünüm ("Stüdyo", DECISIONS K21):** aydınlık zemin, `NeutralToneMapping`, açık ortam ışığı, ızgaralı zemin ve yumuşak temas gölgeleri. Post-processing (bloom, vinyet) ve yıldız yoktur. MOBVEND ürünleri grafit + vurgu mavisi, üçüncü taraf cihazlar tek ton "kil" modeldir.
-- **Kaydırma:** tarayıcının kendi kaydırması kullanılır (klavye, ekran okuyucu, bağlantılar `#bize-ulasin` vb. normal çalışır). Kamera, metin bölümlerinin ekrandaki konumuna göre hareket eder.
-- **Performans:** düşük seviye cihazlarda (≤4 çekirdek, ≤4 GB bellek, veri tasarrufu, küçük dokunmatik ekran) daha az nokta/paket, DPR ≤1.25. FPS düşerse `PerformanceMonitor` seviyeyi otomatik düşürür.
-- **Hareketi azalt** (`prefers-reduced-motion`): kamera duraklar arasında süzülmez, en yakın durağa atlar; sahne yalnızca kaydırınca yeniden çizilir; animasyonlar durur.
-- **WebGL yok / devre dışı:** 3D hiç yüklenmez, aynı aydınlık zemin ince bir ızgarayla gösterilir; tüm içerik aynen okunur.
-- **Telefon ve dikey ekran:** 3D her bölümün başındaki pencerede, metin altında durur; kameralar `mobilePosition` / `mobileTarget` değerlerini kullanır. "Yan yana" yerleşim ekran ≥ 64rem genişlikte ve yatayken devreye girer (`globals.css` → `wide:` varyantı, `Experience.tsx` → `WIDE`).
-- **Yükleme ekranı:** SSR ile gelir; sahne ilk kareleri çizince kalkar, en geç 2,4 sn'de kendiliğinden kaybolur.
+- **Görünüm ("Sinema", DECISIONS K22):** siyaha yakın boşluk, ACES ton eşleme, durak başına renk tonu ve sis, kameranın yolu boyunca toz zerreleri, parlayan veri hattı. Arka plan canlıdır (DECISIONS K24): her durağın çevresinde konusuna uygun 3B semboller süzülür, uzakta ışık izleri akar, zemin ızgarasında darbeler ve durağın nesnesinden yayılan halka dolaşır, ufukta ışık perdesi dalgalanır; hiçbiri metnin ya da durağın asıl nesnesinin üstüne binmez. Metin ekranın sol altında sabit durur ve yalnızca kamera bir durağa varınca görünür. MOBVEND ürünleri grafit + vurgu mavisi, üçüncü taraf cihazlar tek ton "kil" modeldir.
+- **Kaydırma:** tarayıcının kendi kaydırması kullanılır (klavye, ekran okuyucu, bağlantılar `#bize-ulasin` vb. normal çalışır). Her bölüm uzun bir kaydırma payıdır; kamera durakta dinlenir, arada bir sonraki durağa süzülür. Sahne modunda kaydırma çubuğu gizlidir, konumu sağ kenardaki çizgi gösterir.
+- **Geçişler (DECISIONS K25):** kamera bir kamera arabası gibi hareket eder: yumuşak kalkar, komşu durağa giderken `world.track.cruise` hızını aşmaz (tekerlek savrulunca sıçramaz), yavaşlayarak oturur. Kaydırma iki durağın arasında bırakılırsa geçiş kendiliğinden tamamlanır (fare / dokunmatik yüzeyde; dokunmatik ekranda değil; her kullanıcı girdisi keser). Uçuş sırasında: hareket bulanıklığı (yalnızca yüksek seviye), ışık çizgisine uzayan toz zerreleri, dönüşte hafif yatış, üstten ve alttan giren sinema şeritleri, kenar karartması. Durakta hepsi sıfırdır.
+- **Paneller:** `/#cozumler`, `/#hakkimizda`, `/#sss`, `/#iletisim`, `/#gizlilik-politikasi`, `/#cerez-politikasi` adresleri ilgili paneli doğrudan açar; Esc ve tarayıcının Geri tuşu kapatır. Panel açıkken 3D çizimi durur.
+- **Performans:** düşük seviye cihazlarda (≤4 çekirdek, ≤4 GB bellek, veri tasarrufu, küçük dokunmatik ekran) daha az nokta/paket, durak başına 3 sembol (yüksekte 6), 10 iz (yüksekte 22), ufuk perdesi yok, DPR ≤1.25. FPS kalıcı olarak düşerse `Experience.tsx → TierMonitor` seviyeyi düşürür, ama yalnızca bu gerçekten kare hızı kazandırıyorsa: düşük seviyede kare hızı en az %20 artmazsa (yavaşlığın nedeni tarayıcının kareleri kısmasıdır) yüksek seviyeye geri döner (K25; drei'nin `PerformanceMonitor`'ı artık kullanılmıyor).
+- **Hareketi azalt** (`prefers-reduced-motion`): kamera duraklar arasında süzülmez, en yakın durağa atlar; sahne yalnızca kaydırınca yeniden çizilir; metin kaymadan belirir; parlama ve özel imleç kapalıdır; ışık izleri çizilmez, semboller, ızgara ve ufuk perdesi yerinde durur; geçiş efektlerinin (K25) hiçbiri çalışmaz, geçiş kendiliğinden tamamlanmaz.
+- **WebGL yok / devre dışı ("akış" düzeni):** 3D hiç yüklenmez; bölümler alt alta, düz koyu zeminde durur, paneller aynen çalışır. JS de yoksa paneller sayfanın sonunda düz metin olarak okunur.
+- **Telefon ve dikey ekran:** metin ekranın alt yarısında, 3D üstünde; ek bilgiler "Ayrıntılar" ile alttan açılır, bağlantılar tam ekran menüdedir. Kameralar `mobilePosition` / `mobileTarget` değerlerini kullanır. "Geniş" yerleşim ekran ≥ 64rem genişlikte ve yatayken devreye girer (`globals.css` → `wide:` varyantı ve "SİNEMA" bölümü, `Experience.tsx` → `WIDE`).
+- **Yükleme ekranı:** gerçek adımlara bağlı ilerler (3D kodu indi → sahne kuruldu → gölgelendiriciler derlendi); sahne hazır olunca kalkar, en geç 9 sn'de kendiliğinden kaybolur.
 
 ## 4. Gerçek bir 3D model (.glb) ekleme
 
@@ -105,7 +138,7 @@ Site tamamen statiktir (`output: "export"`). `main` dalına her push'ta `.github
 4. Alan adı bağlandıktan sonra iş akışını bir kez yeniden çalıştırın (Actions → Run workflow): alt klasör öneki kalkar.
 
 **GitHub Pages'te olmayanlar (bilinçli ödünler, bkz. DECISIONS K19):**
-- Sunucu tarafı 301 yönlendirme yok. Eski WordPress adresleri iki yolla karşılanır: tam adresler (`/anasayfa/`, `/hakkımızda/`, `/feed/` …) için build sırasında anında yönlendiren sayfalar, kalıplar (`/wp-content/uploads/…`, `/category/…`) için 404 sayfasında tarayıcı yönlendirmesi. Kurallar: `src/lib/legacy-redirects.json`.
+- Sunucu tarafı 301 yönlendirme yok. Eski adresler iki yolla karşılanır: tam adresler (`/cozumler/`, `/sss/`, `/iletisim/`, `/anasayfa/`, `/feed/` …) için build sırasında anında yönlendiren sayfalar, kalıplar (`/wp-content/uploads/…`, `/category/…`) için 404 sayfasında tarayıcı yönlendirmesi. Kurallar: `src/lib/legacy-redirects.json`.
 - Özel HTTP güvenlik başlıkları gönderilemez (`X-Frame-Options` vb.); yalnızca `Referrer-Policy` meta etiketiyle verilir.
 - Görsel optimizasyonu yok: görseller olduğu gibi sunulur (hepsi zaten WebP ve küçük).
 - İletişim formu Web3Forms üzerinden gider: mesaj içeriği üçüncü taraf bir hizmetten geçer. Gizlilik politikasında belirtilmelidir **[DOLDURULACAK]**.
@@ -113,7 +146,18 @@ Site tamamen statiktir (`output: "export"`). `main` dalına her push'ta `.github
 
 ### URL'ler
 
-Sayfa adresleri değişmedi (`/`, `/cozumler/`, `/hakkimizda/`, `/sss/`, `/iletisim/`, `/blog/…`, yasal sayfalar); `trailingSlash: true` ile her sayfa `out/<adres>/index.html` olarak üretilir. `sitemap.xml`, `robots.txt`, canonical ve OG etiketleri eski siteyle aynı şekilde üretilir.
+Gerçek adresler: `/`, `/blog/`, `/blog/<yazı>/`, `/blog/feed.xml` (`trailingSlash: true` ile her sayfa `out/<adres>/index.html` olarak üretilir). `sitemap.xml` yalnızca bunları listeler.
+
+| Eski adres | Yeni adres |
+|---|---|
+| `/cozumler/` | `/#cozumler` |
+| `/hakkimizda/` | `/#hakkimizda` |
+| `/sss/` | `/#sss` |
+| `/iletisim/` | `/#iletisim` |
+| `/gizlilik-politikasi/` | `/#gizlilik-politikasi` |
+| `/cerez-politikasi/` | `/#cerez-politikasi` |
+
+Eski adresler anında yönlendiren sayfalarla karşılanır. **Bedeli:** bu altı sayfa arama motorlarında artık ayrı sonuç olarak çıkamaz (çapa ayrı sayfa sayılmaz; ayrıntı DECISIONS K22, A14).
 
 ---
 
@@ -123,17 +167,19 @@ Sayfa adresleri değişmedi (`/`, `/cozumler/`, `/hakkimizda/`, `/sss/`, `/ileti
 |---|---|
 | `three` | WebGL 3D motoru |
 | `@react-three/fiber` | three.js'i React bileşenleriyle kurmak (sahne, kare döngüsü, temizlik) |
-| `@react-three/drei` | Hazır yardımcılar: `RoundedBox`, `Environment`/`Lightformer` (HDR indirmeden yansıma), `PerformanceMonitor`, `AdaptiveDpr`, `useGLTF` |
-| `maath` | Kare hızından bağımsız yumuşak kamera hareketi (`easing.damp3`) |
+| `@react-three/drei` | Hazır yardımcılar: `RoundedBox`, `Environment`/`Lightformer` (HDR indirmeden yansıma), `PerformanceMonitor`, `useGLTF` |
+| `maath` | Artık doğrudan kullanılmıyor (K22'de kamera yumuşatması `scroll-store.ts` içine alındı); drei'nin bağımlılığı olduğu için kurulu kalır, `package.json`'dan çıkarılabilir |
 | `@types/three` (geliştirme) | TypeScript tipleri |
 
-Bundle: 3D kodu ayrı bir parça olarak, sayfa metni geldikten sonra yüklenir (1,14 MB ham / 311 KB gzip; 14.12.2026 derlemesinde ölçüldü). Sahnede indirilen model/doku/HDR dosyası yoktur (3D varlık toplamı: 0 MB).
+Parlama (bloom) için yeni paket eklenmedi: `three` ile gelen `three/examples/jsm/postprocessing` kullanılır.
+
+Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, sayfa metni geldikten sonra yüklenir (1,15 MB ham / 313 KB gzip). Ana sayfa HTML'i altı panelin içeriğini de taşır (305 KB ham / 53 KB gzip); stil dosyası 86 KB ham / 15 KB gzip. Sahnede indirilen model/doku/HDR dosyası yoktur (3D varlık toplamı: 0 MB).
 
 ## 7. Lisanslar
 
 | Varlık | Lisans |
 |---|---|
-| three.js, React Three Fiber, drei, maath, Next.js | MIT |
+| three.js (parlama için kullanılan `three/examples` dosyaları dahil), React Three Fiber, drei, maath, Next.js | MIT |
 | Lucide ikonları | ISC |
 | Claude Code tasarım skill'leri (`.claude/skills/`: impeccable, ui-ux-pro-max, design-taste-frontend) | Apache-2.0 / MIT / MIT — yalnızca geliştirme aracı, siteye girmez; ayrıntı `docs/SKILLS.md` |
 | IBM Plex Sans, IBM Plex Mono fontları (next/font ile derlemede indirilir, siteyle birlikte yerel olarak sunulur) | SIL Open Font License 1.1 |

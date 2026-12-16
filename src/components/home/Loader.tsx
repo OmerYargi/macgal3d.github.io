@@ -1,19 +1,46 @@
+"use client";
+
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { home } from "@/content/site.config";
 import { MobvendMark } from "@/components/ui/MobvendMark";
+import { getLoad, subscribeLoad } from "@/components/three/ui-store";
 
 /**
- * Marka yükleme ekranı. Sunucuda render edilir ve yalnızca ana sayfada kullanılır.
- * - 3D sahne ilk karelerini çizince `html[data-scene="ready"]` yazılır ve ekran kaybolur.
- * - Sahne gecikirse ya da JS çalışmazsa CSS ekranı en geç 2,4 sn'de kendiliğinden kaldırır.
- * - pointer-events: none — yükleme sırasında bile sayfa tıklanabilir/kaydırılabilir kalır.
+ * Yükleme ekranı (yalnızca sahne modunda görünür; bkz. globals.css → .cine-loader).
+ * İlerleme gerçek adımlara bağlıdır: 3D kodu indi → sahne kuruldu → gölgelendiriciler derlendi → hazır.
+ * - Sahne hazır olunca `html[data-scene="ready"]` yazılır ve ekran kaybolur.
+ * - Sahne gecikirse CSS ekranı en geç 8 sn'de kendiliğinden kaldırır.
+ * - pointer-events: none — yükleme sırasında bile sayfa kaydırılabilir kalır.
  */
 export function Loader() {
+  const target = useSyncExternalStore(subscribeLoad, getLoad, () => 0);
+  const line = useRef<HTMLSpanElement>(null);
+  const num = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
+
+  // Sayı ve çizgi hedefe doğru akıcı ilerler (adımlar sıçramasın)
+  useEffect(() => {
+    let raf = 0;
+    const step = () => {
+      shown.current += (target - shown.current) * 0.14;
+      if (target - shown.current < 0.004) shown.current = target;
+      if (line.current) line.current.style.transform = `scaleX(${shown.current})`;
+      if (num.current) num.current.textContent = String(Math.round(shown.current * 100)).padStart(3, "0");
+      if (shown.current !== target) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
   return (
-    <div className="site-loader" role="status" aria-label={home.loader.label}>
-      <div className="flex flex-col items-center gap-8">
-        <MobvendMark draw idPrefix="loader-mark" className="w-20 sm:w-24" />
-        <span aria-hidden="true" className="block h-px w-32 overflow-hidden bg-line-strong">
-          <span className="loader-bar block h-full w-full bg-ink" />
+    <div className="cine-loader" role="status" aria-label={home.loader.label}>
+      <MobvendMark draw idPrefix="loader-mark" className="cine-loader-mark" />
+      <div className="cine-loader-row" aria-hidden="true">
+        <span className="cine-loader-track">
+          <span ref={line} className="cine-loader-line" />
+        </span>
+        <span ref={num} className="cine-loader-num">
+          000
         </span>
       </div>
     </div>

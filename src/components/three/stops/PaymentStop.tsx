@@ -38,7 +38,7 @@ export function PaymentStop() {
       phoneScreen: flatMaterial(PALETTE.chrome),
       ring: Array.from(
         { length: 3 },
-        () => new MeshBasicMaterial({ color: PALETTE.primary, transparent: true, opacity: 0, side: DoubleSide, toneMapped: false, depthWrite: false }),
+        () => new MeshBasicMaterial({ color: PALETTE.primaryOnDark.clone().multiplyScalar(2.2), transparent: true, opacity: 0, side: DoubleSide, toneMapped: false, depthWrite: false }),
       ),
     }),
     [],

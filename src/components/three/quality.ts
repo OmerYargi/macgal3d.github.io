@@ -4,9 +4,10 @@ import { createContext, useContext } from "react";
 
 /**
  * Cihaz kalite seviyesi.
- * - high: masaüstü / güçlü cihaz → daha fazla nokta ve veri paketi, DPR ≤ 1.75
- * - low : telefon / zayıf cihaz / veri tasarrufu → az nokta ve paket, DPR ≤ 1.25
- * PerformanceMonitor kare hızı düşerse çalışma anında "low"a geçirir.
+ * - high: masaüstü / güçlü cihaz → ışıma (bloom), ufuk perdesi, daha fazla nokta, paket, toz, sembol ve iz, DPR ≤ 1.5
+ * - low : telefon / zayıf cihaz / veri tasarrufu → ışıma yok, az nokta ve paket, DPR ≤ 1.25
+ * Seviye bekçisi (Experience.tsx → TierMonitor) kare hızı kalıcı olarak düşükse çalışma anında "low"a geçirir;
+ * düşürmek kare hızını en az %20 artırmıyorsa "high"a geri döner (yavaşlığın nedeni sahne değildir).
  */
 export type Tier = "high" | "low";
 
@@ -24,8 +25,8 @@ export function detectTier(): Tier {
 
 /** Seviyeye göre sayılar — tek yerden ayarlanır */
 export const BUDGET = {
-  high: { fleet: 460, packets: 70, dpr: [1, 1.75] as [number, number] },
-  low: { fleet: 180, packets: 28, dpr: [1, 1.25] as [number, number] },
+  high: { fleet: 460, packets: 70, dust: 1100, glyphs: 54, streaks: 22, dpr: [1, 1.5] as [number, number] },
+  low: { fleet: 180, packets: 28, dust: 360, glyphs: 27, streaks: 10, dpr: [1, 1.25] as [number, number] },
 } as const;
 
 export type QualityState = { tier: Tier; reduced: boolean; portrait: boolean };

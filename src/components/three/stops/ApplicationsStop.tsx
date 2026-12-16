@@ -19,7 +19,7 @@ const RADIUS = 1.65;
 type Mats = { body: MeshStandardMaterial; dark: MeshStandardMaterial; glow: MeshBasicMaterial; term: MeshBasicMaterial; soft: MeshBasicMaterial };
 
 /**
- * Durak 7 — Uygulama alanları: beyaz bir döner tabla üzerinde 6 prosedürel "kil maket"
+ * Durak 7 — Uygulama alanları: koyu bir döner tabla üzerinde 6 prosedürel "kil maket"
  * (otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası).
  * Her birinde vurgu mavisi küçük bir MOBVEND terminali vardır: maketlerdeki tek renk odur.
  * Sıra site.config.ts'deki listeyle aynıdır.
@@ -34,11 +34,11 @@ export function ApplicationsStop() {
     () => ({
       body: new MeshStandardMaterial({ color: PALETTE.clay, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.9 }),
       dark: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.1, roughness: 0.6, envMapIntensity: 0.8 }),
-      glow: flatMaterial(PALETTE.ink),
-      term: flatMaterial(PALETTE.primary),
+      glow: flatMaterial(PALETTE.line),
+      term: flatMaterial(PALETTE.primary, 1, 2.6),
       soft: flatMaterial(PALETTE.primaryOnDark, 0.85),
-      disc: new MeshStandardMaterial({ color: PALETTE.surface, metalness: 0, roughness: 0.8, envMapIntensity: 0.6 }),
-      rim: flatMaterial(PALETTE.ink, 0.2),
+      disc: new MeshStandardMaterial({ color: PALETTE.graphite, metalness: 0.35, roughness: 0.45, envMapIntensity: 1 }),
+      rim: flatMaterial(PALETTE.line, 0.4),
     }),
     [],
   );

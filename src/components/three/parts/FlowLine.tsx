@@ -2,28 +2,31 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { CatmullRomCurve3, InstancedMesh, Object3D, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { AdditiveBlending, CatmullRomCurve3, InstancedMesh, Object3D, SphereGeometry, TubeGeometry, Vector3 } from "three";
 import type { Vec3 } from "@/content/site.config";
 import { useQuality } from "../quality";
 import { HEX } from "../palette";
 import { flatMaterial } from "./shared";
 
 /**
- * Veri hattı: noktalardan geçen ince bir çizgi (tüp) ve üzerinde akan veri paketleri.
- * Aydınlık sahnede vurgu rengiyle, düz (ışımasız) çizilir: teknik çizimdeki bir bağlantı hattı gibi.
+ * Veri hattı: noktalardan geçen ince bir ışık çizgisi (tüp) ve üzerinde akan veri paketleri.
+ * Karanlık sahnede çizgi ışır: rengi HDR aralığına taşınır (`boost`), ışıma açıkken yumuşakça taşar.
  * Paket konumları önceden örneklenmiş bir tablodan okunur (her karede eğri hesabı yapılmaz).
  *
  * - `getIntensity`: (isteğe bağlı) 0–1; hattın o anki görünürlüğü (ör. durak ağırlığı)
+ * - `halo`: çizginin çevresine geniş, çok soluk ikinci bir tüp ekler (ışıma kapalıyken de "ışık" okunur)
  */
 export function FlowLine({
   points,
   radius = 0.012,
   color = HEX.primary,
-  packetColor = HEX.primary,
+  packetColor = HEX.primaryOnDark,
   packets = 12,
   packetSize = 0.03,
   speed = 0.08,
   tubeOpacity = 0.35,
+  boost = 1.8,
+  halo = false,
   getIntensity,
 }: {
   points: readonly Vec3[];
@@ -34,14 +37,23 @@ export function FlowLine({
   packetSize?: number;
   speed?: number;
   tubeOpacity?: number;
+  boost?: number;
+  halo?: boolean;
   getIntensity?: () => number;
 }) {
   const { reduced } = useQuality();
   const curve = useMemo(() => new CatmullRomCurve3(points.map((p) => new Vector3(...p)), false, "centripetal"), [points]);
-  const tube = useMemo(() => new TubeGeometry(curve, Math.max(32, points.length * 24), radius, 6, false), [curve, points.length, radius]);
-  const tubeMat = useMemo(() => flatMaterial(color, tubeOpacity), [color, tubeOpacity]);
+  const segments = Math.max(32, points.length * 24);
+  const tube = useMemo(() => new TubeGeometry(curve, segments, radius, 6, false), [curve, segments, radius]);
+  const tubeMat = useMemo(() => flatMaterial(color, tubeOpacity, boost), [color, tubeOpacity, boost]);
+  const haloGeo = useMemo(() => (halo ? new TubeGeometry(curve, segments, radius * 6, 8, false) : null), [halo, curve, segments, radius]);
+  const haloMat = useMemo(() => {
+    const m = flatMaterial(color, 0.07);
+    m.blending = AdditiveBlending;
+    return m;
+  }, [color]);
   const packetGeo = useMemo(() => new SphereGeometry(packetSize, 10, 8), [packetSize]);
-  const packetMat = useMemo(() => flatMaterial(packetColor), [packetColor]);
+  const packetMat = useMemo(() => flatMaterial(packetColor, 1, boost * 1.5), [packetColor, boost]);
 
   // Eğri boyunca eşit aralıklı 512 örnek (yay uzunluğuna göre)
   const lut = useMemo(() => curve.getSpacedPoints(511), [curve]);
@@ -75,6 +87,7 @@ export function FlowLine({
   useFrame((_, delta) => {
     const k = getIntensity ? getIntensity() : 1;
     tubeMat.opacity = tubeOpacity * (0.25 + 0.75 * k);
+    haloMat.opacity = 0.07 * (0.25 + 0.75 * k);
     if (!reduced) tRef.current += delta * speed;
     place(tRef.current, k);
   });
@@ -82,6 +95,7 @@ export function FlowLine({
   return (
     <group>
       <mesh geometry={tube} material={tubeMat} />
+      {haloGeo && <mesh geometry={haloGeo} material={haloMat} />}
       <instancedMesh ref={ref} args={[packetGeo, packetMat, packets]} frustumCulled={false} />
     </group>
   );

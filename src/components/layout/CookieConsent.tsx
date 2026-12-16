@@ -101,7 +101,7 @@ export function CookieConsent() {
           <p className="text-sm leading-6 text-body">
             Sitemizin düzgün çalışması için zorunlu çerezler kullanıyoruz. Ziyaret istatistiklerini anonim olarak ölçmek
             için onayınızla Google Analytics çerezleri kullanılır. Ayrıntılar için{" "}
-            <Link href="/cerez-politikasi/" className="link">
+            <Link href="/#cerez-politikasi" className="link">
               Çerez Politikası
             </Link>
             &apos;nı inceleyebilirsiniz.

@@ -62,7 +62,7 @@ export default async function BlogPage() {
               <p className="mt-3 max-w-md leading-7">
                 O zamana kadar sorularınız için ekibimize doğrudan ulaşabilirsiniz.
               </p>
-              <Link href="/iletisim/" className="btn-primary mt-8">
+              <Link href="/#iletisim" className="btn-primary mt-8">
                 İletişime Geçin <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>

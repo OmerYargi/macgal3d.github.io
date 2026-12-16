@@ -6,9 +6,16 @@ import { FlowLine } from "./FlowLine";
 
 const A = world.anchors;
 const add = (p: Vec3, d: Vec3): Vec3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+/** Raporlama grafiğinin kendi eksenindeki bir nokta (x = saat ekseni, z = derinlik) → dünya koordinatı */
+const onChart = (p: Vec3): Vec3 => {
+  const c = Math.cos(world.facing.chart);
+  const s = Math.sin(world.facing.chart);
+  return [A.chart[0] + p[0] * c + p[2] * s, A.chart[1] + p[1], A.chart[2] - p[0] * s + p[2] * c];
+};
 
 /**
- * Tüm durakları birbirine bağlayan ana veri hattı: "bir ödemenin yolculuğu".
+ * "İplik": tüm durakları birbirine bağlayan ana veri hattı — "bir ödemenin yolculuğu".
+ * Yolculuğun baştan sona tek sabit öğesidir; kamera her durakta onu yeniden bulur (bkz. K22).
  * Terminalden başlar, otomatın içinden geçer, uyumlu otomatlar sırasının arkasından göğe,
  * filoya yükselir; stok, raporlama ve platformdan geçip son durakta M logosunda biter.
  * Noktalar sahne merkezlerine (world.anchors) göre hesaplanır; nesnelerin içinden değil
@@ -23,10 +30,16 @@ export const RAIL_POINTS: readonly Vec3[] = [
   add(A.fleet, [0, 0, 0]),
   add(A.fleet, [3.6, -2.6, -5]),
   add(A.stock, [0, 5.1, -0.8]),
-  // raporlama kamerasının (sağ ön) üstünden geçer; grafiğe yukarıdan iner
+  // raporlama kamerasının (sağ ön) üstünden geçer; grafiğin sol arka köşesine iner ve kaidenin ARKASINA dalar:
+  // arka yüz boyunca (zaman ekseni yönünde) görünmeden ilerler — cama yalnızca ışığı vurur (ReportsStop) —
+  // sonra sağ arka köşeden çıkıp platforma yükselir
   add(A.stock, [-4.0, 6.6, -4.6]),
-  add(A.chart, [0, 2.6, -1.0]),
-  add(A.chart, [1.6, 2.6, -5.2]),
+  onChart([-5.6, 4.6, -2.2]),
+  onChart([-3.5, 1.2, -1.55]),
+  onChart([-2.8, -0.12, -1.4]),
+  onChart([0, -0.13, -1.4]),
+  onChart([2.8, -0.12, -1.4]),
+  onChart([3.45, 1.05, -1.75]),
   add(A.core, [0, 0, 0]),
   add(A.core, [1.6, 3.6, -5.5]),
   add(A.turntable, [0, 2.4, -0.4]),
@@ -40,11 +53,13 @@ export function DataRail() {
   return (
     <FlowLine
       points={RAIL_POINTS}
-      radius={0.008}
+      radius={0.011}
       packets={BUDGET[tier].packets}
-      packetSize={0.026}
+      packetSize={0.03}
       speed={0.012}
-      tubeOpacity={0.38}
+      tubeOpacity={0.92}
+      boost={world.effects.threadBoost}
+      halo
     />
   );
 }

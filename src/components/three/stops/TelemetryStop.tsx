@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, MeshStandardMaterial, ShaderMaterial, Vector3 } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, LineBasicMaterial, MeshStandardMaterial, ShaderMaterial, Vector3 } from "three";
 import { world, type Vec3 } from "@/content/site.config";
 import { FlowLine } from "../parts/FlowLine";
 import { flatMaterial, seeded } from "../parts/shared";
@@ -20,8 +20,8 @@ const ALERT_RATE = 0.025; // arıza bildiren cihaz oranı (görsel)
  * Durak 3 — Telemetri: sahadaki filo bir ağ şeması olarak görünür.
  * - Her nokta bir cihaz; 7 küme = 7 lokasyon. Küçük bir kısmı kırmızı yanıp söner (anlık arıza tespiti).
  * - Kümeler merkezdeki platform çekirdeğine veri hattıyla bağlıdır; paketler merkeze akar.
- * Noktalar tek draw call'dur; nabız ve yanıp sönme gölgelendiricide hesaplanır. Aydınlık zeminde
- * noktalar keskin kenarlı ve düz renklidir (toplamsal "ışıma" beyaz zeminde görünmez).
+ * Noktalar tek draw call'dur; nabız ve yanıp sönme gölgelendiricide hesaplanır. Karanlık zeminde
+ * noktalar yumuşak kenarlı ışık taneleridir (toplamsal karışım): gece gökyüzünden bakılan bir filo.
  */
 export function TelemetryStop() {
   const group = useStopGroup(I, 1.4);
@@ -54,7 +54,7 @@ export function TelemetryStop() {
       const isAlert = rnd() < ALERT_RATE;
       alert[i] = isAlert ? 1 : 0;
       const k = rnd();
-      const color = isAlert ? PALETTE.alert : k < 0.28 ? PALETTE.ink : PALETTE.primary;
+      const color = isAlert ? PALETTE.alert : k < 0.28 ? PALETTE.line : PALETTE.primaryOnDark;
       color.toArray(col, i * 3);
       phase[i] = rnd() * Math.PI * 2;
       // cihaz → lokasyon merkezi çizgisi
@@ -76,6 +76,7 @@ export function TelemetryStop() {
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
+        blending: AdditiveBlending,
         vertexColors: true,
         uniforms: { uTime: { value: 0 }, uFade: { value: 1 }, uPixel: { value: 1 } },
         vertexShader: /* glsl */ `
@@ -87,25 +88,26 @@ export function TelemetryStop() {
             gl_Position = projectionMatrix * mv;
             float pulse = 0.86 + 0.14 * sin(uTime * 1.6 + aPhase);
             float blink = aAlert > 0.5 ? 0.45 + 0.55 * step(0.0, sin(uTime * 6.0 + aPhase)) : 1.0;
-            gl_PointSize = (aAlert > 0.5 ? 9.5 : 5.5) * pulse * uPixel * (12.0 / -mv.z);
+            gl_PointSize = (aAlert > 0.5 ? 13.0 : 7.5) * pulse * uPixel * (12.0 / -mv.z);
             vA = blink;
           }`,
         fragmentShader: /* glsl */ `
           uniform float uFade; varying vec3 vColor; varying float vA;
           void main() {
             float d = length(gl_PointCoord - 0.5);
-            float a = smoothstep(0.5, 0.36, d) * vA * uFade;
+            float a = smoothstep(0.5, 0.08, d);
+            a = a * a * vA * uFade;
             if (a < 0.01) discard;
-            gl_FragColor = vec4(vColor, a);
+            gl_FragColor = vec4(vColor * 1.6, a);
             #include <colorspace_fragment>
           }`,
       }),
     [],
   );
-  const lineMat = useMemo(() => new LineBasicMaterial({ color: PALETTE.ink, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false }), []);
-  const core = useMemo(() => new MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.2, roughness: 0.4, flatShading: true }), []);
-  const hubMat = useMemo(() => flatMaterial(PALETTE.ink), []);
-  const ringMat = useMemo(() => flatMaterial(PALETTE.primary), []);
+  const lineMat = useMemo(() => new LineBasicMaterial({ color: PALETTE.line, transparent: true, opacity: 0.12, depthWrite: false, toneMapped: false }), []);
+  const core = useMemo(() => new MeshStandardMaterial({ color: PALETTE.graphiteInset, metalness: 0.7, roughness: 0.28, envMapIntensity: 1.4, flatShading: true }), []);
+  const hubMat = useMemo(() => flatMaterial(PALETTE.surface, 1, 1.6), []);
+  const ringMat = useMemo(() => flatMaterial(PALETTE.primary, 1, 2.4), []);
 
   // lokasyon → çekirdek hatları (dünya koordinatında, kümelerin merkez etrafındaki dönüşünü yansıtmaz;
   // bu yüzden dönüş yalnızca cihaz bulutuna uygulanır)
@@ -123,7 +125,7 @@ export function TelemetryStop() {
     const w = weightOf(I, 1.2);
     pointMat.uniforms.uFade.value = w;
     pointMat.uniforms.uPixel.value = s.gl.getPixelRatio();
-    lineMat.opacity = 0.1 * w;
+    lineMat.opacity = 0.12 * w;
     if (!reduced) pointMat.uniforms.uTime.value = s.clock.elapsedTime;
     if (spin.current && !reduced) spin.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.08) * 0.12;
   });

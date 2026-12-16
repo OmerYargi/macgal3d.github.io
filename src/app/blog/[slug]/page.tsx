@@ -158,7 +158,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
               <div className="rounded-card bg-ink p-6 text-white/75">
                 <p className="t-sub text-white">Otomatlarınızı tek panelden yönetin</p>
                 <p className="mt-2 text-sm leading-6">Telemetri, ödeme ve stok takibi için ekibimizle görüşün.</p>
-                <Link href="/iletisim/" className="btn-on-dark mt-5 w-full">
+                <Link href="/#iletisim" className="btn-on-dark mt-5 w-full">
                   Bize Ulaşın
                 </Link>
               </div>
@@ -176,10 +176,10 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-            <Link href="/iletisim/" className="btn-primary">
+            <Link href="/#iletisim" className="btn-primary">
               İletişime Geçin <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            <Link href="/cozumler/" className="btn-secondary">
+            <Link href="/#cozumler" className="btn-secondary">
               Çözümleri İnceleyin
             </Link>
           </div>

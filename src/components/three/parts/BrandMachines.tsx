@@ -14,18 +14,18 @@ import { flatMaterial } from "./shared";
  * oranı ve raf düzeni farklı genel otomat tipleridir; panolarda logo/yazı yoktur (MOBVEND logosu da
  * yoktur — bunlar MOBVEND'in değil, üçüncü taraf üreticilerin otomatlarını temsil eder).
  *
- * Hepsi "kil maket" gibi tek ton açık renktedir; üzerlerindeki tek renkli parça MOBVEND ödeme
+ * Hepsi "kil maket" gibi tek ton koyu renktedir; üzerlerindeki tek ışıklı parça MOBVEND ödeme
  * terminalidir: "hangi marka olursa olsun, değişmeyen şey terminal".
  */
 
-/** Kil maket görünümü: gövde, vitrin ve ürünler aynı açık ton ailesinden */
+/** Kil maket görünümü: gövde, vitrin ve ürünler aynı koyu ton ailesinden; vitrinleri ışımaz */
 const CLAY_LOOK = {
   body: HEX.clay,
   inset: HEX.clayShade,
   trim: HEX.clayShade,
   recess: HEX.steel,
   accent: HEX.steel,
-  interior: [HEX.surface, HEX.clay],
+  interior: [HEX.steel, HEX.clayShade],
   products: HEX.productsClay,
   led: HEX.steel,
   header: { color: HEX.clayShade, mark: false },
@@ -126,7 +126,7 @@ function makeCoffeeArt() {
   ctx.fillStyle = HEX.clayShade;
   ctx.fillRect(0, 0, c.width, c.height);
   // bardak
-  ctx.fillStyle = HEX.surface;
+  ctx.fillStyle = HEX.steel;
   ctx.beginPath();
   ctx.moveTo(78, 200);
   ctx.lineTo(178, 200);
@@ -136,7 +136,7 @@ function makeCoffeeArt() {
   ctx.fill();
   ctx.fillStyle = HEX.steel;
   ctx.fillRect(78, 196, 100, 10);
-  ctx.strokeStyle = HEX.surface;
+  ctx.strokeStyle = HEX.steel;
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(182, 238, 20, -Math.PI / 2, Math.PI / 2);
@@ -165,10 +165,10 @@ export function CoffeeMachine(props: ThreeElements["group"]) {
       trim: new MeshStandardMaterial({ color: PALETTE.steel, metalness: 0.9, roughness: 0.25, envMapIntensity: 1.2 }),
       art: new MeshBasicMaterial({ map: makeCoffeeArt(), toneMapped: false }),
       screen: flatMaterial(PALETTE.steel),
-      screenGlow: flatMaterial(PALETTE.surface, 0.9),
+      screenGlow: flatMaterial(PALETTE.line, 0.9),
       bay: new MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.9 }),
-      warm: flatMaterial(PALETTE.surface),
-      cup: new MeshStandardMaterial({ color: PALETTE.surface, roughness: 0.5 }),
+      warm: flatMaterial(PALETTE.line),
+      cup: new MeshStandardMaterial({ color: PALETTE.chrome, roughness: 0.5 }),
       grill: new MeshStandardMaterial({ color: PALETTE.clayShade, metalness: 0.3, roughness: 0.45 }),
     }),
     [],

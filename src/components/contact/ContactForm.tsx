@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { sendContact, type ContactState } from "./submit";
@@ -110,9 +109,9 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
 
       <p className="text-sm leading-6">
         Formu göndererek kişisel verilerinizin talebinizi yanıtlamak amacıyla işlenmesine ilişkin{" "}
-        <Link href="/gizlilik-politikasi/" className="link">
+        <a href="#gizlilik-politikasi" className="link">
           Gizlilik Politikası
-        </Link>
+        </a>
         &apos;nı okuduğunuzu kabul etmiş olursunuz.
       </p>
 

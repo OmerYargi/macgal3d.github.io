@@ -1,6 +1,6 @@
 "use client";
 
-import { CanvasTexture, Color, MeshBasicMaterial, type ColorRepresentation } from "three";
+import { AdditiveBlending, CanvasTexture, Color, MeshBasicMaterial, type ColorRepresentation } from "three";
 import { MARK_STROKE, MARK_STROKES, MARK_VIEWBOX } from "@/lib/brand-mark";
 import { PALETTE } from "../palette";
 
@@ -42,11 +42,12 @@ export function getShadowTexture() {
 
 /**
  * Düz (ışıktan etkilenmeyen) renk malzemesi: veri hatları, ince çizgiler, ekran dolguları.
- * Aydınlık stüdyoda "ışıma" yoktur; renk ekranda tam olarak verildiği gibi görünür.
+ * `boost` > 1 rengi HDR aralığına taşır: ışıma (Effects) açıkken o yüzey yumuşakça taşar,
+ * kapalıyken renk yalnızca bir kademe açılır.
  */
-export function flatMaterial(color: ColorRepresentation, opacity = 1) {
+export function flatMaterial(color: ColorRepresentation, opacity = 1, boost = 1) {
   return new MeshBasicMaterial({
-    color: new Color(color),
+    color: new Color(color).multiplyScalar(boost),
     toneMapped: false,
     transparent: opacity < 1,
     opacity,
@@ -55,17 +56,19 @@ export function flatMaterial(color: ColorRepresentation, opacity = 1) {
 }
 
 /**
- * Zemin temas gölgesi malzemesi (mürekkep rengi, yumuşak kenarlı). Gölge haritası (shadow map)
- * kullanılmaz: her nesnenin altına tek bir saydam düzlem konur — telefonda da bedavaya yakındır.
+ * Zemindeki ışık havuzu malzemesi. Karanlık sahnede gölge görünmez; nesneyi zemine bağlayan şey,
+ * altına düşen soluk, yumuşak kenarlı ışıktır (sahne ışığının zemindeki izi). Gölge haritası
+ * (shadow map) kullanılmaz: her nesnenin altına tek bir saydam düzlem konur — telefonda da bedavaya yakındır.
  */
 export function shadowMaterial(opacity = 0.3) {
   return new MeshBasicMaterial({
-    color: PALETTE.ink,
+    color: PALETTE.pool,
     map: getShadowTexture(),
     transparent: true,
-    opacity,
+    opacity: opacity * 0.4,
     depthWrite: false,
     toneMapped: false,
+    blending: AdditiveBlending,
   });
 }
 
