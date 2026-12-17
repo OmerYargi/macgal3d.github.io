@@ -45,7 +45,7 @@ const ROW: { key: string; x: number; node: ReactNode; terminal: Vec3; shadow: re
 const HUB: Vec3 = [0, 2.6, -0.6];
 
 /**
- * Durak 2 — Entegrasyon: ana otomat saydamlaşır (HeroStop içinde, röntgen), terminalden kolondaki
+ * Durak 3 — Entegrasyon: ana otomat saydamlaşır (HeroStop içinde, röntgen), terminalden kolondaki
  * kontrol kartına MDB hattı çizilir; arkada farklı tipte 5 "kil maket" otomat zeminden sırayla
  * yükselir (dikeyde büyür) ve her birinin MOBVEND terminali veri hattıyla ortak noktaya bağlanır:
  * "hangi marka olursa olsun entegre olur".

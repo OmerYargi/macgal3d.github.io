@@ -24,7 +24,7 @@ const SCALE = 1.85;
 const { machine: MACHINE, products: PRODUCTS } = world.models;
 
 /**
- * Durak 4 — Stok: rafları dolu gerçek otomat (parts/StockMachine, K29).
+ * Durak 5 — Stok: rafları dolu gerçek otomat (parts/StockMachine, K29).
  * Satış oldukça şeritler azalır; boşalan şerit kırmızı yanıp söner ve yeniden dolar: "boşalan ürünü zamanında yenileyin".
  * Model dosyaları yoksa ya da yüklenemezse kodla çizilen otomata (parts/SpiralMachine) düşülür.
  */

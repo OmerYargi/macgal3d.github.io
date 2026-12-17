@@ -8,6 +8,7 @@ import { RotatingWords } from "@/components/ui/RotatingWords";
 import { WhatsAppIcon } from "@/components/layout/icons";
 import { Split, splitLength } from "./Split";
 import { StageDetails } from "./StageDetails";
+import { WalletSteps, WalletVenues } from "./WalletStage";
 
 /*
  * Yolculuğun bölümleri — metin katmanı (sunucuda render edilir; SEO ve erişilebilirlik için gerçek HTML).
@@ -151,7 +152,35 @@ function Payment() {
   );
 }
 
-/* ------------------------------------------------------------------ 2 — Entegrasyon */
+/* ------------------------------------------------------------------ 2 — Personel Kart */
+function Wallet() {
+  const p = home.wallet;
+  return (
+    <Chapter
+      stop="wallet"
+      id={p.id}
+      labelledBy="wallet-title"
+      aside={
+        <>
+          <AsideLabel>{p.stepsLabel}</AsideLabel>
+          <WalletSteps />
+        </>
+      }
+    >
+      <Meta stop="wallet">{p.eyebrow}</Meta>
+      <Title id="wallet-title">{p.title}</Title>
+      <Line>{p.text}</Line>
+      <WalletVenues />
+      <div className="stage-actions rv">
+        <Cta href={p.cta.href}>
+          {p.cta.label} <ArrowRight aria-hidden="true" className="size-4" />
+        </Cta>
+      </div>
+    </Chapter>
+  );
+}
+
+/* ------------------------------------------------------------------ 3 — Entegrasyon */
 function Integration() {
   const p = home.integration;
   return (
@@ -187,7 +216,7 @@ function Integration() {
   );
 }
 
-/* ------------------------------------------------------------------ 3 — Telemetri */
+/* ------------------------------------------------------------------ 4 — Telemetri */
 function Telemetry() {
   const p = home.telemetry;
   const st = home.stats;
@@ -221,7 +250,7 @@ function Telemetry() {
   );
 }
 
-/* ------------------------------------------------------------------ 4 — Stok */
+/* ------------------------------------------------------------------ 5 — Stok */
 function Stock() {
   const p = home.stock;
   return (
@@ -234,7 +263,7 @@ function Stock() {
   );
 }
 
-/* ------------------------------------------------------------------ 5 — Raporlama */
+/* ------------------------------------------------------------------ 6 — Raporlama */
 function Reports() {
   const p = home.reports;
   const full = `${p.titleLead} ${p.titleHighlight}`;
@@ -280,7 +309,7 @@ function Reports() {
   );
 }
 
-/* ------------------------------------------------------------------ 6 — Platform */
+/* ------------------------------------------------------------------ 7 — Platform */
 function Platform() {
   const p = home.platform;
   return (
@@ -312,7 +341,7 @@ function Platform() {
   );
 }
 
-/* ------------------------------------------------------------------ 7 — Uygulama alanları */
+/* ------------------------------------------------------------------ 8 — Uygulama alanları */
 function Applications() {
   const p = home.applications;
   return (
@@ -343,7 +372,7 @@ function Applications() {
   );
 }
 
-/* ------------------------------------------------------------------ 8 — İletişim */
+/* ------------------------------------------------------------------ 9 — İletişim */
 function Contact() {
   const p = home.contact;
   return (
@@ -397,6 +426,7 @@ export function Chapters() {
     <>
       <Hero />
       <Payment />
+      <Wallet />
       <Integration />
       <Telemetry />
       <Stock />

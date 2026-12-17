@@ -15,6 +15,7 @@ import { STOP_ORDER } from "../stops";
 
 const A = world.anchors;
 const lift = (p: Vec3, y: number): Vec3 => [p[0], p[1] + y, p[2]];
+const add = (p: Vec3, d: Vec3): Vec3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
 
 /**
  * Ekran bölgeleri ve adayların arandığı açı aralığı. Bölge birimi ekranın yarısıdır: x −1 (sol) … 1 (sağ),
@@ -51,6 +52,13 @@ export const SCREEN = {
 const SUBJECT: Record<StopKey, readonly (readonly [Vec3, number])[]> = {
   hero: [[lift(A.machine, 0.92), 1.28]],
   payment: [[lift(A.machine, 0.92), 1.6]],
+  // öndeki mekân, arkadaki iki mekân, kart ve halkası (parts/ModelWallet yerleşimi)
+  wallet: [
+    [lift(A.wallet, 1.2), 2.5],
+    [add(A.wallet, [-6.01, 1.3, 2.49]), 1.5],
+    [add(A.wallet, [-2.15, 1.3, -5.03]), 1.5],
+    [add(A.wallet, [-0.19, 2.2, 2.37]), 1.2],
+  ],
   integration: [
     [lift(A.brandsRow, 1.2), 4.4],
     [lift(A.machine, 0.92), 1.6],

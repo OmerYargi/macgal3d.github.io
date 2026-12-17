@@ -27,6 +27,7 @@ export type Vec3 = readonly [number, number, number];
 export type StopKey =
   | "hero"
   | "payment"
+  | "wallet"
   | "integration"
   | "telemetry"
   | "stock"
@@ -93,6 +94,7 @@ export const site = {
  */
 export const panels = {
   solutions: { id: "cozumler", label: "Çözümler" },
+  wallet: { id: "personel-kart", label: "Personel Kart" },
   about: { id: "hakkimizda", label: "Hakkımızda" },
   faq: { id: "sss", label: "SSS" },
   contact: { id: "iletisim", label: "İletişim" },
@@ -101,15 +103,19 @@ export const panels = {
 } as const;
 export type PanelKey = keyof typeof panels;
 
-/** Üst menü (sıra burada belirlenir). "/#..." adresleri ana sayfadaki paneli açar. */
-export const nav = [
+/**
+ * Üst menü (sıra burada belirlenir). "/#..." adresleri ana sayfadaki paneli açar.
+ * `wide`: Blog başlığında yalnızca geniş ekranda (≥ 1280 px) görünür; dar masaüstünde satıra sığmaz.
+ */
+export const nav: readonly { label: string; href: string; wide?: boolean }[] = [
   { label: "Ana Sayfa", href: "/" },
   { label: panels.solutions.label, href: `/#${panels.solutions.id}` },
+  { label: panels.wallet.label, href: `/#${panels.wallet.id}`, wide: true },
   { label: panels.about.label, href: `/#${panels.about.id}` },
   { label: panels.faq.label, href: `/#${panels.faq.id}` },
   { label: "Blog", href: "/blog/" },
   { label: panels.contact.label, href: `/#${panels.contact.id}` },
-] as const;
+];
 
 /* -------------------------------------------------------------------------- */
 /*  2) Renkler — hem sayfalar hem 3D dünya buradan okur                         */
@@ -255,6 +261,31 @@ export const home = {
       { name: "Google Pay", src: "/images/pay-g-pay.webp" },
       { name: "Apple Pay", src: "/images/pay-apple-pay.webp" },
     ],
+  },
+
+  /**
+   * Personel Kart ("Cüzdan") — K32. Metinlerin kaynağı: MOBVEND panelinin Cüzdan modülü (mobvend-main).
+   * `venues` sırası 3D sahnedeki mekân sırasıdır (spor salonu, fabrika, şirket); `steps` sahnedeki dört adımla eş zamanlı yanar.
+   */
+  wallet: {
+    id: "kart-bakiye",
+    eyebrow: "Personel Kart",
+    title: "Kişiye özel kart, sizin belirlediğiniz bakiye",
+    text: "Her kişiye kendi kartını tanımlayın, içine bakiye yükleyin. Kart otomatta okutulur, tutar bakiyeden düşer.",
+    venuesLabel: "Kullanım alanı",
+    venues: [
+      { key: "gym", label: "Spor salonu", text: "Cüzdan evde kalsın: su ve atıştırmalık, karttaki bakiyeden alınır." },
+      { key: "factory", label: "Fabrika", text: "Birimlere aylık yükleme talimatı verin; seçtiğiniz gün ve saatte kartlara yüklensin." },
+      { key: "office", label: "Şirket", text: "Kartları departmanlara ayırın; yükleme ve harcamayı birim birim görün." },
+    ],
+    stepsLabel: "Kart nasıl çalışır?",
+    steps: [
+      { title: "Tanımla", text: "Kartı kişiye tanımlayın" },
+      { title: "Yükle", text: "Bakiyeyi panelden yükleyin" },
+      { title: "Okut", text: "Kart okutulur, tutar bakiyeden düşer" },
+      { title: "Takip et", text: "Her hareketi panelde görün" },
+    ],
+    cta: { label: "Personel Kart'ı İnceleyin", href: "#personel-kart" },
   },
 
   integration: {
@@ -431,7 +462,7 @@ export const home = {
   /** Sayfa sonu (yolculuğun bitişi): bağlantı sütunları */
   footer: {
     columns: [
-      { title: "MOBVEND", links: ["solutions", "about", "faq", "blog"] },
+      { title: "MOBVEND", links: ["solutions", "wallet", "about", "faq", "blog"] },
       { title: "Kurumsal", links: ["contact", "privacy", "cookies"] },
     ],
     contactTitle: "Bize Ulaşın",
@@ -443,6 +474,7 @@ export const home = {
   stopNames: {
     hero: "Giriş",
     payment: "Ödeme",
+    wallet: "Personel Kart",
     integration: "Entegrasyon",
     telemetry: "Telemetri",
     stock: "Stok",
@@ -525,6 +557,7 @@ export const world = {
   looks: {
     hero: { tint: "#05070B", fog: [13, 44], exposure: 1.0 },
     payment: { tint: "#04060A", fog: [9, 34], exposure: 1.05 },
+    wallet: { tint: "#060A14", fog: [12, 36], exposure: 1.06 },
     integration: { tint: "#070B12", fog: [14, 46], exposure: 1.0 },
     telemetry: { tint: "#050D1C", fog: [15, 31], exposure: 1.08 },
     stock: { tint: "#0A0908", fog: [11, 38], exposure: 1.0 },
@@ -614,11 +647,15 @@ export const world = {
     mark: "/models/mobvend-m.opt.glb" as string,
     /** Uygulama alanları durağının döner tablası ve 6 cihazı (K28). Boşsa kodla çizilen sade maketler gösterilir */
     applications: "/models/uygulama-alanlari.opt.glb" as string,
+    /** Personel Kart durağının üç mekânı, katmanlı kartı ve bakiye halkası (K32). Boşsa kodla çizilen sade kart gösterilir */
+    wallet: "/models/personel-kart.opt.glb" as string,
   },
   /** Sahnelerin dünyadaki merkezleri (3D bileşenler buradan okur) */
   anchors: {
     machine: [0, 0, 0],
     terminal: [0.4565, 1.468, 0.457],
+    /** Personel Kart sahnesi: giriş ile entegrasyon arasında, yolun solunda (K32) */
+    wallet: [-12.5, 0, 0],
     brandsRow: [-1.2, 0, -5],
     fleet: [0, 9, -16],
     stock: [7, 0, -26],
@@ -648,6 +685,12 @@ export const world = {
       target: [-0.42, 1.36, 0.7],
       mobilePosition: [0.67, 1.57, 2.9],
       mobileTarget: [0.42, 0.84, 0.4],
+    },
+    wallet: {
+      position: [-5.0, 3.3, 6.5],
+      target: [-13.54, 0.13, 2.38],
+      mobilePosition: [-3.3, 4.3, 7.97],
+      mobileTarget: [-10.13, 0.02, 2.05],
     },
     integration: {
       position: [-7.6, 3.4, 6.4],
@@ -779,6 +822,50 @@ export const solutionsPage = {
   ],
 } as const;
 
+/** Personel Kart paneli (K32). Her özellik MOBVEND panelinin Cüzdan modülünde doğrulandı; yeni özellik eklerken kaynağını kontrol edin. */
+export const walletPage = {
+  title: "Personel Kart",
+  lead: "Spor salonu, fabrika, şirket… Kişilere özel, içine bakiye yüklenen temassız kartlar. Otomatta okutulur, tutar bakiyeden düşer; yüklemeden harcamaya her şeyi panelden siz yönetirsiniz.",
+  heroImage: { src: "/images/personel-kart/kart-bakiye.webp", alt: "Bakiye halkasının içinde duran MOBVEND Personel Kart (3D görsel)", w: 1280, h: 896 },
+  stepsTitle: "Dört adımda çalışır",
+  stepsText: "Kartı tanımlamak ve bakiye yüklemek panelden yapılır. Kart sahibinin yapacağı tek şey, kartı terminale okutmaktır.",
+  steps: [
+    { icon: "IdCard", title: "Tanımla", text: "Kart numarasını kişiyle eşleştirin: ad, telefon, e-posta ve isterseniz sicil numarası." },
+    { icon: "Wallet", title: "Yükle", text: "Bakiyeyi tek tek, birim birim ya da aylık talimatla yükleyin." },
+    { icon: "Nfc", title: "Okut", text: "Kart terminale okutulur. Bakiye yeterliyse tutar düşer ve ürün verilir; yetersizse ödeme reddedilir." },
+    { icon: "ReceiptText", title: "Takip et", text: "Yükleme, harcama ve iade; hangi cihazda, hangi üründe olduğuyla hareketlere işlenir." },
+  ],
+  venuesTitle: "Nerede kullanılır?",
+  venuesText: "Kart fikri aynı, kullanım biçimi sizin düzeninize göre değişir.",
+  venues: [
+    { img: "/images/personel-kart/spor-salonu.webp", alt: "Spor salonunda koşu bandı, ağırlıklar ve otomat (3D görsel)", title: "Spor salonu", text: "Üyeye ya da çalışana kart tanımlayın. Su ve atıştırmalık, yanında nakit ya da telefon olmadan karttaki bakiyeden alınır." },
+    { img: "/images/personel-kart/fabrika.webp", alt: "Fabrikada üretim bandı, robot kol ve otomat (3D görsel)", title: "Fabrika", text: "Kartları birimlere ayırın, aylık yükleme talimatı verin. Seçilen gün ve saatte birimdeki aktif kartlara bakiye yüklenir." },
+    { img: "/images/personel-kart/sirket.webp", alt: "Ofiste çalışma masası ve kahve makinesi (3D görsel)", title: "Şirket", text: "Departman bazında yükleyin, harcamayı departman ve kişi bazında görün. Raporu Excel'de açılan dosya olarak indirin." },
+  ],
+  anatomyTitle: "Kartın içinde ne var?",
+  anatomyText: "Temassız bir kart: ince gövdenin içinde bir anten sargısı ve bir yonga bulunur. Terminale yaklaştırıldığında okunur; takmak ya da kaydırmak gerekmez.",
+  anatomyImage: { src: "/images/personel-kart/kart-katmanlari.webp", alt: "Kartın üç katmanı: ön yüz, anten ve yonga, arka yüz (3D görsel)", w: 1280, h: 896 },
+  anatomy: [
+    ["Ön yüz", "Kişiye özel kart; tasarım bu sayfada temsilîdir"],
+    ["Anten ve yonga", "Temassız okuma için gömülü katman"],
+    ["Kart numarası", "Paneldeki cüzdanla eşleşir"],
+  ],
+  manageTitle: "Yönetim panelden, kontrol sizde",
+  manageText: "Kartlarla tek tek uğraşmadan, hepsini aynı ekrandan yönetin.",
+  manage: [
+    { icon: "CalendarClock", title: "Aylık yükleme talimatı", text: "Gün, saat ve tutarı bir kez belirleyin. Bakiyenin üstüne ekletin ya da her ay aynı tutara eşitletin. Birime ve kişiye özel tutar tanımlanabilir." },
+    { icon: "Layers", title: "Birim birim yükleme", text: "Bir birimdeki tüm kartlara aynı anda yükleyin ya da hepsini aynı tutara tamamlayın. Onaylamadan önce önizlemede görürsünüz." },
+    { icon: "FileSpreadsheet", title: "Excel ile toplu kart açma", text: "Personel listenizi yükleyin; satırları önizleyin, kartlar topluca açılsın." },
+    { icon: "ReceiptText", title: "Hareket dökümü", text: "Her yükleme, harcama ve iade kayıt altında. Harcamanın hangi cihazda ve hangi üründe yapıldığı görünür." },
+    { icon: "ChartColumn", title: "Birim raporu", text: "Birim ve kişi bazında yüklenen ve harcanan tutarlar; Excel'de açılan dosya olarak indirilir." },
+    { icon: "ShieldCheck", title: "Kaybolan ya da ayrılanın kartı", text: "Kartı pasife alın, o andan sonra ödeme yapamaz. Silinen kartın nedeni, son bakiyesi ve geçmişi raporda kalır." },
+  ],
+  note: "Personel Kart ile ödeme, cihaz bazında açılan bir ayardır. Kullanım için uygun terminal yazılımı gerekir; cihazlarınızın durumunu bize sorabilirsiniz.",
+  ctaTitle: "Kartları kendi düzeninize göre kurgulayalım",
+  ctaText: "Kaç kişi, kaç birim, hangi lokasyonlar? Anlatın, uygun kurguyu birlikte çıkaralım.",
+  cta: { label: "Bize Ulaşın", href: "#iletisim" },
+} as const;
+
 export const aboutPage = {
   metaTitle: "Hakkımızda",
   metaDescription:
@@ -852,5 +939,9 @@ export const faq: FaqItem[] = [
   {
     q: "MOBVEND çözümleri hangi işletmeler için uygundur?",
     a: "Küçük ölçekli işletmelerden büyük otomat ağlarına kadar her ölçekteki firma için uygundur. Modüler yapısı sayesinde işletmeler ihtiyaçlarına göre sistemi genişletebilir veya özelleştirebilir.",
+  },
+  {
+    q: "Personel Kart nedir, nasıl kullanılır?",
+    a: "Personel Kart, kişiye özel tanımlanan ve içine bakiye yüklenen temassız karttır. Spor salonu, fabrika ve şirket gibi yerlerde kullanılır. Kart otomattaki terminale okutulur, tutar karttaki bakiyeden düşer; bakiye yetersizse ödeme reddedilir. Kart tanımlama, tekli, toplu ya da aylık otomatik bakiye yükleme ve hareket takibi yönetim panelinden yapılır.",
   },
 ];

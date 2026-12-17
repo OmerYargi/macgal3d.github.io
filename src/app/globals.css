@@ -687,6 +687,94 @@ html[data-stage="on"] .cine-fx::after {
   height: 0.5rem;
   border-radius: 50%;
 }
+/* Personel Kart durağı (K32): mekân düğmeleri ve sahneyle eş zamanlı yanan dört adım */
+.wallet-venues {
+  margin-top: 1.25rem;
+}
+.wallet-tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.wallet-tabs button {
+  position: relative;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--c-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.wallet-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--c-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.wallet-tabs button:hover,
+.wallet-tabs button[aria-pressed="true"] {
+  color: var(--c-ink);
+}
+.wallet-tabs button[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+.wallet-venue-text {
+  display: grid;
+  margin-top: 0.75rem;
+  max-width: 36rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.wallet-venue-text p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.wallet-venue-text p[data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+.wallet-steps li {
+  position: relative;
+  display: flex;
+  gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.wallet-steps strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+.wallet-steps .aside-module-num {
+  padding-top: 0.1875rem;
+  transition: color 0.3s ease;
+}
+.wallet-steps li::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 1px;
+  background: var(--c-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.wallet-steps li[data-on]::before {
+  transform: scaleX(1);
+}
+.wallet-steps li[data-on] .aside-module-num {
+  color: var(--c-primary);
+}
 .aside-contact {
   font-style: normal;
 }
@@ -706,7 +794,7 @@ html[data-stage="on"] .chapter:last-child {
   height: calc(var(--track-last) * 1vh);
   height: calc(var(--track-last) * 1svh);
 }
-/* Dokuz bölümün metni aynı yerde, üst üste sabit durur; yalnızca etkin olan görünür.
+/* Bölümlerin metni aynı yerde, üst üste sabit durur; yalnızca etkin olan görünür.
    Görünmeyenler erişilebilirlik ağacında kalır (ekran okuyucu tüm bölümleri okur; Tab ile gelince
    StageController sayfayı o bölüme kaydırır). */
 html[data-stage="on"] .stage {
@@ -765,7 +853,8 @@ html[data-stage="on"][data-scene="ready"] .chapter[data-active] .rv {
 .stage-meta { --rv-d: 0.05s; }
 .stage-rotate { --rv-d: 0.42s; }
 .stage-line { --rv-d: 0.52s; }
-.stage-tags { --rv-d: 0.64s; }
+.stage-tags,
+.wallet-venues { --rv-d: 0.64s; }
 .stage-actions { --rv-d: 0.76s; }
 .stage-more { --rv-d: 0.86s; }
 
@@ -981,6 +1070,7 @@ html[data-stage="on"] .cine-counter {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  white-space: nowrap;
   color: var(--c-body);
   transition: color 0.2s ease;
 }
@@ -1073,6 +1163,12 @@ html[data-stage] .cine-menu-btn {
     display: flex;
   }
   .cine-top-actions {
+    display: none;
+  }
+}
+/* Dar masaüstü (1024–1407): menüye yer kalsın diye sayaçta bölüm adı gösterilmez (ad, metnin üst satırında zaten var) */
+@media (min-width: 64rem) and (max-width: 87.99rem) and (min-aspect-ratio: 5/6) {
+  .cine-counter-name {
     display: none;
   }
 }

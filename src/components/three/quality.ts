@@ -25,8 +25,8 @@ export function detectTier(): Tier {
 
 /** Seviyeye göre sayılar — tek yerden ayarlanır */
 export const BUDGET = {
-  high: { fleet: 460, packets: 70, dust: 1100, glyphs: 54, streaks: 22, dpr: [1, 1.5] as [number, number] },
-  low: { fleet: 180, packets: 28, dust: 360, glyphs: 27, streaks: 10, dpr: [1, 1.25] as [number, number] },
+  high: { fleet: 460, packets: 70, dust: 1100, glyphs: 60, streaks: 22, dpr: [1, 1.5] as [number, number] },
+  low: { fleet: 180, packets: 28, dust: 360, glyphs: 30, streaks: 10, dpr: [1, 1.25] as [number, number] },
 } as const;
 
 export type QualityState = { tier: Tier; reduced: boolean; portrait: boolean };

@@ -8,6 +8,7 @@ import { Glyphs } from "./parts/Glyphs";
 import { Streaks } from "./parts/Streaks";
 import { HeroStop } from "./stops/HeroStop";
 import { PaymentStop } from "./stops/PaymentStop";
+import { WalletStop } from "./stops/WalletStop";
 import { IntegrationStop } from "./stops/IntegrationStop";
 import { TelemetryStop } from "./stops/TelemetryStop";
 import { StockStop } from "./stops/StockStop";
@@ -32,6 +33,7 @@ export function World() {
       <Streaks />
       <HeroStop />
       <PaymentStop />
+      <WalletStop />
       <IntegrationStop />
       <TelemetryStop />
       <StockStop />

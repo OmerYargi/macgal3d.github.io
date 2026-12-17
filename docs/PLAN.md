@@ -12,13 +12,14 @@ Ziyaretçi sayfayı kaydırdıkça kamera tek, kesintisiz bir yol izler. Yolun b
 |---|---|---|---|---|
 | 0 | **Hero** | Karanlık "vitrin"de tek prosedürel spiralli otomat (`HERO_SPEC`, stok otomatıyla aynı model): 5 raf × 4 helezon, farklı ürün tipleri, MOBVEND panolu üst kısım, kolonda ekran + terminal + tuş takımı. Zeminde yumuşak yansıma halkası. | H1 "Otomatlarınızı akıllandırıyoruz", alt metin, 2 CTA | Merak, premium |
 | 1 | **Ödeme** | Kamera terminale yaklaşır. Bir telefon (kapsül) terminale dokunur, NFC halkaları yayılır, ödeme onayında yeşil darbe. 6 ödeme yöntemi diski yörüngede döner. | "Ödeme Sistemleri" + yetenekler + ödeme logoları | Hız, güven |
-| 2 | **Entegrasyon** | Otomatın gövdesi saydamlaşır (röntgen). Terminalden kontrol kartına MDB hattı ışır. Arkada farklı tipte 5 otomat (atıştırmalık, kahve, çift gövde, masaüstü, kombi — `parts/BrandMachines.tsx`, logosuz) yerden yükselir; her birinin MOBVEND terminalinden veri hattı çıkar. | "Sektörün lider otomat markalarıyla tam uyumlu" + marka logoları + teknik özet | "Benim otomatıma da uyar" |
-| 3 | **Telemetri** | Paket gökyüzüne yükselir. Yüzlerce düğümden (instancing) oluşan bir takımyıldızı (filo). Düğümler nabız atar, bazıları merkeze sinyal gönderir. | "Telemetri & Uzaktan Yönetim" + yetenekler + Rakamlarla MOBVEND | Ölçek, kontrol |
-| 4 | **Stok** | Spiralli otomatın 3/4 açıdan kesit görünümü (`parts/SpiralMachine.tsx`): 5 raf × 5 krom helezon, rafta farklı ürün tipleri; satış olunca spiral döner ve ürün düşer, kritik şerit pembe yanıp söner ve yeniden dolar, kolondaki ekran şerit doluluğunu gösterir. | "Envanter & Stok Takibi" + yetenekler | Önceden görmek |
-| 5 | **Raporlama** | Siyah cam kaidede saatlik satış dağılımı biçiminde yükselen 24 yuvarlatılmış, ışıklı sütun (cama yansır), arkada eğilim levhası ve ölçek kafesi, kalın 3B halka grafik; dörtte üç açıyla (K23). Temsilîdir, rakam yoktur. | "Şeffaf ve Detaylı Finansal Raporlama" + filtreler + analitik içgörüler | Şeffaflık |
-| 6 | **Tek platform** | Üç modül halkası (ödeme / telemetri / stok) bir çekirdeğin etrafında birleşir. | "Üç modül, tek platform" + "Tüm Otomatlarınız, Tek Panelde" 6 özellik | Bütünlük |
-| 7 | **Uygulama alanları** | Döner tabla üzerinde 6 prosedürel silüet: otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası. | "Doğru altyapı her şeyi değiştirir!" + 6 alan | Kapsam |
-| 8 | **İletişim (CTA)** | Kamera geri çekilir. Tüm veri hatları birleşip büyük **3D M logosunu** (4 kapsül) oluşturur. | "Otomatlarınızı birlikte dijitalleştirelim" + telefon, WhatsApp, e-posta, adres, form bağlantısı | Kapanış, eylem |
+| 2 | **Personel Kart** (K32) | Üç dev kartın üstünde üç mekân (spor salonu, fabrika, şirket); öndekinde kart tanımlanır, bakiye halkası dolar, kart terminale okutulur, tutar eksilir. | "Kişiye özel kart, sizin belirlediğiniz bakiye" + mekân düğmeleri + dört adım; ayrıntı `/#personel-kart` panelinde | Denetim |
+| 3 | **Entegrasyon** | Otomatın gövdesi saydamlaşır (röntgen). Terminalden kontrol kartına MDB hattı ışır. Arkada farklı tipte 5 otomat (atıştırmalık, kahve, çift gövde, masaüstü, kombi — `parts/BrandMachines.tsx`, logosuz) yerden yükselir; her birinin MOBVEND terminalinden veri hattı çıkar. | "Sektörün lider otomat markalarıyla tam uyumlu" + marka logoları + teknik özet | "Benim otomatıma da uyar" |
+| 4 | **Telemetri** | Paket gökyüzüne yükselir. Yüzlerce düğümden (instancing) oluşan bir takımyıldızı (filo). Düğümler nabız atar, bazıları merkeze sinyal gönderir. | "Telemetri & Uzaktan Yönetim" + yetenekler + Rakamlarla MOBVEND | Ölçek, kontrol |
+| 5 | **Stok** | Spiralli otomatın 3/4 açıdan kesit görünümü (`parts/SpiralMachine.tsx`): 5 raf × 5 krom helezon, rafta farklı ürün tipleri; satış olunca spiral döner ve ürün düşer, kritik şerit pembe yanıp söner ve yeniden dolar, kolondaki ekran şerit doluluğunu gösterir. | "Envanter & Stok Takibi" + yetenekler | Önceden görmek |
+| 6 | **Raporlama** | Siyah cam kaidede saatlik satış dağılımı biçiminde yükselen 24 yuvarlatılmış, ışıklı sütun (cama yansır), arkada eğilim levhası ve ölçek kafesi, kalın 3B halka grafik; dörtte üç açıyla (K23). Temsilîdir, rakam yoktur. | "Şeffaf ve Detaylı Finansal Raporlama" + filtreler + analitik içgörüler | Şeffaflık |
+| 7 | **Tek platform** | Üç modül halkası (ödeme / telemetri / stok) bir çekirdeğin etrafında birleşir. | "Üç modül, tek platform" + "Tüm Otomatlarınız, Tek Panelde" 6 özellik | Bütünlük |
+| 8 | **Uygulama alanları** | Döner tabla üzerinde 6 prosedürel silüet: otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası. | "Doğru altyapı her şeyi değiştirir!" + 6 alan | Kapsam |
+| 9 | **İletişim (CTA)** | Kamera geri çekilir. Tüm veri hatları birleşip büyük **3D M logosunu** (4 kapsül) oluşturur. | "Otomatlarınızı birlikte dijitalleştirelim" + telefon, WhatsApp, e-posta, adres, form bağlantısı | Kapanış, eylem |
 
 Kamera her durakta kısa bir süre **bekler** (bölüm ekranın ortasındayken sabit kalır), duraklar arasında
 yumuşak eğriyle uçar. Fare hareketi kameraya hafif paralaks verir.
@@ -80,18 +81,18 @@ mobvend-3d/
 | Hero (H1, dönen kelimeler, CTA'lar) | `app/page.tsx` | Durak 0 |
 | Platform → Ödeme Sistemleri | `platform/PlatformSection.tsx` | Durak 1 |
 | Ödeme yöntemleri logoları | `app/page.tsx` | Durak 1 |
-| Entegrasyon ağı (markalar, teknik özet) | `brands/BrandsShowcase.tsx` | Durak 2 |
-| Öne çıkanlar: Cihaz Yönetimi | `app/page.tsx` | Durak 3 (metin birleştirildi) |
-| Platform → Telemetri & Uzaktan Yönetim | `platform/PlatformSection.tsx` | Durak 3 |
-| Rakamlarla MOBVEND | `analytics/SalesAnalytics.tsx` | Durak 3 (aç/kapa) |
-| Platform → Envanter & Stok Takibi; Öne çıkanlar: Stok Kontrolü | `PlatformSection.tsx`, `page.tsx` | Durak 4 |
-| Finansal Raporlama + panel galerisi | `app/page.tsx`, `DashboardGallery` | Durak 5 (galeri yerine 3D grafik, bkz. K3) |
-| Satış Analitiği (içgörüler); Öne çıkanlar: Satış Raporları | `SalesAnalytics.tsx`, `page.tsx` | Durak 5 |
-| "Üç modül, tek platform" kapanışı | `PlatformSection.tsx` | Durak 6 |
-| "Tüm Otomatlarınız, Tek Panelde" 6 özellik | `app/page.tsx` | Durak 6 |
-| Uygulama alanları | `app/page.tsx` | Durak 7 |
-| Referanslar | `testimonials/Testimonials.tsx` | Gizli (K4); açılırsa durak 8'den önce |
-| Hakkımızda CTA + footer iletişim bilgileri | `hakkimizda/page.tsx`, `Footer.tsx` | Durak 8 |
+| Entegrasyon ağı (markalar, teknik özet) | `brands/BrandsShowcase.tsx` | Durak 3 |
+| Öne çıkanlar: Cihaz Yönetimi | `app/page.tsx` | Durak 4 (metin birleştirildi) |
+| Platform → Telemetri & Uzaktan Yönetim | `platform/PlatformSection.tsx` | Durak 4 |
+| Rakamlarla MOBVEND | `analytics/SalesAnalytics.tsx` | Durak 4 (aç/kapa) |
+| Platform → Envanter & Stok Takibi; Öne çıkanlar: Stok Kontrolü | `PlatformSection.tsx`, `page.tsx` | Durak 5 |
+| Finansal Raporlama + panel galerisi | `app/page.tsx`, `DashboardGallery` | Durak 6 (galeri yerine 3D grafik, bkz. K3) |
+| Satış Analitiği (içgörüler); Öne çıkanlar: Satış Raporları | `SalesAnalytics.tsx`, `page.tsx` | Durak 6 |
+| "Üç modül, tek platform" kapanışı | `PlatformSection.tsx` | Durak 7 |
+| "Tüm Otomatlarınız, Tek Panelde" 6 özellik | `app/page.tsx` | Durak 7 |
+| Uygulama alanları | `app/page.tsx` | Durak 8 |
+| Referanslar | `testimonials/Testimonials.tsx` | Gizli (K4); açılırsa durak 9'den önce |
+| Hakkımızda CTA + footer iletişim bilgileri | `hakkimizda/page.tsx`, `Footer.tsx` | Durak 9 |
 | Çözümler, Hakkımızda, SSS, Blog, İletişim, Gizlilik, Çerez | `app/*` | Aynı URL'lerde 2D sayfalar |
 
 ## 5. URL ve SEO

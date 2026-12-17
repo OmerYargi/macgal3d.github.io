@@ -19,6 +19,7 @@ const APPEAR = { from: 0.92, full: 0.42 } as const;
 const THEME: Record<StopKey, readonly GlyphKind[]> = {
   hero: ["card", "wave", "can", "coin", "shield", "qr"],
   payment: ["wave", "card", "qr", "shield", "coin"],
+  wallet: ["card", "coin", "wave", "shield"],
   integration: ["hex", "can", "box", "wave", "card"],
   telemetry: ["wifi", "signal", "pin", "hex"],
   stock: ["box", "can", "signal", "pin"],
@@ -34,6 +35,7 @@ const KIND_SCALE: Partial<Record<GlyphKind, number>> = { box: 0.76, can: 0.9, ch
 /** Sembol girmeyen hacimler: sahne nesnelerinin çevresi (merkez, yarıçap) */
 const KEEP_OUT: readonly (readonly [Vec3, number])[] = [
   [world.anchors.machine, 3.2],
+  [world.anchors.wallet, 6.4],
   [world.anchors.brandsRow, 5.5],
   [world.anchors.fleet, 8],
   [world.anchors.stock, 4.2],

@@ -703,6 +703,37 @@ ortalamasıdır; öteki sıralar, görünümler, disk sayıları ve halka oranla
 
 **Geri almak:** `world.models.charts: ""`.
 
+## K32 — Yeni durak: Personel Kart (site sahibinin isteği, 17.12.2026)
+
+**İstek:** Spor salonu, fabrika, özel şirket gibi yerlerde kişilere verilen, içine bakiye yüklenen kartların ("Cüzdan") sitede
+ayrıntılı ve 3D olarak gösterilmesi.
+
+**Karar:** Ödeme'den sonra yeni bir durak (`wallet`, 10 duraklı yolculuğun 3.'sü) ve bir panel (`/#personel-kart`). Yeni sayfa açılmadı (K22).
+
+**Sahne** (`stops/WalletStop.tsx`, `parts/ModelWallet.tsx`, model `public/models/personel-kart.opt.glb`, ~1,5 MB): üç dev kart, üstlerinde üç
+mekân: spor salonu, fabrika, şirket. Biri önde ve parlak, ikisi arkada küçük ve kısıktır. Döngü ~10,6 sn sürer:
+
+1. **Tanımla:** kartın üç katmanı (ön yüz, anten ve yonga, arka yüz) birleşir.
+2. **Yükle:** 16 dilimli bakiye halkası, panelden inen hatla birlikte dolar.
+3. **Okut:** kart mekândaki terminale gider, ekran yeşile döner, ürün çıkar, halka 3 dilim eksilir.
+4. **Takip et:** hareket ışığı panele geri döner.
+
+Sonra sıradaki mekân öne gelir. Ziyaretçi bir mekân düğmesine basarsa kendiliğinden ilerleme durur. Metin katmanı ile sahne
+`wallet-store.ts` üzerinden konuşur; sağ alttaki adım listesi sahneyle eş zamanlı yanar.
+
+- **İçerik kaynağı:** metinlerdeki her özellik MOBVEND panelinin Cüzdan modülünde doğrulandı. "Kart yalnızca belirli lokasyonda çalışır"
+  gibi bir özellik yazılmadı: koddaki davranış bunu desteklemiyor. Halkadaki dilimler temsilîdir, sahnede rakam yoktur (K11).
+- **Kart tasarımı temsilîdir:** MOBVEND "M"si tek renk, kişi bilgisi yerine çizgi ve siluet. Panelde de böyle yazar.
+- Terminaller okutma anı seçilsin diye yuvalarına göre 1,7 kat büyüktür.
+- Dikey ekranda yalnızca öndeki mekân çizilir, kart onun üstünde durur. "Hareketi azalt" modunda kart tanımlı ve halka dolu hâlde
+  sabittir; mekân düğmeleri çalışır.
+- Üst menüye "Personel Kart" eklendi. Yer açmak için ana sayfadaki sayaçta bölüm adı 1408 px altında gizlenir; Blog başlığında bağlantı
+  yalnızca 1280 px ve üstünde görünür (Blog tasarımı değişmedi).
+- Sembol bütçesi 54 → 60 / 27 → 30 oldu: bütçe duraklara bölündüğü için durak başına sayı aynı kaldı.
+
+**Geri almak:** yalnızca model için `world.models.wallet: ""` (kodla çizilen sade kart). Durağın tamamı için `STOP_ORDER`'dan `wallet`'ı,
+`Chapters.tsx`'ten `<Wallet />`'ı çıkarın.
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
@@ -725,3 +756,4 @@ ortalamasıdır; öteki sıralar, görünümler, disk sayıları ve halka oranla
 | A13 | İletişim formu mesajları artık Web3Forms (üçüncü taraf, yurt dışı) üzerinden iletiliyor; gizlilik politikası / KVKK aydınlatma metninde belirtilmesi gerekir. Metin yazılmadı **[DOLDURULACAK]** | İletişim, Gizlilik Politikası | KVKK |
 | A17 | Geçişi kendiliğinden tamamlama ve geçiş efektleri (K25) sorulmadan seçilen varsayılanlarla açık: sayfa, iki durağın arasında bırakılınca ~1 sn kendi kendine kayar; bulanıklık ve yatış hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. Onay ya da kısma bekliyor (`world.track.settle`, `world.transit`) | Ana sayfa | Kullanılabilirlik |
 | A18 | Ana otomat ve stok durağındaki otomat MAGMA markalı gerçek cihazın modeli (K26, K29): tasarımın ve logonun ana sayfada kullanım izni | Ana sayfa | Marka / tasarım hakkı |
+| A19 | Personel Kart metinleri panelin güncel kodundaki özellikleri anlatır (birimler, aylık yükleme talimatı, Excel ile kart açma, silme raporu). Geçiş belgesine göre canlı sistem eski sürümde kalmış olabilir: bu özellikler müşterilere açılmadan site yayınlanmamalı. Kartla ödeme de cihaz bazında açılan, varsayılanı kapalı bir ayardır ve yeni terminal yazılımı ister | Ana sayfa + Personel Kart paneli | İçerik doğruluğu |

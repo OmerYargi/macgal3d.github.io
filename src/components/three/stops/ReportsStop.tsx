@@ -10,7 +10,7 @@ import { useStopGroup } from "../useStop";
 const I = stopIndex("reports");
 
 /**
- * Durak 5 — Raporlama: aynı kaidede üç grafik (parts/ModelCharts, K31): üç sıra çubuk (tarih), disk sütunları (cihaz)
+ * Durak 6 — Raporlama: aynı kaidede üç grafik (parts/ModelCharts, K31): üç sıra çubuk (tarih), disk sütunları (cihaz)
  * ve üç halkalı gösterge (ödeme yöntemi). Model dosyası yoksa ya da yüklenemezse tek sıralı grafiğe (parts/SimpleChart) düşülür.
  */
 export function ReportsStop() {

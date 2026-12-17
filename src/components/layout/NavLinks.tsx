@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Masaüstü menü bağlantıları; bulunulan sayfa aria-current ve alt çizgiyle işaretlenir. */
-export function NavLinks({ items }: { items: readonly { label: string; href: string }[] }) {
+export function NavLinks({ items }: { items: readonly { label: string; href: string; wide?: boolean }[] }) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -13,7 +13,7 @@ export function NavLinks({ items }: { items: readonly { label: string; href: str
       {items.map((item) => {
         const active = isActive(item.href);
         return (
-          <li key={item.href}>
+          <li key={item.href} className={item.wide ? "hidden xl:block" : undefined}>
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}

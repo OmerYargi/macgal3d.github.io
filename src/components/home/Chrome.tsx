@@ -8,7 +8,7 @@ import { MenuButton } from "./Overlays";
 
 /*
  * Ana sayfanın sabit çerçevesi (ekranın kenarlarında, sahnenin üstünde; bkz. K22):
- *   sol üst: logo · üst orta: sayaç (03 / 09 + bölüm adı) · sağ üst: sayfalar + telefon
+ *   sol üst: logo · üst orta: sayaç (03 / 10 + bölüm adı) · sağ üst: sayfalar + telefon
  *   sağ kenar: ilerleme çizgisi ve bölüm işaretleri · alt orta: "kaydırın" işareti (yalnızca girişte)
  * Sayaç, işaretler ve çizgi StageController tarafından güncellenir (data-counter-*, data-tick, data-rail-fill).
  */
@@ -20,6 +20,7 @@ const ui = home.ui;
 export const CHAPTER_IDS: Record<StopKey, string> = {
   hero: home.hero.id,
   payment: home.payment.id,
+  wallet: home.wallet.id,
   integration: home.integration.id,
   telemetry: home.telemetry.id,
   stock: home.stock.id,

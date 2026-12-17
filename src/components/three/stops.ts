@@ -7,6 +7,7 @@ import type { StopKey } from "@/content/site.config";
 export const STOP_ORDER: readonly StopKey[] = [
   "hero",
   "payment",
+  "wallet",
   "integration",
   "telemetry",
   "stock",

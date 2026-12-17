@@ -1,8 +1,8 @@
 # MOBVEND — 3D web sitesi
 
 Site **tek sayfadır**: ana sayfa, kaydırdıkça kameranın tek bir koyu 3D dünyada ilerlediği **"Bir Ödemenin Yolculuğu"**
-deneyimidir (9 durak: Giriş → Ödeme → Entegrasyon → Telemetri → Stok → Raporlama → Platform → Uygulama alanları → İletişim).
-Çözümler, Hakkımızda, SSS, İletişim ve yasal metinler ana sayfada açılan tam ekran **panellerdir** (`/#cozumler`, `/#sss` …).
+deneyimidir (10 durak: Giriş → Ödeme → Personel Kart → Entegrasyon → Telemetri → Stok → Raporlama → Platform → Uygulama alanları → İletişim).
+Çözümler, Personel Kart, Hakkımızda, SSS, İletişim ve yasal metinler ana sayfada açılan tam ekran **panellerdir** (`/#cozumler`, `/#sss` …).
 Ayrı adresi olan tek bölüm **Blog**'dur (aydınlık "Stüdyo" görünümünde; bkz. DECISIONS K22).
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
@@ -47,8 +47,8 @@ npm run dev                    # http://localhost:3000
 | `world.ambience` | Arka plan canlılığı (K24), katman başına güç (1 = varsayılan, 0 = kapalı): `glyphs` süzülen 3B semboller · `streaks` akan ışık izleri · `grid` zemin ızgarasındaki darbeler ve yayılan halka · `aurora` ufuk perdesi |
 | `world.anchors` | 3D sahnelerin dünyadaki konumları |
 | `world.facing` | Sahnelerin yönü (radyan). `chart`: raporlama grafiğinin kameraya dörtte üç açıyla durması; veri hattı da buna göre geçer |
-| `world.models` | Giriş, ödeme ve entegrasyon duraklarındaki gerçek otomat modeli (`machine`: dosya yolu; `""` = kodla çizilen eski otomat) ve o modelin ölçüleri, terminalin yeri (`machineSpec`); telemetri filosu (`fleet`); raporlama grafikleri (`charts`); raflardaki ürünler (`products`) ve raf düzeni (`machineSpec.shelves`); uygulama alanlarının modeli (`applications`); son duraktaki "M" modeli (`mark`) — bkz. §4, DECISIONS K26–K28 |
-| `solutionsPage`, `aboutPage`, `faqPage`, `contactPage` | Çözümler, Hakkımızda, SSS ve İletişim panellerinin metinleri (`**kalın**` yazılabilir) |
+| `world.models` | Giriş, ödeme ve entegrasyon duraklarındaki gerçek otomat modeli (`machine`: dosya yolu; `""` = kodla çizilen eski otomat) ve o modelin ölçüleri, terminalin yeri (`machineSpec`); telemetri filosu (`fleet`); raporlama grafikleri (`charts`); raflardaki ürünler (`products`) ve raf düzeni (`machineSpec.shelves`); uygulama alanlarının modeli (`applications`); Personel Kart sahnesi (`wallet`); son duraktaki "M" modeli (`mark`) — bkz. §4, DECISIONS K26–K28 |
+| `solutionsPage`, `walletPage`, `aboutPage`, `faqPage`, `contactPage` | Çözümler, Personel Kart, Hakkımızda, SSS ve İletişim panellerinin metinleri (`**kalın**` yazılabilir) |
 | `faq` | SSS soruları (SSS paneli + JSON-LD) |
 
 Gizlilik ve çerez politikası metinleri uzun oldukları için ayrı dosyadadır: `src/components/home/panels/PrivacyPanel.tsx`, `CookiesPanel.tsx`.
@@ -75,7 +75,7 @@ src/components/home/     Metin katmanı (HTML)
   StageController.tsx    Hangi bölümün metni görünür, sayaç, ilerleme çizgisi, geçiş çerçevesi (şeritler)
   Chrome.tsx             Logo, sayaç, sayfa bağlantıları, sağ kenar çizgisi, menü içeriği, alt bilgi
   Overlays.tsx           Paneller ve menü: açma/kapama, adres çubuğu (#…), Esc, odak
-  panels/                Çözümler, Hakkımızda, SSS, İletişim, Gizlilik, Çerez panelleri
+  panels/                Çözümler, Personel Kart, Hakkımızda, SSS, İletişim, Gizlilik, Çerez panelleri
   Split.tsx · StageDetails.tsx · Loader.tsx · Cursor.tsx
 
 src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olarak yüklenir)
@@ -87,6 +87,7 @@ src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olara
   motion.ts              Kameranın kareden kareye hareketi (önceki karenin matrisi, pozlama) — bulanıklık ve toz izleri okur
   scroll-store.ts        <section data-chapter> konumlarından durak ilerlemesi: yumuşak kalkış, hız tavanı, geçişi tamamlama
   ui-store.ts            Açık panel + yükleme ilerlemesi (React dışı küçük durum)
+  wallet-store.ts        Personel Kart durağı: öndeki mekân + oynayan adım (sahne ↔ metin)
   quality.ts             Cihaz seviyesi (high/low) ve bütçeler (nokta, paket, toz, sembol, iz sayısı, DPR)
   World.tsx              Tüm durakları bir araya getirir
   parts/                 Yeniden kullanılan parçalar (otomat, terminal, veri hattı, toz, M logosu, zemin…)
@@ -98,7 +99,7 @@ src/components/three/    3D katmanı (yalnızca tarayıcıda, ayrı parça olara
 - **Görünüm ("Sinema", DECISIONS K22):** siyaha yakın boşluk, ACES ton eşleme, durak başına renk tonu ve sis, kameranın yolu boyunca toz zerreleri, parlayan veri hattı. Arka plan canlıdır (DECISIONS K24): her durağın çevresinde konusuna uygun 3B semboller süzülür, uzakta ışık izleri akar, zemin ızgarasında darbeler ve durağın nesnesinden yayılan halka dolaşır, ufukta ışık perdesi dalgalanır; hiçbiri metnin ya da durağın asıl nesnesinin üstüne binmez. Metin ekranın sol altında sabit durur ve yalnızca kamera bir durağa varınca görünür. MOBVEND ürünleri grafit + vurgu mavisi, üçüncü taraf cihazlar tek ton "kil" modeldir.
 - **Kaydırma:** tarayıcının kendi kaydırması kullanılır (klavye, ekran okuyucu, bağlantılar `#bize-ulasin` vb. normal çalışır). Her bölüm uzun bir kaydırma payıdır; kamera durakta dinlenir, arada bir sonraki durağa süzülür. Sahne modunda kaydırma çubuğu gizlidir, konumu sağ kenardaki çizgi gösterir.
 - **Geçişler (DECISIONS K25):** kamera bir kamera arabası gibi hareket eder: yumuşak kalkar, komşu durağa giderken `world.track.cruise` hızını aşmaz (tekerlek savrulunca sıçramaz), yavaşlayarak oturur. Kaydırma iki durağın arasında bırakılırsa geçiş kendiliğinden tamamlanır (fare / dokunmatik yüzeyde; dokunmatik ekranda değil; her kullanıcı girdisi keser). Uçuş sırasında: hareket bulanıklığı (yalnızca yüksek seviye), ışık çizgisine uzayan toz zerreleri, dönüşte hafif yatış, üstten ve alttan giren sinema şeritleri, kenar karartması. Durakta hepsi sıfırdır.
-- **Paneller:** `/#cozumler`, `/#hakkimizda`, `/#sss`, `/#iletisim`, `/#gizlilik-politikasi`, `/#cerez-politikasi` adresleri ilgili paneli doğrudan açar; Esc ve tarayıcının Geri tuşu kapatır. Panel açıkken 3D çizimi durur.
+- **Paneller:** `/#cozumler`, `/#personel-kart`, `/#hakkimizda`, `/#sss`, `/#iletisim`, `/#gizlilik-politikasi`, `/#cerez-politikasi` adresleri ilgili paneli doğrudan açar; Esc ve tarayıcının Geri tuşu kapatır. Panel açıkken 3D çizimi durur.
 - **Performans:** düşük seviye cihazlarda (≤4 çekirdek, ≤4 GB bellek, veri tasarrufu, küçük dokunmatik ekran) daha az nokta/paket, durak başına 3 sembol (yüksekte 6), 10 iz (yüksekte 22), ufuk perdesi yok, DPR ≤1.25. FPS kalıcı olarak düşerse `Experience.tsx → TierMonitor` seviyeyi düşürür, ama yalnızca bu gerçekten kare hızı kazandırıyorsa: düşük seviyede kare hızı en az %20 artmazsa (yavaşlığın nedeni tarayıcının kareleri kısmasıdır) yüksek seviyeye geri döner (K25; drei'nin `PerformanceMonitor`'ı artık kullanılmıyor).
 - **Hareketi azalt** (`prefers-reduced-motion`): kamera duraklar arasında süzülmez, en yakın durağa atlar; sahne yalnızca kaydırınca yeniden çizilir; metin kaymadan belirir; parlama ve özel imleç kapalıdır; ışık izleri çizilmez, semboller, ızgara ve ufuk perdesi yerinde durur; geçiş efektlerinin (K25) hiçbiri çalışmaz, geçiş kendiliğinden tamamlanmaz.
 - **WebGL yok / devre dışı ("akış" düzeni):** 3D hiç yüklenmez; bölümler alt alta, düz koyu zeminde durur, paneller aynen çalışır. JS de yoksa paneller sayfanın sonunda düz metin olarak okunur.
@@ -139,6 +140,11 @@ renkler `parts/finish.ts` → `FINISH`'ten gelir.
 ile bağlanır. `-vpf` zorunludur: çubukların boyu ve halkaların doluluğu köşe konumundan hesaplanır. `Kaide`, `Kafes`, `Cubuk`, `Disk`,
 `Dugum`, `Tarayici`, `Gosterge`, `Gosterge_Cetvel`, `Gosterge_Ayak`, `Yay_1…3`, `Yay_Uc` düğüm adları korunmalıdır; ölçüler
 `ModelCharts.tsx` başındaki sabitlerle aynı olmalıdır.
+
+**Personel Kart** (`public/models/personel-kart.opt.glb`, DECISIONS K32) `-cc -kn -km -vpf` ile sıkıştırılır ve `world.models.wallet`
+ile bağlanır. Korunması gereken düğüm adları: `Mekan_*`, `Terminal_*`, `Cikis_*`, `Urun_*` (`Spor`, `Fabrika`, `Sirket`), `Kart_On`,
+`Kart_Anten`, `Kart_Arka`, `Dilim`, `Halka`, `Koli`, `Bant_Spor`, `Bant_Fabrika`, `Robot_Taban/Kol/Onkol/Bilek`. Adımların süreleri ve
+yerleşim `ModelWallet.tsx` başındaki sabitlerdedir. Paneldeki görseller aynı Blender betiğinin çıktısıdır.
 
 **Raflardaki ürünler** (`public/models/urunler.opt.glb`, DECISIONS K29) `-cc -kn -km -noq` ile sıkıştırılır ve
 `world.models.products` ile bağlanır. Bir şeridin ürününü değiştirmek için `machineSpec.shelves` → `products` listesindeki adı
@@ -215,6 +221,7 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
 | 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
 | Uygulama alanları modeli (`public/models/uygulama-alanlari.opt.glb`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir markanın cihazı ya da aracı örnek alınmadı |
+| Personel Kart modeli (`public/models/personel-kart.opt.glb`) ve görselleri (`public/images/personel-kart/`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir marka, kişi ya da kart örnek alınmadı. Karttaki "M" MOBVEND'e aittir |
 | Telemetri filosu modeli (`public/models/filo.opt.glb`) | Bu proje için Blender'da üretildi; dokusu ve markası yok |
 | Raporlama grafikleri modeli (`public/models/rapor.opt.glb`) | Bu proje için Blender'da üretildi; dokusu ve markası yok |
 | Ürün modelleri (`public/models/urunler.opt.glb`) | Bu proje için Blender'da üretildi; ambalaj grafikleri kodla çizildi. Marka, yazı ve gerçek ürün taklidi yok |

@@ -13,6 +13,7 @@ import { CookiesPanel } from "@/components/home/panels/CookiesPanel";
 import { FaqPanel } from "@/components/home/panels/FaqPanel";
 import { PrivacyPanel } from "@/components/home/panels/PrivacyPanel";
 import { SolutionsPanel } from "@/components/home/panels/SolutionsPanel";
+import { WalletPanel } from "@/components/home/panels/WalletPanel";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { ExperienceLoader } from "@/components/three/ExperienceLoader";
 import { STOP_ORDER } from "@/components/three/stops";
@@ -45,12 +46,12 @@ const TRACK = {
  * Ana sayfa = sitenin tamamı (Blog hariç). Bkz. docs/DECISIONS.md → K22.
  *
  * Katmanlar (alttan üste):
- *   1. <ExperienceLoader/>  sabit 3D tuval — kaydırdıkça kamera 9 durak boyunca ilerler
+ *   1. <ExperienceLoader/>  sabit 3D tuval — kaydırdıkça kamera 10 durak boyunca ilerler
  *   2. .cine-fx             okunabilirlik perdeleri (alt/üst karartma, köşe karartması, gren) ve geçiş
  *                           çerçevesi: kamera duraklar arasındayken giren sinema şeritleri + kenar karartması (K25)
  *   3. <Chapters/>          metin sahnesi: sunucuda render edilen gerçek HTML, ekranda sabit durur
  *   4. <Chrome/>            logo, sayaç, sayfa bağlantıları, sağ kenardaki ilerleme çizgisi
- *   5. <Panel/> ×6, <Menu/> Çözümler · Hakkımızda · SSS · İletişim · hukuki metinler (tam ekran katmanlar;
+ *   5. <Panel/> ×7, <Menu/> Çözümler · Personel Kart · Hakkımızda · SSS · İletişim · hukuki metinler (tam ekran katmanlar;
  *                           JS yokken bölümlerin ardından düz metin olarak okunur)
  *   6. <HomeFooter/>        yolculuk bitince sahnenin üstüne perde gibi çıkar
  *
@@ -75,6 +76,9 @@ export default function HomePage() {
 
       <Panel id={panels.solutions.id} label={panels.solutions.label} closeLabel={ui.close}>
         <SolutionsPanel />
+      </Panel>
+      <Panel id={panels.wallet.id} label={panels.wallet.label} closeLabel={ui.close}>
+        <WalletPanel />
       </Panel>
       <Panel id={panels.about.id} label={panels.about.label} closeLabel={ui.close}>
         <AboutPanel />

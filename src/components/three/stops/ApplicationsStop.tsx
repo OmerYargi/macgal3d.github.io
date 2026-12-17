@@ -21,7 +21,7 @@ const RADIUS = 1.65;
 type Mats = { body: MeshStandardMaterial; dark: MeshStandardMaterial; glow: MeshBasicMaterial; term: MeshBasicMaterial; soft: MeshBasicMaterial };
 
 /**
- * Durak 7 — Uygulama alanları: koyu bir döner tabla üzerinde 6 self-servis cihaz
+ * Durak 8 — Uygulama alanları: koyu bir döner tabla üzerinde 6 self-servis cihaz
  * (otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası).
  * Her birinde bir MOBVEND terminali vardır. Sıra site.config.ts'deki listeyle aynıdır.
  * Cihazlar Blender modelidir (parts/ModelApplications); `world.models.applications` boşsa ya da dosya

@@ -34,7 +34,7 @@ const RINGS = [
 ] as const;
 
 /**
- * Durak 6 — Tek platform: üç modül (ödeme, telemetri, stok) üç ayrı halkadır. Kamera yaklaştıkça
+ * Durak 7 — Tek platform: üç modül (ödeme, telemetri, stok) üç ayrı halkadır. Kamera yaklaştıkça
  * dağınık halkalar çekirdeğin etrafında birleşir: "üç modül, tek platform".
  * Halka renkleri site.config.ts → home.platform.modules'tan gelir.
  */

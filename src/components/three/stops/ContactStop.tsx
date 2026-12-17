@@ -17,7 +17,7 @@ const MARK_WIDTH = 2.8;
 const TURN = { rest: -0.2, swing: 0.26, tilt: 0.04 } as const;
 
 /**
- * Durak 8 — İletişim: tüm veri hatları büyük 3D M logosunda birleşir.
+ * Durak 9 — İletişim: tüm veri hatları büyük 3D M logosunda birleşir.
  * Logo Blender modelidir; önden görünüşü gerçek logoyla birebirdir (components/three/parts/ModelMark).
  */
 export function ContactStop() {

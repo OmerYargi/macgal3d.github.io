@@ -10,7 +10,7 @@ import { useStopGroup } from "../useStop";
 const I = stopIndex("telemetry");
 
 /**
- * Durak 3 — Telemetri: sahadaki filo, merkezdeki platform çekirdeğine bağlı yedi lokasyon olarak görünür
+ * Durak 4 — Telemetri: sahadaki filo, merkezdeki platform çekirdeğine bağlı yedi lokasyon olarak görünür
  * (parts/ModelFleet, K30). Bir cihaz arıza verince lokasyonu kırmızıya döner, uzaktan müdahaleyle düzelir.
  * Model dosyası yoksa ya da yüklenemezse kodla çizilen ağ şemasına (parts/SimpleFleet) düşülür.
  */
