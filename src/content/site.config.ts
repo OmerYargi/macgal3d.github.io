@@ -643,7 +643,9 @@ export const world = {
     fleet: "/models/filo.opt.glb" as string,
     /** Raporlama durağının çubukları, disk sütunları ve halka göstergesi (K31). Boşsa kodla çizilen tek sıralı grafik gösterilir */
     charts: "/models/rapor.opt.glb" as string,
-    /** Son duraktaki (İletişim) büyük MOBVEND "M"si (K27). Boşsa kodla çizilen kapsüllü M gösterilir */
+    /** Son duraktaki (İletişim) otomat spirali biçimindeki "M" (K33). Boşsa aşağıdaki dört kapsüllü M gösterilir */
+    spiral: "/models/mobvend-m-spiral.opt.glb" as string,
+    /** Dört kapsüllü "M" (K27): `spiral` boşsa ya da yüklenemezse kullanılır. Bu da boşsa kodla çizilen M gösterilir */
     mark: "/models/mobvend-m.opt.glb" as string,
     /** Uygulama alanları durağının döner tablası ve 6 cihazı (K28). Boşsa kodla çizilen sade maketler gösterilir */
     applications: "/models/uygulama-alanlari.opt.glb" as string,
@@ -732,10 +734,10 @@ export const world = {
       mobileTarget: [6, -0.2, -56],
     },
     contact: {
-      position: [0, 3.0, -59],
-      target: [0, 1.55, -68],
-      mobilePosition: [0, 3.6, -57.5],
-      mobileTarget: [0, 2.2, -68],
+      position: [0, 4.5, -59.2],
+      target: [-0.3, 1.72, -68],
+      mobilePosition: [0, 4.7, -56.8],
+      mobileTarget: [0, 1.1, -68],
     },
   } satisfies Record<StopKey, StopCamera>,
 } as const;

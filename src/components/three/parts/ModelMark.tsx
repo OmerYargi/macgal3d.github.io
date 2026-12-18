@@ -20,8 +20,8 @@ const LIGHT = "M_Isik";
 /** Sahne ışığı ve filmik eğri açık yüzeyi soldurur; taban renk kısılınca ekrandaki ton logoya oturur */
 const ALBEDO = 0.4;
 
-// Model, sahne kurulmadan indirilmeye başlar (ModelMachine ile aynı yol)
-if (MODEL) useGLTF.preload(asset(MODEL), false, true);
+// Son durakta spiral M varken (ModelSpiralMark, K33) bu dosya yalnızca yedektir: önceden indirilmez
+if (MODEL && !world.models.spiral) useGLTF.preload(asset(MODEL), false, true);
 
 type MarkProps = { width?: number; getGlow?: () => number } & ThreeElements["group"];
 
@@ -77,7 +77,7 @@ function Model({ width = 2.8, getGlow, ...props }: MarkProps) {
 }
 
 /**
- * Son duraktaki büyük MOBVEND "M"si: Blender modeli (public/models/mobvend-m.opt.glb).
+ * Dört kapsüllü MOBVEND "M"si: Blender modeli (public/models/mobvend-m.opt.glb). Son durakta spiral M'nin (ModelSpiralMark) yedeğidir.
  * Önden siluet ve renk geçişleri logoyla birebirdir (lib/brand-mark.ts); dört bacak iki katmanda üst üste biner,
  * katmanların birbirine düşürdüğü gölge dokuya pişirilmiştir (sahnede gölge haritası yoktur).
  * `world.models.mark` boşsa ya da dosya yüklenemezse kodla çizilen kapsüllü M (MMark3D) gösterilir.

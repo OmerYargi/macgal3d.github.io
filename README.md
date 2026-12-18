@@ -124,7 +124,11 @@ Giriş, ödeme, entegrasyon ve stok duraklarında `public/models/otomat.opt.glb`
 
 Modelin **lisansı** (kendi üretiminiz / satın alınmış / CC0) README'nin 7. bölümüne eklenmelidir.
 
-**Son duraktaki "M"** (`public/models/mobvend-m.opt.glb`, DECISIONS K27) aynı yolla sıkıştırılır (`-cc -kn -km`) ve
+**Son duraktaki spiral "M"** (`public/models/mobvend-m-spiral.opt.glb`, DECISIONS K33) `-cc -kn -km -kv -vpf -vtf` ile sıkıştırılır ve
+`world.models.spiral` ile bağlanır. `-kv -vtf` zorunludur: yayın hareketi `uv.x`'teki sarım numarasından hesaplanır. `Yay`, `Gobek_1…3` düğüm ve
+`Tel`, `Isik` malzeme adları korunmalıdır.
+
+**Yedek "M"** (`public/models/mobvend-m.opt.glb`, DECISIONS K27; yalnızca spiral model yoksa kullanılır) aynı yolla sıkıştırılır (`-cc -kn -km`) ve
 `world.models.mark` ile bağlanır; boş bırakılırsa kodla çizilen M gösterilir. Malzeme adları (`M_Cila`, `M_Isik`)
 `ModelMark.tsx` tarafından okunur.
 
@@ -141,7 +145,7 @@ ile bağlanır. `-vpf` zorunludur: çubukların boyu ve halkaların doluluğu k�
 `Dugum`, `Tarayici`, `Gosterge`, `Gosterge_Cetvel`, `Gosterge_Ayak`, `Yay_1…3`, `Yay_Uc` düğüm adları korunmalıdır; ölçüler
 `ModelCharts.tsx` başındaki sabitlerle aynı olmalıdır.
 
-**Personel Kart** (`public/models/personel-kart.opt.glb`, DECISIONS K32) `-cc -kn -km -vpf` ile sıkıştırılır ve `world.models.wallet`
+**Personel Kart** (`public/models/personel-kart.opt.glb`, DECISIONS K32) `-cc -kn -km` ile sıkıştırılır ve `world.models.wallet`
 ile bağlanır. Korunması gereken düğüm adları: `Mekan_*`, `Terminal_*`, `Cikis_*`, `Urun_*` (`Spor`, `Fabrika`, `Sirket`), `Kart_On`,
 `Kart_Anten`, `Kart_Arka`, `Dilim`, `Halka`, `Koli`, `Bant_Spor`, `Bant_Fabrika`, `Robot_Taban/Kol/Onkol/Bilek`. Adımların süreleri ve
 yerleşim `ModelWallet.tsx` başındaki sabitlerdedir. Paneldeki görseller aynı Blender betiğinin çıktısıdır.
@@ -219,7 +223,8 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
 | Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
-| 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
+| 3D spiral "M" modeli (`public/models/mobvend-m-spiral.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi; işaret MOBVEND'e aittir |
+| Yedek 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
 | Uygulama alanları modeli (`public/models/uygulama-alanlari.opt.glb`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir markanın cihazı ya da aracı örnek alınmadı |
 | Personel Kart modeli (`public/models/personel-kart.opt.glb`) ve görselleri (`public/images/personel-kart/`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir marka, kişi ya da kart örnek alınmadı. Karttaki "M" MOBVEND'e aittir |
 | Telemetri filosu modeli (`public/models/filo.opt.glb`) | Bu proje için Blender'da üretildi; dokusu ve markası yok |

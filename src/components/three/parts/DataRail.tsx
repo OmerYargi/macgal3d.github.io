@@ -45,9 +45,9 @@ export const RAIL_POINTS: readonly Vec3[] = [
   add(A.turntable, [0, 2.4, -0.4]),
   add(A.turntable, [0, 0.4, 0]),
   add(A.turntable, [-2.6, 4.4, -5.5]),
-  // logonun üstünden aşıp arkasına iner: hat M'nin önünden geçmez, sağ tepenin arkasında biter
-  add(A.logo, [2.7, 2.1, -2.0]),
-  add(A.logo, [0.55, 0.3, -0.25]),
+  // logonun üstünden aşıp arkasına iner: hat M'nin önünden geçmez, rafın motor panelinin ardında biter
+  add(A.logo, [2.9, 2.1, -3.0]),
+  add(A.logo, [0.6, -0.5, -1.75]),
 ];
 
 export function DataRail() {

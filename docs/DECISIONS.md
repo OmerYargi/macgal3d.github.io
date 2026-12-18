@@ -734,6 +734,27 @@ Sonra sıradaki mekân öne gelir. Ziyaretçi bir mekân düğmesine basarsa ken
 **Geri almak:** yalnızca model için `world.models.wallet: ""` (kodla çizilen sade kart). Durağın tamamı için `STOP_ORDER`'dan `wallet`'ı,
 `Chapters.tsx`'ten `<Wallet />`'ı çıkarın.
 
+## K33 — Son duraktaki "M": otomat spirali (site sahibinin isteği, 17.12.2026)
+
+**İstek:** "Otomatlarınızı birlikte dijitalleştirelim" bölümündeki 3D M, otomat spirali gibi görünsün; bakan kişi bunu anlasın.
+
+**Karar:** Dört kapsüllü M'nin (K27) yerine `public/models/mobvend-m-spiral.opt.glb` (257 KB, 41 bin üçgen) geldi: otomat rafında
+duran, kesintisiz tek tel. Telin her sarımı logonun dış hattını çizer (`src/lib/brand-mark.ts` ile aynı koordinatlar), 7 sarım derinliğe
+doğru dizilir. Önden logonun silueti, açıdan bakınca otomat yayı görünür.
+
+- **Elenenler** (Blender'da denendi): her bacağı ayrı yay olan M ve bacakları dolaşan tek yay. İkisi de "yay yığını" gibi okunuyor,
+  yandan bakınca harf dağılıyordu.
+- **Otomat olduğunu anlatan parçalar:** raf ve şerit ayraçları, ışıklı fiyat rayı (etiketler boş, yazı yok), arkada motorlar, M'nin üç
+  ayağında ürünler. Ürünler stok durağının dosyasındandır (`urunler.opt.glb`, K29): ek indirme yok.
+- **Hareket:** 4,4 sn'de bir yay bir tur ilerler, motor göbekleri döner, öndeki ürün düşer (`parts/ModelSpiralMark.tsx` → `T`). Tel gerçekten
+  M'nin çevresinde kayar: uçları gölgelendiricide `uv.x` (sarım numarası) ile kırpılır. "Hareketi azalt" modunda durur.
+- **Okunurluk:** arka sarımlar koyulaşır. M yana dönük durur ve az salınır (`ContactStop.tsx` → `TURN`): tam önden spiral, çok yandan harf
+  kaybolur.
+- Logo renkleri soldan sağa aynı sırayladır; logo dosyaları değişmedi. Katmanlı dört kapsül görünümü bu modelde yoktur, yalnızca dış hat vardır.
+- Kamera biraz yukarıdan bakar (`cameras.contact`); veri hatları rafın motor panelinin ardında biter.
+
+**Geri almak:** `world.models.spiral: ""` (K27'deki M gösterilir; o dosya yedek olarak duruyor, normalde indirilmez).
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
