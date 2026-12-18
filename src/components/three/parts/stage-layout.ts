@@ -68,28 +68,19 @@ const SUBJECT: Record<StopKey, readonly (readonly [Vec3, number])[]> = {
   reports: [[lift(A.chart, 1.2), 4.0]],
   platform: [[A.core, 2.9]],
   applications: [[lift(A.turntable, 1.2), 3.6]],
-  contact: [[A.logo, 2.75]],
+  contact: [[A.logo, 3.3]],
 };
 
 /**
- * Son duraktaki "M" yayı (K34): M'nin dünya genişliği, sahne merkezinden yatay kayması (raf sola, motora doğru uzar) ve
- * duruşu (radyan). Hafif sağdan bakılır: tam yandan bakışta yay düz bir çizgiye, 0,45'ten fazlasında M halkalara dönüşür.
+ * Son duraktaki "M" (K38): M'nin dünya genişliği ve öne eğimi (radyan; tepsinin üstü görünsün diye).
+ * `aside`: raf yana dönükken uzun kenarı kameraya gelir ve ekranda yükselir; başlığa ve üst menüye binmesin diye
+ * bu kadar kayar ve küçülür (x sağa, y yukarı). Dönüşün süresi ve açısı: ModelSpiralMark → T, VIEW.
  */
 export const MARK = {
-  wide: { width: 3.3, shift: 0.4 },
-  portrait: { width: 2.6, shift: 0.5 },
-  turn: { rest: -0.24, swing: 0.1, lean: 0.08, tilt: 0.02 },
+  wide: { width: 3.1, aside: { x: 0.85, y: 0.1, scale: 0.8 } },
+  portrait: { width: 2.75, aside: { x: 0, y: 0.08, scale: 0.92 } },
+  lean: 0.04,
 } as const;
-/** Modelde M'nin genişliği ve motor gövdesinin ortası (build_my.py ile aynı; M'nin ortası 0,0,0, ön +Z) */
-export const MARK_MODEL = { width: 1.40281, motor: [-1.2754, -0.1375] } as const;
-
-/** Motorun dünyadaki yeri: bütün veri hatları burada, gövdenin içinde biter — yayı döndüren, veridir */
-export function markMotor(portrait: boolean): Vec3 {
-  const m = portrait ? MARK.portrait : MARK.wide;
-  const k = m.width / MARK_MODEL.width;
-  const x = m.shift + MARK_MODEL.motor[0] * k;
-  return add(A.logo, [x * Math.cos(MARK.turn.rest), MARK_MODEL.motor[1] * k, -x * Math.sin(MARK.turn.rest)]);
-}
 
 /** Durağın asıl nesnesinin merkezi (zemindeki halka buradan yayılır) */
 export const subjectCenter = (stop: StopKey): Vec3 => SUBJECT[stop][0][0];

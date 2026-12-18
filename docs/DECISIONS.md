@@ -759,6 +759,8 @@ doğru dizilir. Önden logonun silueti, açıdan bakınca otomat yayı görünü
 
 ## K34 — Son duraktaki "M": yandan görünen otomat yayı (site sahibinin fikri, 18.12.2026)
 
+> **K35 ile değişti (aynı gün).** Motor, raf ve ürünler kaldırıldı; aşağıdaki tasarım artık sitede değildir.
+
 **İstek:** Bir otomat spirali yandan bakınca M harfine benzer; son duraktaki 3D M bu fikirle tasarlansın.
 
 **Karar:** K33'ün yerine `public/models/mobvend-m-yay.opt.glb` (172 KB, 29 bin üçgen) geldi. K33'te yayın ekseni izleyiciye bakıyordu ve M,
@@ -776,6 +778,99 @@ telin dış hat kesitiydi. Burada yay **yandan** görülür: bir helisin iki sar
 
 **Geri almak:** `world.models.spiral: ""` K27'deki M'yi gösterir (veri hatları yine motorun yerinde, M'nin solunda biter). K33'e dönmek için
 `objects-3d/mobvend-m-spiral/web-k33/` içindeki üç bileşen ve model geri konur; `Glyphs.tsx` yine `RAIL_POINTS` kullanmalıdır.
+
+## K35 — Son duraktaki "M": önden M, yandan spiral (site sahibinin isteği, 18.12.2026)
+
+> **K36 ile değişti (aynı gün).** Yandan bakınca sarımlar düzensizdi; tel artık iki ayrı biçim alır ve altında tepsi vardır.
+
+**İstek:** Spiral motoru ve içindeki ürünler olmasın; önden bakınca M, yandan bakınca spiral görünsün.
+
+**Karar:** `public/models/mobvend-m-yay.opt.glb` yenilendi (106 KB, 20 bin üçgen): yalnızca tek parça tel.
+
+- **Biçim:** tel M'nin dört çizgisini soldan sağa çizer, aynı izden geri döner, yeniden çizer; bu sırada halka atarak derine ilerler.
+  Önden üç kat üst üste biner (tek M), yandan altı sarım yan yana dizilir. Ölçüler: `build_my.py` → `TURNS`, `DEP`, `RY`.
+- **Perspektif payı:** arka katlar kameradan uzak olduğu için küçülür ve M'nin bacakları çift görünürdü. Arka katlar,
+  kameranın o anki uzaklığına göre gölgelendiricide genişletilir (`uCam`): telefonda da geniş ekranda da tek M görünür.
+- **Raf da kaldırıldı** (istekte yoktu): motor ve ürün olmadan anlamı kalmıyordu, dönerken de M'yi kapatıyordu.
+- **Hareket:** 10,2 sn'lik döngü: 4,2 sn önden (M), yana döner, 2,2 sn yandan (spiral), öne döner; her seferinde öbür yana
+  (`parts/ModelSpiralMark.tsx` → `T`). Durağa varınca baştan başlar: ilk görülen hep M'dir. "Hareketi azalt" modunda M olarak durur.
+- **Veri hatları** artık M'de bitmez (motor yok, ince tel ucu gizlemez): arkasından geçip ekranın dışında biter.
+
+**Geri almak:** motorlu sürüm (K34) `objects-3d/mobvend-m-yay/eski-motorlu/web/` içinde; o sürümde `Glyphs.tsx` `railPoints(portrait)` kullanır.
+
+## K36 — Son duraktaki "M": tepsi üstünde, M'den düzgün spirale açılan tel (site sahibinin isteği, 18.12.2026)
+
+> **K37 ile değişti (aynı gün).** Yandan görünen şey otomat spiraline benzemiyordu; tel ve kamera açısı gerçek spirale göre yeniden kuruldu.
+
+**İstek:** Yandan bakınca 3D spiral bozuluyor; M ve spiral görünümünde altında tepsi olsun.
+
+**Neden bozuluyordu:** K35'te tek sert şekil hem M'yi çiziyor hem derine ilerliyordu. Yandan bakınca sarımlar farklı uzaklıklara düşüyor,
+farklı boyda görünüp birbirine giriyordu. Bu, ölçü ayarıyla giderilemez.
+
+**Karar:** `public/models/mobvend-m-yay.opt.glb` yenilendi (226 KB, 32 bin üçgen). Telin **iki biçimi** vardır (şekil anahtarı `Spiral`):
+
+- **M (önden):** iki sarımlık yay; tel bu yolu üç kez üst üste geçer. Katlar aynı yerde olduğu için hiçbir ekranda çift bacak görünmez;
+  K35'teki perspektif payına gerek kalmadı.
+- **Spiral (yandan):** aynı tel dönüş sırasında açılır, derinlik ekseninde altı eşit sarımlık düzgün bir silindirik yay olur.
+- **Açı:** yandan bakış 64°'dir (`ModelSpiralMark.tsx` → `SIDE`). 90°'de halkalar zikzağa dönüşür. Hep aynı yöne döner: öbür yönden
+  bakınca halkalar kapanıyor.
+- **Tepsi:** iki görünümün de altındadır ve birlikte döner; dört kenarında ışık çizgisi, yayın iki yanında alçak çıta vardır. Motor ve ürün
+  yoktur (K35). Gölgesi iki biçim için ayrı pişirildi (köşe rengi: kırmızı = M, yeşil = spiral), geçişte karışır.
+- **Hareket:** 11,4 sn'lik döngü: 4,2 sn M, 2,1 sn açılma, 3 sn spiral, 2,1 sn kapanma. "Hareketi azalt" modunda M olarak durur.
+
+**Geri almak:** tepsisiz sürüm (K35) `objects-3d/mobvend-m-yay/eski-tepsisiz/web/` içinde.
+
+## K37 — Son duraktaki "M": gerçek otomat spirali (site sahibinin isteği, 18.12.2026)
+
+> **K38 ile değişti (aynı gün).** Tek spiral siyah ve gri iki spiral gibi okunuyordu; yerine rafta dört spiral geldi.
+
+**İstek:** M doğru; yandan görünüş bozuk. Spiral, `objects-3d/drive-1Detmk_Nb_sFIy6QCAUCuBasZPopxbXTX-1600.webp` fotoğrafındaki gibi olsun,
+tasarım mantıklı ve kurgulu olsun.
+
+**K36'da yanlış olan:** tel gerçeğine göre çok kalındı (kalınlık/çap 0,125; fotoğrafta yaklaşık 0,05) ve maviydi, göz hizasından
+bakılıyordu, kanalı yoktu. Ayrıca tel, dönerken ekseni değiştirdiği için ara kareler ne M ne yaydı.
+
+**Karar:**
+
+- **Kurgu:** M zaten iki sarımlık bir yayın yandan görünüşüdür. Yay **aynı eksende** kalır; yana dönerken sarımları sıkışır (2 → 8), tel
+  incelir (0,062 → 0,0165) ve logonun renginden çeliğe döner. Her ara kare düzgün bir yaydır: biçim iki hazır şekil arasında geçişle değil,
+  formülle köşe gölgelendiricisinde hesaplanır (`parts/spiral-wire.ts`). Kalınlık/çap 0,055, adım/çap 0,39; arka uçta sarım kapanır.
+- **Kanal:** tepsi telin uzunluğu boyuncadır; iki yanındaki bölmeler M'de yoktur (ayaklar kapanmasın), dönerken tepsinin yüzünden yükselir. Motor, mavi
+  yay başlığı ve ürün yoktur (K35'teki istek).
+- **Bakış:** 57° yana ve 15° öne eğik: kanala önden ve yukarıdan bakılır (`ModelSpiralMark.tsx` → `SIDE`).
+- **Hareket:** 13 sn'lik döngü: 4,2 sn M, 2,4 sn dönüş, 4 sn spiral, 2,4 sn geri. Spiral kendi ekseninde döner, sarımlar gerçek otomattaki gibi
+  öne ilerler (döngüde 3 tam tur). "Hareketi azalt" modunda M olarak durur.
+- **Yerleşim:** kanal yana dönünce ekranda yükselir; başlığa ve üst menüye binmemesi için geniş ekranda sağa kayar ve küçülür
+  (`stage-layout.ts` → `MARK.wide.aside`).
+- **Parlama:** ince çelik tel parlama açıkken beyaz bir lekeye dönüşüyordu; parlaklığı tavanlıdır (`uShine`).
+- **Dosya:** GLB'de yalnızca tepsi ve bölmeler vardır (85 KB; K36 226 KB'tı). Gölge iki görünüm için ayrı pişirilir; spiralinki dört dönüş
+  konumunun ortalamasıdır. Tel ölçüleri `build_my.py` ile `spiral-wire.ts` içinde aynı olmalıdır.
+
+**Geri almak:** K36 `objects-3d/mobvend-m-yay/eski-k36/web/` içinde.
+
+## K38 — Son duraktaki "M": rafta dört spiral birleşip M olur (site sahibinin isteği, 18.12.2026)
+
+**İstek:** Önce yan yana dört otomat spirali, bir insan yandan bakıyormuş gibi görünsün; sonra dördü (aynı renk) birleşip mavi olsun ve M
+oluşsun. K37'de siyah ve gri iki spiral iç içe geçmiş gibi görünüyordu.
+
+**K37'de yanlış olan:** tel aynasıydı ve uzaktaki yarısı ayrıca koyulaştırılıyordu: telin bir yarısı siyah, öbür yarısı gri görünüyordu. Sarımlar
+da ekranda üst üste biniyordu.
+
+**Karar:**
+
+- **Kurgu:** M dört çizgidir, rafta dört spiral vardır: her spiral bir çizgi olur. Ekseni M'deki çizgisine taşınır, sarım yarıçapı sıfıra iner,
+  tel kalınlaşır, çelikten logonun mavisine döner (`parts/spiral-wire.ts`; her ara kare gerilen bir yaydır). Sonuçtaki M, K36–K37'deki M ile aynıdır.
+- **Okunurluk:** sarım çapı (0,27), adım (0,17), sıra aralığı (0,53) ve bakış (64° yana, 26° öne) birlikte seçildi: ekranda komşu halkalar ve
+  komşu sıralar üst üste binmez. Çelik satendir, uzaklıkla koyulaşmaz: dört spiral aynı renktir.
+- **Raf:** beş alçak bölmeli tek tepsi, iki görünümün de altındadır. Bölmeler spiraller kalkarken tepsiye iner. Motor ve ürün yoktur.
+- **Hareket:** 15,3 sn'lik döngü: 4,6 sn raf (spiraller kendi ekseninde döner), 2,8 sn birleşme, 5,5 sn M, 2,4 sn açılma. Durağa varınca raftan
+  başlar (`ModelSpiralMark.tsx` → `T`, `VIEW`). "Hareketi azalt" modunda M olarak durur.
+- **Dosya:** GLB'de yalnızca tepsi ve bölmeler vardır. Tel ölçüleri `build_my.py` ile `spiral-wire.ts` içinde aynı olmalıdır.
+
+- **Dosya adı değişti:** `mobvend-m-yay.opt.glb` → `mobvend-m-raf.opt.glb`. K36–K38 aynı adı kullanıyordu; tarayıcıda kalan K36 dosyasındaki
+  M biçimli tel, yeni kodda tepsi malzemesiyle siyah çiziliyor ve spirallerin üstüne biniyordu. İçerik değişince ad da değişmelidir.
+
+**Geri almak:** K37 `objects-3d/mobvend-m-yay/eski-k37/web/` içinde.
 
 ## Site sahibinin doğrulaması gereken açık maddeler
 

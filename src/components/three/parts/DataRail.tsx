@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
 import { world, type Vec3 } from "@/content/site.config";
 import { BUDGET, useQuality } from "../quality";
 import { FlowLine } from "./FlowLine";
-import { markMotor } from "./stage-layout";
 
 const A = world.anchors;
 const add = (p: Vec3, d: Vec3): Vec3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
@@ -19,11 +17,11 @@ const onChart = (p: Vec3): Vec3 => {
  * "İplik": tüm durakları birbirine bağlayan ana veri hattı — "bir ödemenin yolculuğu".
  * Yolculuğun baştan sona tek sabit öğesidir; kamera her durakta onu yeniden bulur (bkz. K22).
  * Terminalden başlar, otomatın içinden geçer, uyumlu otomatlar sırasının arkasından göğe,
- * filoya yükselir; stok, raporlama ve platformdan geçip son durakta M yayını döndüren motorda biter (motorun yeri dikey ekranda farklıdır).
+ * filoya yükselir; stok, raporlama ve platformdan geçip son durakta M spiralinin arkasından geçip sahneden çıkar.
  * Noktalar sahne merkezlerine (world.anchors) göre hesaplanır; nesnelerin içinden değil
  * hemen arkasından/üstünden geçecek şekilde kaydırılmıştır.
  */
-export const railPoints = (portrait: boolean): readonly Vec3[] => [
+export const RAIL_POINTS: readonly Vec3[] = [
   add(A.terminal, [0, 0, -0.04]),
   add(A.machine, [0.3, 0.9, -0.25]),
   add(A.machine, [0.1, 1.5, -2.2]),
@@ -47,18 +45,17 @@ export const railPoints = (portrait: boolean): readonly Vec3[] => [
   add(A.turntable, [0, 2.4, -0.4]),
   add(A.turntable, [0, 0.4, 0]),
   add(A.turntable, [-2.6, 4.4, -5.5]),
-  // M'nin üstünden ve arkasından sola aşar, motora yukarıdan iner: hat M'nin önünden geçmez
-  add(A.logo, [1.2, 3.0, -3.6]),
-  add(markMotor(portrait), [0, 1.9, -1.5]),
-  markMotor(portrait),
+  // M'nin arkasından sola geçer ve ekranın dışında biter: hiçbir ucu boşlukta görünmez
+  add(A.logo, [2.2, 1.0, -4.5]),
+  add(A.logo, [-6, 0.4, -5.5]),
+  add(A.logo, [-28, 5.5, -7]),
 ];
 
 export function DataRail() {
-  const { tier, portrait } = useQuality();
-  const points = useMemo(() => railPoints(portrait), [portrait]);
+  const { tier } = useQuality();
   return (
     <FlowLine
-      points={points}
+      points={RAIL_POINTS}
       radius={0.011}
       packets={BUDGET[tier].packets}
       packetSize={0.03}

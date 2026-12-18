@@ -1,67 +1,55 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { useFrame, useThree, type ThreeElements } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Group, MeshPhysicalMaterial, MeshStandardMaterial, type Material, type Mesh } from "three";
+import { MeshPhysicalMaterial, MeshStandardMaterial, type Group, type Material, type Mesh } from "three";
 import { asset } from "@/lib/base-path";
 import { world } from "@/content/site.config";
+import { PALETTE } from "../palette";
 import { useQuality } from "../quality";
 import { FINISH } from "./finish";
-import { ModelBoundary, tuneMaterial } from "./ModelMachine";
+import { ModelBoundary } from "./ModelMachine";
 import { BrandMark } from "./ModelMark";
-import { MARK_MODEL } from "./stage-layout";
+import { WIRE_VERTEX, wireGeometry } from "./spiral-wire";
 
 const MODEL = world.models.spiral;
-const PRODUCTS = world.models.products;
 
 // Model, sahne kurulmadan indirilmeye başlar (ModelMachine ile aynı yol)
 if (MODEL) useGLTF.preload(asset(MODEL), false, true);
 
-/* --- Ölçüler (model birimi; M'nin ortası 0,0,0, ön +Z, yayın ekseni X). build_my.py ile aynıdır. --- */
-/** Hatve (bir sarımın boyu), sarım yarıçapı, rafın üst yüzü, rafın ürünün düştüğü ucu, bacakların düzlüğü */
-const COIL = { pitch: 0.6404, radius: 0.3025, floor: -0.3695, edge: 0.8314, straight: 0.72 } as const;
-/**
- * Raftaki ürünler (urunler.opt.glb), önden arkaya. Rafta aynı anda iki ürün durur: M'nin iki kemerinin altında.
- * Mavi ağırlıklı olanlar seçilmedi: M'nin renginde kaybolurlar.
- */
-const QUEUE = ["sise_1", "cips_3", "bardak_2", "findik_3"] as const;
-const PRODUCT_SCALE = 2.5;
+/** M'nin modeldeki genişliği (build_my.py ile aynı; M'nin ortası 0,0,0, ön +Z) */
+const MODEL_WIDTH = 1.40281;
 
-/** Satış döngüsü (sn): yay bir tur döner → öndeki ürün raftan düşer → M olarak bekler */
-const T = { cycle: 5.2, turn: 1.9, fall: 0.95 } as const;
-/** Düşüş: ileri hız, yerçekimi, devrilme ve küçülerek kaybolmanın başladığı / bittiği an (0–1) */
-const FALL = { forward: 0.34, gravity: 2.6, spin: 1.9, fade: [0.45, 1], fadeNarrow: [0.14, 0.5] } as const;
-/** Bundan dar ekranda başlık rafın hemen altındadır: ürün metne varmadan kaybolur (CSS pikseli) */
-const NARROW = 1440;
+/** Gösteri döngüsü (sn): rafta dört spiral → gerilip birleşirler → M durur → yeniden açılırlar */
+const T = { shelf: 4.6, join: 2.8, mark: 5.5, open: 2.4 } as const;
+const CYCLE = T.shelf + T.join + T.mark + T.open;
+const CENTERED = { x: 0, y: 0, scale: 1 } as const;
+/** Rafa bakış (radyan): yandan ve yukarıdan. Dört sıra birbirini örtmez. `drift`: orada dururken küçük salınım */
+const VIEW = { yaw: 1.12, tilt: 0.46, drift: 0.03 } as const;
+/** Raftaki spirallerin kendi ekseninde dönüş hızı (radyan/sn) */
+const SPIN = 1.5;
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeInOut = (v: number) => v * v * (3 - 2 * v);
+const ease = (v: number) => v * v * (3 - 2 * v);
 
-/** Yay `turn` (0–1) kadar dönünce telin rafa değdiği nokta ne kadar ilerler: ürün iki tel arasında onunla taşınır */
-function advance(turn: number) {
-  const half = Math.floor(turn * 2);
-  const r = (turn * 2 - half) * Math.PI;
-  const k = COIL.straight;
-  return (half + ((1 - k) * r) / Math.PI + (k * (1 - Math.cos(r))) / 2) * (COIL.pitch / 2);
+/** Döngünün `time` anında: 0 = rafta dört spiral, 1 = M */
+function morphAt(time: number) {
+  const t = time % CYCLE;
+  if (t < T.shelf) return 0;
+  if (t < T.shelf + T.join) return (t - T.shelf) / T.join;
+  if (t < CYCLE - T.open) return 1;
+  return (CYCLE - t) / T.open;
 }
 
-/** Öndeki ürünün raf ucunu geçtiği an (sn): dönüş bitmeden düşmeye başlar, havada asılı kalmaz */
-const DROP = (() => {
-  let t = 0;
-  while (t < T.turn && COIL.pitch / 2 + advance(easeInOut(t / T.turn)) < COIL.edge) t += 0.01;
-  return t;
-})();
-
-type MarkProps = { width?: number; getGlow?: () => number; reduced?: boolean } & ThreeElements["group"];
-type Clock = { step: number; turn: number; since: number };
+type MarkProps = { width?: number; aside?: { x: number; y: number; scale: number }; getGlow?: () => number; reduced?: boolean } & ThreeElements["group"];
+type Uniforms = Record<"uYaw" | "uPhase" | "uMorph" | "uShine", { value: number }>;
 
 /**
- * Telin malzemesi. Renk köşelerdedir (logonun soldan sağa geçişi); uv.x telin motordan uca doğru kesridir (0–1).
- * - Arkada kalan bacaklar koyulaşır: logodaki gibi çıkan çizgiler önde, inenler arkada okunur (dönerken de doğru kalır).
- * - Satış başlarken motordan uca bir ışık akar (`uPulse`): komut veriden gelir.
+ * Tellerin malzemesi: rafta dördü de aynı saten çelik, birleşince logonun mavisi ve parlak cila.
+ * Çelik bilerek aynasızdır: karanlık sahneyi yansıtan tel siyah görünür ve tek spiral iki ayrı spiral gibi okunurdu.
+ * `uShine`: çeliğin tavan parlaklığı (parlama açıkken düşüktür). Uzakta kalan bacak yalnızca M'de koyulaşır.
  */
-function wireMaterial(u: { uTurn: { value: number }; uPulse: { value: number } }) {
+function wireMaterial(u: Uniforms) {
   const mat = new MeshPhysicalMaterial({
     vertexColors: true,
     metalness: 0.4,
@@ -72,169 +60,140 @@ function wireMaterial(u: { uTurn: { value: number }; uPulse: { value: number } }
   });
   mat.color.setScalar(0.8);
   mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, u);
+    Object.assign(shader.uniforms, u, { uSteel: { value: PALETTE.chrome } });
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying float vAlong;\nvarying float vFront;\nuniform float uTurn;")
-      .replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>\nvAlong = uv.x;\nvFront = (position.y * sin(uTurn) + position.z * cos(uTurn)) / ${COIL.radius};`,
-      );
+      .replace("#include <common>", `#include <common>\nvarying float vNear;\nuniform float uYaw;${WIRE_VERTEX.pars}`)
+      .replace("#include <beginnormal_vertex>", WIRE_VERTEX.normal)
+      .replace("#include <begin_vertex>", `${WIRE_VERTEX.position}\nvNear = transformed.z * cos(uYaw) - transformed.x * sin(uYaw);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vAlong;\nvarying float vFront;\nuniform float uPulse;")
+      .replace("#include <common>", "#include <common>\nvarying float vNear;\nuniform float uMorph;\nuniform float uShine;\nuniform vec3 uSteel;")
       .replace(
-        "#include <emissivemap_fragment>",
-        `#include <emissivemap_fragment>
-float pulseAt = (vAlong - uPulse) / 0.09;
-totalEmissiveRadiance *= vColor.rgb * (1.0 + 1.5 * exp(-pulseAt * pulseAt));`,
+        "#include <color_fragment>",
+        `float steel = 1.0 - smoothstep(0.15, 0.75, uMorph);
+vec3 wireColor = mix(vColor.rgb, uSteel, steel);
+diffuseColor.rgb *= wireColor;`,
       )
-      .replace("#include <opaque_fragment>", "outgoingLight *= mix(0.5, 1.0, smoothstep(-0.9, 0.35, vFront));\n#include <opaque_fragment>");
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.34, steel);")
+      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.5, steel);")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= wireColor;")
+      .replace(
+        "#include <opaque_fragment>",
+        `outgoingLight = mix(outgoingLight, uShine * outgoingLight / (1.0 + outgoingLight), steel);
+outgoingLight *= mix(1.0, mix(0.5, 1.0, smoothstep(-0.35, 0.1, vNear)), uMorph);
+#include <opaque_fragment>`,
+      );
   };
   return mat;
 }
 
-/** Kemerlerin altında bekleyen ürünler; stok durağının ürün dosyası kullanılır (ek indirme yok) */
-function useProducts() {
-  const { scene } = useGLTF(asset(PRODUCTS), false, true);
-  return useMemo(() => {
-    const copies = new Map<Material, Material>();
-    return QUEUE.map((name) => {
-      const holder = new Group();
-      const src = scene.getObjectByName(name);
-      if (src) {
-        const copy = src.clone(true);
-        copy.position.set(0, 0, 0);
-        copy.traverse((o) => {
-          const mesh = o as Mesh;
-          if (!mesh.isMesh) return;
-          const from = mesh.material as Material;
-          if (!copies.has(from)) copies.set(from, tuneMaterial(from as MeshStandardMaterial));
-          mesh.material = copies.get(from)!;
-        });
-        holder.add(copy);
-      }
-      return holder;
-    });
-  }, [scene]);
-}
-
-function Products({ clock }: { clock: Clock }) {
-  const items = useProducts();
-  const narrow = useThree((s) => s.size.width < NARROW);
-  useFrame(() => {
-    const [fadeFrom, fadeTo] = narrow ? FALL.fadeNarrow : FALL.fade;
-    const n = items.length;
-    items.forEach((item, i) => {
-      // Sıradaki yeri: 0 = en önde; -1 = az önce satılan
-      let k = (((i - clock.step) % n) + n) % n;
-      if (k === n - 1) k = -1;
-      const x = COIL.pitch * (0.5 - k) + (k < 0 ? 0 : advance(clock.turn));
-      const leaving = k < 0 || (k === 0 && clock.turn > 0 && clock.since >= DROP);
-      if (leaving) {
-        const s = Math.max(0, clock.since - DROP);
-        const t = s / T.fall;
-        // Yeni tur başlayınca süre sıfırlanır: önceki turda satılan ürün raf ucunda yeniden belirmesin
-        item.visible = t < fadeTo && (k === 0 || clock.since >= T.turn);
-        if (!item.visible) return;
-        item.position.set(COIL.edge + FALL.forward * s, COIL.floor - FALL.gravity * s * s, 0);
-        item.rotation.z = -FALL.spin * s;
-        item.scale.setScalar(PRODUCT_SCALE * Math.max(1e-3, 1 - easeInOut(clamp01((t - fadeFrom) / (fadeTo - fadeFrom)))));
-        return;
-      }
-      // Yeni ürün, M'nin ilk sarımına girerken belirir
-      const grown = k < 2 ? 1 : k === 2 ? easeInOut(clamp01((clock.turn - 0.5) / 0.42)) : 0;
-      item.visible = grown > 0;
-      item.position.set(x, COIL.floor, 0);
-      item.rotation.z = 0;
-      item.scale.setScalar(PRODUCT_SCALE * Math.max(1e-3, grown));
-    });
+/** Tepsinin yüzeyi. Köşe renginde iki pişirilmiş gölge vardır: kırmızı = M, yeşil = rafta dört spiral */
+function trayMaterial(name: string, u: Uniforms) {
+  const f = FINISH[name] ?? FINISH.Panel_Koyu;
+  const mat = new MeshStandardMaterial({
+    color: f.color,
+    metalness: f.metal,
+    roughness: f.rough,
+    envMapIntensity: f.env,
+    emissive: f.color.clone().multiplyScalar(f.glow),
+    vertexColors: true,
   });
-  return items.map((item, i) => <primitive key={i} object={item} />);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uMorph = u.uMorph;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uMorph;")
+      .replace("#include <color_fragment>", "diffuseColor.rgb *= mix(vColor.g, vColor.r, uMorph);")
+      // raf yana dönünce ana ışıktan çıkar: içi okunur kalsın
+      .replace("#include <opaque_fragment>", "outgoingLight *= 1.6 - 0.6 * uMorph;\n#include <opaque_fragment>");
+  };
+  return mat;
 }
 
-function Model({ width = 2.8, getGlow, reduced = false, ...props }: MarkProps) {
+function Model({ width = 2.8, aside = CENTERED, getGlow, reduced = false, ...props }: MarkProps) {
   const { scene } = useGLTF(asset(MODEL), false, true);
   const { tier } = useQuality();
+  const spin = useRef<Group>(null);
+  const clock = useRef(0);
 
   const kit = useMemo(() => {
     const root = scene.clone(true);
-    const uniforms = { uTurn: { value: 0 }, uPulse: { value: -1 } };
-    const wire = wireMaterial(uniforms);
+    const uniforms: Uniforms = { uYaw: { value: 0 }, uPhase: { value: 0 }, uMorph: { value: 0 }, uShine: { value: 1 } };
     const made = new Map<string, MeshStandardMaterial>();
-    const finish = (name: string) => {
-      let mat = made.get(name);
-      if (!mat) {
-        const f = FINISH[name] ?? FINISH.Panel;
-        mat = new MeshStandardMaterial({
-          color: f.color,
-          metalness: f.metal,
-          roughness: f.rough,
-          envMapIntensity: f.env,
-          emissive: f.color.clone().multiplyScalar(f.glow),
-          vertexColors: true,
-        });
-        made.set(name, mat);
-      }
-      return mat;
-    };
     let light: MeshStandardMaterial | undefined;
     root.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
       const name = (mesh.material as Material).name;
-      if (name === "Tel") mesh.material = wire;
-      else if (name === "Isik") mesh.material = light ??= (mesh.material as MeshStandardMaterial).clone();
-      else mesh.material = finish(name);
+      if (name === "Isik") {
+        light ??= (mesh.material as MeshStandardMaterial).clone();
+        light.vertexColors = false;
+        mesh.material = light;
+      } else {
+        if (!made.has(name)) made.set(name, trayMaterial(name, uniforms));
+        mesh.material = made.get(name)!;
+      }
     });
-    const clock: Clock = { step: 0, turn: 0, since: T.cycle };
-    return { root, uniforms, wire, light, spinner: root.getObjectByName("Donen"), clock };
+    const dividers = root.getObjectByName("Bolme");
+    const dividerScale = dividers?.scale.y ?? 1;
+    return { root, uniforms, light, dividers, dividerScale, wire: wireMaterial(uniforms), coil: wireGeometry() };
   }, [scene]);
+
+  useEffect(
+    () => () => {
+      kit.coil.dispose();
+      kit.wire.dispose();
+    },
+    [kit],
+  );
 
   useEffect(() => {
     // Cila katmanı ikinci bir yansıma hesabıdır: zayıf cihazda kapatılır
     kit.wire.clearcoat = tier === "high" ? 1 : 0;
     kit.wire.needsUpdate = true;
+    kit.uniforms.uShine.value = tier === "high" ? 1.15 : 1.35;
   }, [kit, tier]);
 
-  useFrame((s) => {
+  useFrame((s, delta) => {
     const glow = getGlow ? getGlow() : 1;
     kit.wire.emissiveIntensity = 0.1 + 0.24 * glow;
     if (kit.light) kit.light.emissiveIntensity = 0.3 + 1.1 * glow;
-    if (reduced) return;
-    const time = s.clock.elapsedTime;
-    const step = Math.floor(time / T.cycle);
-    const t = time - step * T.cycle;
-    // Tur bitince bir sonraki adıma geçilir: yay başladığı duruşa (M'ye) döner, ürünler birer sıra öndedir
-    const turned = t >= T.turn;
-    const turn = turned ? 0 : easeInOut(t / T.turn);
-    kit.clock.step = turned ? step + 1 : step;
-    kit.clock.turn = turn;
-    kit.clock.since = t;
-    kit.uniforms.uTurn.value = Math.PI * 2 * turn;
-    kit.uniforms.uPulse.value = -0.3 + (1.6 * t) / T.turn;
-    if (kit.spinner) kit.spinner.rotation.x = Math.PI * 2 * turn;
+    if (!spin.current) return;
+    // Döngü, ziyaretçi durağa varınca baştan başlar: ilk görülen her zaman raftaki dört spiraldir
+    const step = Math.min(delta, 0.1);
+    clock.current = glow < 0.5 ? 0 : clock.current + step;
+    const morph = reduced ? 1 : morphAt(clock.current);
+    const shelf = 1 - ease(morph);
+    const yaw = shelf * (VIEW.yaw + Math.sin(s.clock.elapsedTime * 0.6) * VIEW.drift);
+    spin.current.rotation.set(shelf * VIEW.tilt, yaw, 0);
+    spin.current.position.set(shelf * aside.x, shelf * aside.y, 0);
+    spin.current.scale.setScalar((width / MODEL_WIDTH) * (1 + shelf * (aside.scale - 1)));
+    kit.uniforms.uYaw.value = yaw;
+    kit.uniforms.uMorph.value = morph;
+    kit.uniforms.uPhase.value = (kit.uniforms.uPhase.value + step * SPIN * shelf) % (Math.PI * 2);
+    if (kit.dividers) {
+      // Bölmeler spiraller kalkarken tepsinin yüzüne iner; M'nin ayakları açıkta kalır
+      const up = 1 - ease(Math.min(morph * 2, 1));
+      kit.dividers.visible = up > 0.01;
+      kit.dividers.scale.y = kit.dividerScale * Math.max(up, 0.01);
+    }
   });
 
   return (
     <group {...props}>
-      <group scale={width / MARK_MODEL.width}>
+      <group ref={spin} scale={width / MODEL_WIDTH}>
         <primitive object={kit.root} />
-        {PRODUCTS ? (
-          <ModelBoundary fallback={null}>
-            <Products clock={kit.clock} />
-          </ModelBoundary>
-        ) : null}
+        <mesh geometry={kit.coil} material={kit.wire} frustumCulled={false} />
       </group>
     </group>
   );
 }
 
 /**
- * Son duraktaki "M": otomat rafında, YANDAN görülen gerçek bir yay (public/models/mobvend-m-yay.opt.glb, K34).
- * Bir helisin iki sarımı yandan dört çizgi verir — çık, in, çık, in: M. Logoda da çıkan çizgiler önde, inenler arkadadır.
- * Yayın devamı çelik teldir ve soldaki motora girer. Motor bir tur atınca M dağılıp yeniden kurulur, sağdaki ürün düşer.
+ * Son duraktaki "M" (K38): otomat rafında yan yana dört aynı renk spiral, yandan görünür; gerilip birleşir, mavileşir ve
+ * logonun dört çizgisi olurlar. Tepsi ve bölmeler Blender modelidir (public/models/mobvend-m-raf.opt.glb); teller aynı ölçülerle
+ * parts/spiral-wire.ts'te kurulur.
  * `world.models.spiral` boşsa ya da dosya yüklenemezse dört kapsüllü M (ModelMark) gösterilir.
  *
- * - `width`: M'nin dünya birimindeki genişliği · `getGlow` 0–1: telin ve raydaki ışığın gücü · `reduced`: yay durur
+ * - `width`: M'nin dünya birimindeki genişliği · `aside`: raf görünümündeki kayma ve ölçek · `getGlow` 0–1: telin ve tepsinin ışığı · `reduced`: dönmez, M olarak durur
  */
 export function SpiralMark({ reduced, ...props }: MarkProps) {
   const fallback = <BrandMark {...props} />;

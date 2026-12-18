@@ -643,8 +643,8 @@ export const world = {
     fleet: "/models/filo.opt.glb" as string,
     /** Raporlama durağının çubukları, disk sütunları ve halka göstergesi (K31). Boşsa kodla çizilen tek sıralı grafik gösterilir */
     charts: "/models/rapor.opt.glb" as string,
-    /** Son duraktaki (İletişim) "M": yandan görünen iki sarımlık otomat yayı (K34). Boşsa aşağıdaki dört kapsüllü M gösterilir */
-    spiral: "/models/mobvend-m-yay.opt.glb" as string,
+    /** Son duraktaki (İletişim) "M": tepsi üstünde, önden M, yandan otomat spirali (K36). Boşsa aşağıdaki dört kapsüllü M gösterilir */
+    spiral: "/models/mobvend-m-raf.opt.glb" as string,
     /** Dört kapsüllü "M" (K27): `spiral` boşsa ya da yüklenemezse kullanılır. Bu da boşsa kodla çizilen M gösterilir */
     mark: "/models/mobvend-m.opt.glb" as string,
     /** Uygulama alanları durağının döner tablası ve 6 cihazı (K28). Boşsa kodla çizilen sade maketler gösterilir */
@@ -735,7 +735,7 @@ export const world = {
     },
     contact: {
       position: [0, 4.5, -59.2],
-      target: [-0.3, 1.86, -68],
+      target: [-0.3, 1.66, -68],
       mobilePosition: [0, 4.7, -56.8],
       mobileTarget: [0, 1.1, -68],
     },
