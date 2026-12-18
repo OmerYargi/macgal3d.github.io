@@ -7,40 +7,37 @@ import { world, type Vec3 } from "@/content/site.config";
 import { SpiralMark } from "../parts/ModelSpiralMark";
 import { FlowLine } from "../parts/FlowLine";
 import { ContactShadow } from "../parts/ContactShadow";
+import { MARK, markMotor } from "../parts/stage-layout";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
 import { useQuality } from "../quality";
 
 const I = stopIndex("contact");
-const MARK_WIDTH = 3.3;
-/**
- * Logonun duruşu (radyan): yana dönük durur ve az salınır. Tam önden bakışta sarımlar üst üste biner, spiral olduğu
- * anlaşılmaz; 0,5'ten fazla dönerse bu kez M okunmaz.
- */
-const TURN = { rest: 0.34, swing: 0.13, lean: 0.1, tilt: 0.02 } as const;
+const TURN = MARK.turn;
 
 /**
- * Durak 9 — İletişim: tüm veri hatları büyük 3D M logosunda birleşir.
- * Logo, otomat rafındaki bir spiraldir (Blender modeli, components/three/parts/ModelSpiralMark): sarımların kesiti
- * gerçek logonun dış hattıdır, yay döndükçe raftan bir ürün düşer.
+ * Durak 9 — İletişim: tüm veri hatları tek bir motorda birleşir; motor, yandan bakınca "M" okunan otomat yayını döndürür
+ * (Blender modeli, components/three/parts/ModelSpiralMark). Ölçü ve duruş: parts/stage-layout.ts → MARK.
  */
 export function ContactStop() {
   const group = useStopGroup(I, 1.4);
   const float = useRef<Group>(null);
-  const { reduced } = useQuality();
+  const { reduced, portrait } = useQuality();
+  const { width, shift } = portrait ? MARK.portrait : MARK.wide;
   const anchor = world.anchors.logo;
   const shadow = useRef<Mesh>(null);
 
-  // Yanlardan ve yukarıdan logoya akan ek hatlar ("her şey tek noktada birleşir"). Hepsi rafın arkasındaki
-  // motor panelinin ardında biter (spirali döndüren veri); hiçbirinin ucu boşlukta ya da logonun önünde görünmez.
+  // Soldan, sağdan ve yukarıdan gelen ek hatlar ("her şey tek noktada birleşir"). Hepsi motorun içinde biter; sağdan
+  // gelen hat M'nin arkasından dolaşır. Hiçbirinin ucu boşlukta ya da M'nin önünde görünmez.
   const feeds = useMemo<Vec3[][]>(() => {
     const [x, y, z] = anchor;
+    const m = markMotor(portrait);
     return [
-      [[x - 7, y - 2.4, z + 4], [x - 4, y - 0.6, z - 0.6], [x - 1.0, y - 0.5, z - 1.75]],
-      [[x + 7, y - 1.6, z + 4], [x + 4, y + 0.2, z - 0.8], [x + 1.0, y - 0.5, z - 1.75]],
-      [[x, y + 6, z - 4], [x + 0.6, y + 2.6, z - 3.0], [x, y - 0.5, z - 1.75]],
+      [[x - 8, y - 2.4, z + 3], [m[0] - 2.2, m[1] + 0.3, m[2] - 0.9], m],
+      [[x + 8, y - 0.6, z + 1], [x + 3.6, y + 0.5, z - 3.4], [x - 0.6, y + 0.1, z - 3.2], m],
+      [[x - 3.5, y + 6, z - 5], [m[0] - 0.9, m[1] + 2.4, m[2] - 1.6], m],
     ];
-  }, [anchor]);
+  }, [anchor, portrait]);
 
   useFrame((s) => {
     // Logo, önceki duraktan bakıldığında görünmesin: yaklaştıkça sıfırdan büyür ("birleşme" hissi)
@@ -61,10 +58,10 @@ export function ContactStop() {
     <group ref={group}>
       <group position={[...anchor]}>
         <group ref={float} rotation={[TURN.lean, TURN.rest, 0]}>
-          <SpiralMark width={MARK_WIDTH} getGlow={glow} reduced={reduced} />
+          <SpiralMark width={width} position-x={shift} getGlow={glow} reduced={reduced} />
         </group>
-        {/* logo havada durur: gölgesi zeminde, geniş ve soluk */}
-        <ContactShadow ref={shadow} size={[MARK_WIDTH * 2.2, MARK_WIDTH * 1.1]} opacity={0.2} position={[0, -anchor[1] + 0.004, 0]} />
+        {/* raf havada durur: gölgesi zeminde, geniş ve soluk */}
+        <ContactShadow ref={shadow} size={[width * 2.4, width * 1.1]} opacity={0.2} position={[0, -anchor[1] + 0.004, 0]} />
       </group>
       {feeds.map((pts, i) => (
         <FlowLine key={i} points={pts} radius={0.01} packets={4} packetSize={0.04} speed={0.18} tubeOpacity={0.6} getIntensity={glow} />

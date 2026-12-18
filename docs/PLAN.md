@@ -19,7 +19,7 @@ Ziyaretçi sayfayı kaydırdıkça kamera tek, kesintisiz bir yol izler. Yolun b
 | 6 | **Raporlama** | Siyah cam kaidede saatlik satış dağılımı biçiminde yükselen 24 yuvarlatılmış, ışıklı sütun (cama yansır), arkada eğilim levhası ve ölçek kafesi, kalın 3B halka grafik; dörtte üç açıyla (K23). Temsilîdir, rakam yoktur. | "Şeffaf ve Detaylı Finansal Raporlama" + filtreler + analitik içgörüler | Şeffaflık |
 | 7 | **Tek platform** | Üç modül halkası (ödeme / telemetri / stok) bir çekirdeğin etrafında birleşir. | "Üç modül, tek platform" + "Tüm Otomatlarınız, Tek Panelde" 6 özellik | Bütünlük |
 | 8 | **Uygulama alanları** | Döner tabla üzerinde 6 prosedürel silüet: otomat, araç yıkama, şarj istasyonu, kahve makinesi, su dolum, bahşiş noktası. | "Doğru altyapı her şeyi değiştirir!" + 6 alan | Kapsam |
-| 9 | **İletişim (CTA)** | Kamera geri çekilir. Tüm veri hatları birleşip büyük **3D M logosuna** ulaşır: otomat rafında, logonun dış hattını çizen bir spiral; yay döndükçe ürün düşer (K33). | "Otomatlarınızı birlikte dijitalleştirelim" + telefon, WhatsApp, e-posta, adres, form bağlantısı | Kapanış, eylem |
+| 9 | **İletişim (CTA)** | Kamera geri çekilir. Tüm veri hatları birleşip büyük **3D M logosuna** ulaşır: otomat rafında yandan görünen yayın iki sarımı M'yi çizer; motor yayı döndürünce ürün düşer (K34). | "Otomatlarınızı birlikte dijitalleştirelim" + telefon, WhatsApp, e-posta, adres, form bağlantısı | Kapanış, eylem |
 
 Kamera her durakta kısa bir süre **bekler** (bölüm ekranın ortasındayken sabit kalır), duraklar arasında
 yumuşak eğriyle uçar. Fare hareketi kameraya hafif paralaks verir.

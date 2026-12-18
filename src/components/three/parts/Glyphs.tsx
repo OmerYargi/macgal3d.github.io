@@ -8,7 +8,7 @@ import { BUDGET, useQuality } from "../quality";
 import { PALETTE } from "../palette";
 import { scrollState } from "../scroll-store";
 import { seeded } from "./shared";
-import { RAIL_POINTS } from "./DataRail";
+import { railPoints } from "./DataRail";
 import { GLYPH_KINDS, GLYPH_SPINS, buildGlyph, type GlyphKind } from "./glyph-shapes";
 import { SCREEN, blocked, see, stopViews, type Seen } from "./stage-layout";
 
@@ -82,7 +82,7 @@ function layout(count: number, portrait: boolean): Spot[] {
     false,
     "centripetal",
   ).getPoints(180);
-  const thread = new CatmullRomCurve3(RAIL_POINTS.map(v3), false, "centripetal").getPoints(260);
+  const thread = new CatmullRomCurve3(railPoints(portrait).map(v3), false, "centripetal").getPoints(260);
   const keepOut = KEEP_OUT.map(([c, r]) => [v3(c), r] as const);
 
   const spots: Spot[] = [];

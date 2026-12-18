@@ -20,7 +20,7 @@ const LIGHT = "M_Isik";
 /** Sahne ışığı ve filmik eğri açık yüzeyi soldurur; taban renk kısılınca ekrandaki ton logoya oturur */
 const ALBEDO = 0.4;
 
-// Son durakta spiral M varken (ModelSpiralMark, K33) bu dosya yalnızca yedektir: önceden indirilmez
+// Son durakta spiral M varken (ModelSpiralMark, K34) bu dosya yalnızca yedektir: önceden indirilmez
 if (MODEL && !world.models.spiral) useGLTF.preload(asset(MODEL), false, true);
 
 type MarkProps = { width?: number; getGlow?: () => number } & ThreeElements["group"];

@@ -736,6 +736,8 @@ Sonra sıradaki mekân öne gelir. Ziyaretçi bir mekân düğmesine basarsa ken
 
 ## K33 — Son duraktaki "M": otomat spirali (site sahibinin isteği, 17.12.2026)
 
+> **K34 ile değişti (18.12.2026).** Aşağıdaki tasarım artık sitede değildir.
+
 **İstek:** "Otomatlarınızı birlikte dijitalleştirelim" bölümündeki 3D M, otomat spirali gibi görünsün; bakan kişi bunu anlasın.
 
 **Karar:** Dört kapsüllü M'nin (K27) yerine `public/models/mobvend-m-spiral.opt.glb` (257 KB, 41 bin üçgen) geldi: otomat rafında
@@ -754,6 +756,26 @@ doğru dizilir. Önden logonun silueti, açıdan bakınca otomat yayı görünü
 - Kamera biraz yukarıdan bakar (`cameras.contact`); veri hatları rafın motor panelinin ardında biter.
 
 **Geri almak:** `world.models.spiral: ""` (K27'deki M gösterilir; o dosya yedek olarak duruyor, normalde indirilmez).
+
+## K34 — Son duraktaki "M": yandan görünen otomat yayı (site sahibinin fikri, 18.12.2026)
+
+**İstek:** Bir otomat spirali yandan bakınca M harfine benzer; son duraktaki 3D M bu fikirle tasarlansın.
+
+**Karar:** K33'ün yerine `public/models/mobvend-m-yay.opt.glb` (172 KB, 29 bin üçgen) geldi. K33'te yayın ekseni izleyiciye bakıyordu ve M,
+telin dış hat kesitiydi. Burada yay **yandan** görülür: bir helisin iki sarımı dört çizgi verir (çık, in, çık, in), yani M'nin kendisidir.
+
+- **Logoyla ilişkisi:** M, logonun kutusunu (140,3 × 72,7) tam doldurur. Logoda da çıkan çizgiler önde, inenler arkadadır. Renkler logonun
+  bacak renkleridir, tel boyunca kesintisiz geçer. Tel, logonun çizgisinden incedir: logo kalınlığında yay değil hortum gibi duruyordu.
+- **Biçim:** eksenden bakınca tam dairedir. Yalnızca eksen boyunca ilerleyişi ayarlandı (`build_my.py` → `K`): düz bacak, yuvarlak köşe.
+- **Otomat olduğunu anlatan parçalar:** M'nin devamı sık sarımlı çelik yaydır ve soldaki motora girer; raf, kılavuz çıtalar, uçta boş fiyat
+  etiketi, iki kemerin altında ürünler (`urunler.opt.glb`, ek indirme yok).
+- **Hareket:** 5,2 sn'de bir yay kendi ekseninde bir tam tur atar; M dağılıp yeniden kurulur, öndeki ürün sağdan düşer (solda başlık vardır).
+  Tur başında motordan uca bir ışık akar. "Hareketi azalt" modunda durur.
+- **Veri hatları** motorun içinde biter. Yeri ekran yönüne göre değişir: `parts/stage-layout.ts` → `MARK`, `markMotor`.
+- **Duruş:** hafif sağdan bakılır (`MARK.turn`). Açı büyürse M halkalara, soldan bakılırsa "U"ya dönüşür.
+
+**Geri almak:** `world.models.spiral: ""` K27'deki M'yi gösterir (veri hatları yine motorun yerinde, M'nin solunda biter). K33'e dönmek için
+`objects-3d/mobvend-m-spiral/web-k33/` içindeki üç bileşen ve model geri konur; `Glyphs.tsx` yine `RAIL_POINTS` kullanmalıdır.
 
 ## Site sahibinin doğrulaması gereken açık maddeler
 

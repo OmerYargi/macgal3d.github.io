@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
 import { world, type Vec3 } from "@/content/site.config";
 import { BUDGET, useQuality } from "../quality";
 import { FlowLine } from "./FlowLine";
+import { markMotor } from "./stage-layout";
 
 const A = world.anchors;
 const add = (p: Vec3, d: Vec3): Vec3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
@@ -17,11 +19,11 @@ const onChart = (p: Vec3): Vec3 => {
  * "İplik": tüm durakları birbirine bağlayan ana veri hattı — "bir ödemenin yolculuğu".
  * Yolculuğun baştan sona tek sabit öğesidir; kamera her durakta onu yeniden bulur (bkz. K22).
  * Terminalden başlar, otomatın içinden geçer, uyumlu otomatlar sırasının arkasından göğe,
- * filoya yükselir; stok, raporlama ve platformdan geçip son durakta M logosunda biter.
+ * filoya yükselir; stok, raporlama ve platformdan geçip son durakta M yayını döndüren motorda biter (motorun yeri dikey ekranda farklıdır).
  * Noktalar sahne merkezlerine (world.anchors) göre hesaplanır; nesnelerin içinden değil
  * hemen arkasından/üstünden geçecek şekilde kaydırılmıştır.
  */
-export const RAIL_POINTS: readonly Vec3[] = [
+export const railPoints = (portrait: boolean): readonly Vec3[] => [
   add(A.terminal, [0, 0, -0.04]),
   add(A.machine, [0.3, 0.9, -0.25]),
   add(A.machine, [0.1, 1.5, -2.2]),
@@ -45,16 +47,18 @@ export const RAIL_POINTS: readonly Vec3[] = [
   add(A.turntable, [0, 2.4, -0.4]),
   add(A.turntable, [0, 0.4, 0]),
   add(A.turntable, [-2.6, 4.4, -5.5]),
-  // logonun üstünden aşıp arkasına iner: hat M'nin önünden geçmez, rafın motor panelinin ardında biter
-  add(A.logo, [2.9, 2.1, -3.0]),
-  add(A.logo, [0.6, -0.5, -1.75]),
+  // M'nin üstünden ve arkasından sola aşar, motora yukarıdan iner: hat M'nin önünden geçmez
+  add(A.logo, [1.2, 3.0, -3.6]),
+  add(markMotor(portrait), [0, 1.9, -1.5]),
+  markMotor(portrait),
 ];
 
 export function DataRail() {
-  const { tier } = useQuality();
+  const { tier, portrait } = useQuality();
+  const points = useMemo(() => railPoints(portrait), [portrait]);
   return (
     <FlowLine
-      points={RAIL_POINTS}
+      points={points}
       radius={0.011}
       packets={BUDGET[tier].packets}
       packetSize={0.03}
