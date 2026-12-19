@@ -10,6 +10,8 @@ import { useQuality } from "./quality";
 
 const v = (p: Vec3) => new Vector3(p[0], p[1], p[2]);
 const L = world.lens;
+/** Bakılan nokta bundan yakınsa (m) paralaks ve salınım orantılı azalır */
+const PARALLAX_REACH = 2.6;
 /** Dönüşte yatış (K25): bakış yönü saniyede 1 radyan dönerken kaç radyan yatılır, en çok kaç radyan */
 const BANK = { perTurn: 0.03 * world.transit.bank, max: 0.045 * Math.min(1.5, world.transit.bank), ease: 4.5 };
 
@@ -21,6 +23,7 @@ const BANK = { perTurn: 0.03 * world.transit.bank, max: 0.045 * Math.min(1.5, wo
  *   ilerleme çok yavaş sürer; kamera hiç tam durmaz.
  * - Mercek nefes alır: durakta dar açı (portre gibi sakin), duraklar arasında geniş açı (hız hissi).
  * - Fare paralaksı yaylıdır (kritik sönümlü): kamera imlece göre birkaç santim kayar; bakış sabit kalır.
+ *   Yakın çekimde (ödeme durağı, K41) kayma ve salınım uzaklıkla orantılı küçülür: aynı santimler yakında büyük bir dönüştür.
  * - Dönüşte yatış (K25): bakış yönü döndükçe kamera dönüş yönüne birkaç derece yatar (uçan kamera hissi);
  *   durakta bakış dönmediği için ufuk düzdür.
  * - Hareketi azalt: kamera uçmaz, en yakın durağa doğrudan geçer; salınım, paralaks ve yatış yoktur.
@@ -64,7 +67,9 @@ export function CameraRig() {
     }
 
     if (!reduced) {
-      tmp.dir.subVectors(tmp.target, tmp.pos).normalize();
+      tmp.dir.subVectors(tmp.target, tmp.pos);
+      const near = Math.min(1, tmp.dir.length() / PARALLAX_REACH);
+      tmp.dir.normalize();
       tmp.right.crossVectors(tmp.dir, camera.up).normalize();
       tmp.up.crossVectors(tmp.right, tmp.dir).normalize();
 
@@ -83,7 +88,9 @@ export function CameraRig() {
       const swayX = Math.sin(time * 0.23) * L.sway;
       const swayY = Math.sin(time * 0.31 + 1.3) * L.sway * 0.6;
 
-      tmp.pos.addScaledVector(tmp.right, s.x * L.parallax[0] + swayX).addScaledVector(tmp.up, s.y * L.parallax[1] + swayY);
+      tmp.pos
+        .addScaledVector(tmp.right, (s.x * L.parallax[0] + swayX) * near)
+        .addScaledVector(tmp.up, (s.y * L.parallax[1] + swayY) * near);
     }
 
     camera.position.copy(tmp.pos);

@@ -2,89 +2,128 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
-import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from "three";
+import { DoubleSide, MathUtils, MeshBasicMaterial, type Group, type Mesh } from "three";
 import { world } from "@/content/site.config";
+import { CreditCard } from "../parts/CreditCard";
+import { PAVO_SCREEN } from "../parts/PavoTerminal";
+import { PAYMENT } from "../parts/payment-cycle";
 import { MACHINE } from "../parts/VendingMachine";
-import { flatMaterial } from "../parts/shared";
 import { PALETTE } from "../palette";
 import { stopIndex } from "../stops";
 import { useStopGroup, weightOf } from "../useStop";
 import { useQuality } from "../quality";
 
 const I = stopIndex("payment");
-const CYCLE = 3.2; // sn: telefon yaklaşır → dokunur → onay → geri çekilir
+
+/**
+ * Kartın iki duruşu, PAVO ekranının merkezine göre (metre, radyan): beklerken cihazın sağında ve önünde, okunurken ekranın
+ * alt yarısının önünde. Üst yarı açık kalır: onay işareti orada belirir (PavoTerminal).
+ */
+const REST = {
+  wide: { position: [0.152, 0.012, 0.1], rotation: [-0.12, 0.42, -0.1] },
+  portrait: { position: [0.105, 0.03, 0.1], rotation: [-0.12, 0.3, -0.12] },
+} as const;
+const TAP = { position: [0.006, -0.031, 0.0075], rotation: [-0.1, 0.02, 0.07] } as const;
+/** Yaklaşırken çizdiği yayın yüksekliği (m): kart cihazın kenarına sürtünmeden önden dolaşır */
+const ARC = 0.045;
+
+/** NFC halkası: ilk yarıçapı (m), kaç kat büyüdüğü, süresi ve halkaların arası (sn) */
+const RING = { radius: 0.02, grow: 3.4, time: 0.85, gap: 0.2 } as const;
 
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 
+/** Kartın yolu: 0 = beklerken, 1 = okunurken */
+function approachAt(t: number) {
+  if (t < PAYMENT.approach) return 0;
+  if (t < PAYMENT.touch) return ease((t - PAYMENT.approach) / (PAYMENT.touch - PAYMENT.approach));
+  if (t < PAYMENT.leave) return 1;
+  if (t < PAYMENT.back) return 1 - ease((t - PAYMENT.leave) / (PAYMENT.back - PAYMENT.leave));
+  return 0;
+}
+
 /**
- * Durak 1 — Ödeme: telefon terminale dokunur, NFC halkaları yayılır, ekran onay verir ve
- * otomattan ürün düşer (ürünün düşmesi HeroStop'taki otomatın satış döngüsüdür; ikisi eş zamanlıdır).
- * Desteklenen ödeme yöntemleri HTML katmanında logolarıyla gösterilir; sahnede temsilî nesne yoktur.
+ * Durak 1 — Ödeme (K41): temassız kredi kartı, otomatın üzerindeki PAVO cihazına okutulur; NFC halkaları yayılır ve cihazın
+ * ekranı onay verir. Onayı HeroStop'taki otomatın satış döngüsü gösterir; ikisi aynı saati okur (parts/payment-cycle.ts).
+ * Desteklenen ödeme yöntemleri HTML katmanında logolarıyla gösterilir.
  */
 export function PaymentStop() {
   const group = useStopGroup(I, 1.3);
-  const { reduced } = useQuality();
+  const { reduced, portrait } = useQuality();
   const m = world.anchors.machine;
-  const origin: [number, number, number] = [m[0] + MACHINE.terminal[0], m[1] + MACHINE.terminal[1], m[2] + MACHINE.terminal[2]];
+  const s = world.models.machineSpec.terminalScale;
+  const origin: [number, number, number] = [
+    m[0] + MACHINE.terminal[0] + PAVO_SCREEN.center[0] * s,
+    m[1] + MACHINE.terminal[1] + PAVO_SCREEN.center[1] * s,
+    m[2] + MACHINE.terminal[2] + PAVO_SCREEN.center[2] * s,
+  ];
 
-  const phone = useRef<Group>(null);
+  const card = useRef<Group>(null);
   const rings = useRef<(Mesh | null)[]>([]);
-  const content = useRef<Group>(null);
 
-  const mats = useMemo(
-    () => ({
-      phone: new MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.3, roughness: 0.32 }),
-      phoneScreen: flatMaterial(PALETTE.chrome),
-      ring: Array.from(
+  const ringMats = useMemo(
+    () =>
+      Array.from(
         { length: 3 },
-        () => new MeshBasicMaterial({ color: PALETTE.primaryOnDark.clone().multiplyScalar(2.2), transparent: true, opacity: 0, side: DoubleSide, toneMapped: false, depthWrite: false }),
+        () =>
+          new MeshBasicMaterial({
+            color: PALETTE.primaryOnDark.clone().multiplyScalar(2.2),
+            transparent: true,
+            opacity: 0,
+            side: DoubleSide,
+            toneMapped: false,
+            depthWrite: false,
+          }),
       ),
-    }),
     [],
   );
 
-  useFrame((s) => {
+  useFrame((state) => {
     const w = weightOf(I);
-    if (content.current) content.current.scale.setScalar(Math.max(0.001, ease(w)));
-    const t = reduced ? 1.6 : s.clock.elapsedTime % CYCLE;
+    const time = state.clock.elapsedTime;
+    const t = reduced ? PAYMENT.still : time % PAYMENT.cycle;
 
-    // Telefon yolu: uzak (0) ↔ dokunma (1)
-    const approach = t < 1.1 ? ease(t / 1.1) : t < 2.4 ? 1 : 1 - ease((t - 2.4) / 0.8);
-    if (phone.current) {
-      phone.current.position.set(0.2 * (1 - approach), -0.05 + 0.03 * (1 - approach), 0.07 + 0.3 * (1 - approach));
-      phone.current.rotation.set(-0.25 * (1 - approach), -0.5 * (1 - approach), 0.15);
+    if (card.current) {
+      const k = approachAt(t);
+      const rest = portrait ? REST.portrait : REST.wide;
+      const mix = (a: number, b: number) => MathUtils.lerp(a, b, k);
+      // Beklerken hafifçe süzülür; okunurken sabittir
+      const float = reduced ? 0 : (1 - k) * Math.sin(time * 1.7) * 0.0025;
+      card.current.position.set(
+        mix(rest.position[0], TAP.position[0]),
+        mix(rest.position[1], TAP.position[1]) + float,
+        mix(rest.position[2], TAP.position[2]) + ARC * Math.sin(Math.PI * k) * (1 - k),
+      );
+      card.current.rotation.set(
+        mix(rest.rotation[0], TAP.rotation[0]),
+        mix(rest.rotation[1], TAP.rotation[1]),
+        mix(rest.rotation[2], TAP.rotation[2]),
+      );
+      // Durağa yaklaşırken belirir, uzaklaşırken küçülüp kaybolur
+      card.current.scale.setScalar(Math.max(0.001, ease(w)));
     }
 
-    // NFC halkaları: dokunma anında sırayla genişleyip söner
+    // NFC halkaları: okunma anında sırayla genişleyip söner
     rings.current.forEach((r, i) => {
       if (!r) return;
-      const local = (t - 1.0 - i * 0.22) / 0.9;
+      const local = (t - PAYMENT.touch + 0.1 - i * RING.gap) / RING.time;
       const on = local > 0 && local < 1;
       const k = on ? local : 0;
-      r.scale.setScalar(0.4 + k * 2.2);
-      mats.ring[i].opacity = on ? (1 - k) * 0.9 * w : 0;
+      r.scale.setScalar(1 + k * RING.grow);
+      ringMats[i].opacity = on ? (1 - k) * 0.9 * w : 0;
     });
   });
 
   return (
-    <group ref={group} position={origin}>
-      <group ref={content}>
-        {/* Telefon */}
-        <group ref={phone}>
-          <RoundedBox args={[0.075, 0.15, 0.009]} radius={0.008} smoothness={2} material={mats.phone} />
-          <mesh position={[0, 0, 0.0052]} material={mats.phoneScreen}>
-            <planeGeometry args={[0.066, 0.136]} />
-          </mesh>
-        </group>
-
-        {/* NFC halkaları (terminal yüzüne paralel) */}
-        {mats.ring.map((mat, i) => (
-          <mesh key={i} ref={(el) => void (rings.current[i] = el)} position={[0, -0.01, 0.03]} material={mat}>
-            <ringGeometry args={[0.09, 0.096, 64]} />
-          </mesh>
-        ))}
+    <group ref={group} position={origin} scale={s}>
+      <group ref={card}>
+        <CreditCard />
       </group>
+      {/* NFC halkaları: kart ile ekran arasından, cihazın yüzüne paralel yayılır */}
+      {ringMats.map((mat, i) => (
+        <mesh key={i} ref={(el) => void (rings.current[i] = el)} position={[TAP.position[0], TAP.position[1], 0.004]} material={mat}>
+          <ringGeometry args={[RING.radius, RING.radius * 1.06, 64]} />
+        </mesh>
+      ))}
     </group>
   );
 }

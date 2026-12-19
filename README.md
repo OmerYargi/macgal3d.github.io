@@ -229,6 +229,8 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
 | Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
+| PAVO ödeme cihazı modeli (`public/models/pavo.opt.glb`) | Bu proje için Blender'da, site sahibinin verdiği üç cihaz fotoğrafından üretildi; ekran görüntüsü ve simgeler kodla yeniden çizildi, yazısı Inter (SIL OFL 1.1). Cihazın tasarımı ve PAVO logosu hak sahibine aittir; fotoğrafların kaynağı ve kullanım izni **[DOLDURULACAK]** |
+| Kredi kartı modeli (`public/models/kredi-karti.opt.glb`) | Bu proje için Blender'da üretildi (dokusu kodla çizildi); banka, kart kuruluşu ya da gerçek bir kart örnek alınmadı |
 | 3D "M" spirali modeli (`public/models/mobvend-m-v5.opt.glb`) ve altındaki logo yazısı (`public/images/mobvend-yazi.webp`) | Site sahibinin verdiği `MOBVEND-Spiral-V5.blend` dosyasından; işaret MOBVEND'e aittir. Dosyayı üreten ve kullanım hakkı **[DOLDURULACAK]** |
 | Yedek 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
 | Uygulama alanları modeli (`public/models/uygulama-alanlari.opt.glb`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir markanın cihazı ya da aracı örnek alınmadı |

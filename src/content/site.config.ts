@@ -188,7 +188,7 @@ export const theme = {
   scene: {
     /** Boşluk: tuvalin zemini (theme.cine.paper ile aynı tutun; durak tonları world.looks içinde) */
     void: "#05070B",
-    /** Koyu gövde ve ekran zemini (terminal kasası, telefon, ekran dokuları, vitrin içi gölgeler) */
+    /** Koyu gövde ve ekran zemini (terminal kasası, ekran dokuları, vitrin içi gölgeler) */
     ink: "#0A0F1A",
     /** Işıklı yüzey beyazı (LED şeritler, ekran çizgileri, düğümler) */
     surface: "#FFFFFF",
@@ -577,11 +577,12 @@ export const world = {
     machine: "/models/otomat.opt.glb" as string,
     /**
      * Bu modelin ölçüleri (metre; taban y = 0, ön yüz +Z). Model değişirse birlikte güncelleyin.
-     * Terminal, otomatın iki boş çelik plakasının (kâğıt para / kart yuvası yeri) üstüne oturur.
+     * `terminal`: PAVO cihazının arka yüzünün oturduğu nokta; otomatın iki boş çelik plakasının (kâğıt para / kart yuvası
+     * yeri) üstüdür. `terminalScale: 1` gerçek ölçüdür (≈ 9,6 × 14,6 cm).
      */
     machineSpec: {
       size: [1.117, 1.83, 0.86],
-      terminal: [0.4565, 1.468, 0.457],
+      terminal: [0.4596, 1.468, 0.4327],
       terminalScale: 1,
       /** Kolonun içindeki kontrol kartı: merkezi ve [genişlik, yükseklik] (röntgen görünümü) */
       board: [0.456, 0.78, -0.1],
@@ -639,6 +640,10 @@ export const world = {
         },
       ],
     },
+    /** Otomatın üzerindeki ödeme cihazı: PAVO (K41). Boşsa kodla çizilen terminal gösterilir */
+    terminal: "/models/pavo.opt.glb" as string,
+    /** Ödeme durağında cihaza okutulan kredi kartı (K41). Boşsa düz bir kart gösterilir */
+    card: "/models/kredi-karti.opt.glb" as string,
     /** Stok durağında otomatın raflarını dolduran ürünler ve dönen yaylar (K29). Boşsa kodla çizilen otomat gösterilir */
     products: "/models/urunler.opt.glb" as string,
     /** Telemetri durağının çekirdeği, lokasyonları ve cihazları (K30). Boşsa kodla çizilen ağ şeması gösterilir */
@@ -657,7 +662,7 @@ export const world = {
   /** Sahnelerin dünyadaki merkezleri (3D bileşenler buradan okur) */
   anchors: {
     machine: [0, 0, 0],
-    terminal: [0.4565, 1.468, 0.457],
+    terminal: [0.4596, 1.468, 0.457],
     /** Personel Kart sahnesi: giriş ile entegrasyon arasında, yolun solunda (K32) */
     wallet: [-12.5, 0, 0],
     brandsRow: [-1.2, 0, -5],
@@ -685,10 +690,11 @@ export const world = {
       mobileTarget: [0, -0.48, 0],
     },
     payment: {
-      position: [1.9, 1.6, 2.6],
-      target: [-0.42, 1.36, 0.7],
-      mobilePosition: [0.67, 1.57, 2.9],
-      mobileTarget: [0.42, 0.84, 0.4],
+      // Yakın çekim (K41): PAVO ve kart gerçek ölçüsündedir; kamera cihaza ~75 cm (dikeyde ~60 cm) yaklaşır
+      position: [0.805, 1.547, 1.122],
+      target: [0.309, 1.357, 0.577],
+      mobilePosition: [0.624, 1.543, 1.044],
+      mobileTarget: [0.469, 1.326, 0.493],
     },
     wallet: {
       position: [-5.0, 3.3, 6.5],

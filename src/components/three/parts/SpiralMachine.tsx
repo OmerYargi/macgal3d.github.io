@@ -29,6 +29,7 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { HEX, PALETTE } from "../palette";
 import { PaymentTerminal } from "./PaymentTerminal";
+import { PAYMENT } from "./payment-cycle";
 import { drawMark, flatMaterial, getGlowTexture } from "./shared";
 
 /* ========================================================================== */
@@ -167,8 +168,8 @@ export const STOCK_SPEC: MachineSpec = {
 
 /**
  * Giriş / ödeme / entegrasyon duraklarındaki ana otomat: gerçekçi oranlar, terminal gerçek boyutta
- * ve gerçek yükseklikte (1,32 m) — ödeme durağında telefon buna dokunur.
- * Satış döngüsü ödeme durağının telefon animasyonuyla (3,2 sn) eş zamanlıdır.
+ * ve gerçek yükseklikte (1,32 m) — ödeme durağında kredi kartı buna okutulur.
+ * Satış döngüsü ödeme durağındaki kartın okunuşuyla eş zamanlıdır (payment-cycle.ts).
  */
 export const HERO_SPEC: MachineSpec = {
   width: 1.25,
@@ -186,7 +187,7 @@ export const HERO_SPEC: MachineSpec = {
   coilFront: 0.12,
   ...MOBVEND_LOOK,
   column: { screen: [1.74, 0.24, 0.15], terminal: [1.32, 1], keypad: [1.0, 0.55], slot: 0.84, coin: 0.72 },
-  timing: { cycle: 3.2, vendStart: 1.45, vendEnd: 2.05, fall: 0.65, refillStart: 99, reducedT: 0.5 },
+  timing: { cycle: PAYMENT.cycle, vendStart: PAYMENT.okFrom + 0.3, vendEnd: PAYMENT.okFrom + 0.9, fall: 0.65, refillStart: 99, reducedT: 0.5 },
   alerts: false,
   vend: true,
 };

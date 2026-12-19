@@ -1,14 +1,17 @@
 "use client";
 
-import { Component, useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { BoxGeometry, EdgesGeometry, LineBasicMaterial, MeshStandardMaterial, type Material, type Mesh } from "three";
 import { asset } from "@/lib/base-path";
 import { world } from "@/content/site.config";
 import { PALETTE } from "../palette";
-import { PaymentTerminal } from "./PaymentTerminal";
+import { PavoTerminal } from "./PavoTerminal";
+import { PAYMENT, approvalAt } from "./payment-cycle";
 import { flatMaterial } from "./shared";
+
+export { ModelBoundary } from "./ModelBoundary";
 
 const SPEC = world.models.machineSpec;
 
@@ -71,14 +74,10 @@ export function tuneMaterial(src: MeshStandardMaterial): MeshStandardMaterial {
 /** Modelde yayların ayrı düğümü: stok durağında yerine dönen yaylar gelir */
 const COILS = "Yaylar";
 
-/** Satış döngüsü (sn): ödeme durağındaki telefonun dokunuşuyla (PaymentStop → CYCLE) eş zamanlıdır */
-const CYCLE = 3.2;
-const OK = { from: 1.15, to: 2.55 } as const;
-
 /**
- * Gerçek otomatın modeli (Blender → public/models/otomat.opt.glb) + üzerine takılan MOBVEND terminali.
+ * Gerçek otomatın modeli (Blender → public/models/otomat.opt.glb) + üzerine takılan PAVO ödeme cihazı (K41).
  * - Ölçüler, terminalin ve kontrol kartının yeri: site.config.ts → world.models.machineSpec
- * - `getActivity` 0–1: yüksekken (ödeme durağı) her 3,2 sn'de bir terminal onay verir
+ * - `getActivity` 0–1: yüksekken (ödeme durağı) kartın her okunuşunda terminal onay verir (payment-cycle.ts)
  * - `getXray` 0–1: gövde saydamlaşır; kenar çizgileri ve kontrol kartı görünür (entegrasyon durağı)
  * - `getFlash` 0–1: verilirse terminalin onayını döngü değil bu değer belirler (stok durağı)
  * - `coils={false}`: modelin kendi yayları gizlenir; `children` otomatın içine eklenir (stok durağının rafları)
@@ -139,7 +138,8 @@ export function ModelMachine({
     const [w, h, d] = SPEC.size;
     return {
       edges: new EdgesGeometry(new BoxGeometry(w, h, d)),
-      edgeMat: new LineBasicMaterial({ color: PALETTE.primary, transparent: true, opacity: 0, toneMapped: false }),
+      // depthWrite kapalı: görünmezken (opacity 0) bile derinlik yazıp yakın çekimde kolonun kenarında kesik çizgi bırakıyordu
+      edgeMat: new LineBasicMaterial({ color: PALETTE.primary, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }),
       pcb: new MeshStandardMaterial({ color: PALETTE.primary, roughness: 0.55, metalness: 0.1 }),
       chip: new MeshStandardMaterial({ color: PALETTE.ink, roughness: 0.4, metalness: 0.4 }),
       trace: flatMaterial(PALETTE.chrome),
@@ -161,17 +161,17 @@ export function ModelMachine({
     }
     // Onay yalnızca ödeme durağındayken ve döngünün başından itibaren verilir
     const time = state.clock.elapsedTime;
-    const cycle = Math.floor(time / CYCLE);
-    const t = time - cycle * CYCLE;
+    const cycle = Math.floor(time / PAYMENT.cycle);
+    const t = time - cycle * PAYMENT.cycle;
     if (cycle !== sale.current.cycle) sale.current = { cycle, on: !reduced && (getActivity ? getActivity() : 0) > 0.35 };
-    flash.current = sale.current.on && t > OK.from && t < OK.to ? Math.min(1, (t - OK.from) / 0.15, (OK.to - t) / 0.3) : 0;
+    flash.current = sale.current.on ? approvalAt(t) : 0;
   });
 
   const [bw, bh] = SPEC.boardSize;
   return (
     <group {...props}>
       <primitive object={model} />
-      <PaymentTerminal position={[...SPEC.terminal]} scale={SPEC.terminalScale} getFlash={getFlash ?? (() => flash.current)} />
+      <PavoTerminal position={[...SPEC.terminal]} scale={SPEC.terminalScale} getFlash={getFlash ?? (() => flash.current)} />
       {children}
       {getXray && (
         <>
@@ -199,15 +199,4 @@ export function ModelMachine({
       )}
     </group>
   );
-}
-
-/** Model dosyası yüklenemezse (ağ hatası, eksik dosya) sahne çökmez: `fallback` gösterilir. */
-export class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
 }

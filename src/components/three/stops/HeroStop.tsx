@@ -26,7 +26,7 @@ export function HeroStop() {
   return (
     <group ref={group} position={[...world.anchors.machine]}>
       {/* Satış (terminal onayı) yalnızca ödeme durağına yaklaşınca başlar; döngü ödeme durağındaki
-          telefon animasyonuyla (3,2 sn) eş zamanlıdır. */}
+          kartın okunuşuyla eş zamanlıdır (parts/payment-cycle.ts). */}
       <VendingMachine getXray={() => weightOf(I_INT, 0.9)} getActivity={() => weightOf(I_PAY)} reduced={reduced} />
       <ContactShadow size={[2.8, 2.3]} opacity={0.36} position={[0, 0.004, 0.04]} />
       {/* zemindeki ince ölçü halkası */}

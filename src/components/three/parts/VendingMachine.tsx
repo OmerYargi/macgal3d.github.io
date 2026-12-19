@@ -15,10 +15,10 @@ if (MODEL) useGLTF.preload(asset(MODEL), false, true);
 
 /**
  * Ana otomatın ölçüleri (metre). Diğer bileşenler terminal ve kontrol kartı konumunu buradan okur:
- * ödeme durağında telefon terminale dokunur, entegrasyon durağında MDB hattı terminalden karta gider.
+ * ödeme durağında kredi kartı terminale okutulur, entegrasyon durağında MDB hattı terminalden karta gider.
  */
 export const MACHINE: {
-  /** Terminalin otomat merkezine göre konumu (ön yüz, sağ kolon) */
+  /** Terminalin takıldığı nokta, otomatın merkezine göre (ön yüz, sağ kolon) */
   terminal: readonly [number, number, number];
   /** Kolonun içindeki kontrol kartı (VMC) */
   board: readonly [number, number, number];
@@ -28,7 +28,7 @@ export const MACHINE: {
  * Giriş / ödeme / entegrasyon duraklarının otomatı (üç durakta aynı nesnedir).
  * `world.models.machine` doluysa gerçek otomatın modeli (ModelMachine), boşsa kodla çizilen otomat gösterilir;
  * model indirilemezse de kodla çizilen otomata düşülür.
- * - `getActivity` 0–1: yüksekken (ödeme durağı) her 3,2 sn'de bir satış olur; terminal onay verir
+ * - `getActivity` 0–1: yüksekken (ödeme durağı) her döngüde bir satış olur (payment-cycle.ts); terminal onay verir
  *   (kodla çizilen otomatta ürün de düşer)
  * - `getXray` 0–1: gövde saydamlaşır, kenar çizgileri ve kontrol kartı görünür (entegrasyon durağı)
  */

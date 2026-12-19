@@ -905,6 +905,27 @@ logonun kendi harfleridir, site fontuyla yazılmadı). Yazı 3B nesne değildir:
   (yatay tutulan telefon) yazı gösterilmez, M yerinde kalır.
 - WebGL yoksa M de yazı da yoktur.
 
+## K41 — Ödeme durağı: PAVO cihazı ve kredi kartı (site sahibinin isteği, 19.12.2026)
+
+**İstek:** Ödeme aşamasında telefon okutma animasyonu yerine otomatın üzerinde PAVO cihazının 3B modeli dursun; 3B bir kredi kartı cihaza okutulsun.
+
+**Karar:**
+
+- **Cihaz:** ana otomatın terminali artık PAVO'dur (`public/models/pavo.opt.glb`, `parts/PavoTerminal.tsx`). Model, site sahibinin verdiği üç gerçek
+  fotoğraftan Blender'da üretildi (`objects-3d/pavo`). Aynı otomat giriş, ödeme, entegrasyon ve stok duraklarında göründüğü için PAVO dördünde de vardır.
+- **Ölçü:** cihaz gerçek boyundadır (≈ 9,6 × 14,6 cm); önceki terminal 20 × 28 cm çizilmişti. Cihaz büyütülmedi, ödeme kamerası yaklaştırıldı
+  (~75 cm, dikeyde ~60 cm). Yakın çekimde fare paralaksı ve salınım uzaklıkla orantılı azalır (`CameraRig.tsx` → `PARALLAX_REACH`).
+- **Kart:** gerçek ölçüsünde (85,6 × 54 mm) temassız kredi kartı (`public/models/kredi-karti.opt.glb`, `parts/CreditCard.tsx`, kaynağı
+  `objects-3d/kredi-karti`). Banka, kart kuruluşu, isim ve numara yoktur; numaranın yerinde kabartma noktalar durur.
+- **Hareket:** kart cihazın sağında bekler, ekranın alt yarısına yaklaşır, NFC halkaları yayılır, PAVO'nun ekranı yeşile döner ve tik gösterir, kart
+  çekilir. Süreler tek yerdedir: `parts/payment-cycle.ts` (4,6 sn; önceki 3,2 sn). "Hareketi azalt" modunda kart ekranda sabit durur.
+- **Değişmeyen:** kahve makinesi, uyumlu otomatlar, uygulama alanları ve Personel Kart sahneleri kodla çizilen terminali (`PaymentTerminal`) kullanmaya
+  devam eder; o bileşen PAVO dosyası yüklenemezse yedektir.
+
+**Doğrulanmalı:** kartın okutulduğu yer. PAVO'nun temassız antenini gösteren belge bulunamadı; kart ekrana okutuluyor.
+
+**Geri almak:** `world.models.terminal` boş bırakılırsa eski terminal gelir.
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |
@@ -928,3 +949,4 @@ logonun kendi harfleridir, site fontuyla yazılmadı). Yazı 3B nesne değildir:
 | A17 | Geçişi kendiliğinden tamamlama ve geçiş efektleri (K25) sorulmadan seçilen varsayılanlarla açık: sayfa, iki durağın arasında bırakılınca ~1 sn kendi kendine kayar; bulanıklık ve yatış hareket hassasiyeti olan ziyaretçiyi rahatsız edebilir. Onay ya da kısma bekliyor (`world.track.settle`, `world.transit`) | Ana sayfa | Kullanılabilirlik |
 | A18 | Ana otomat ve stok durağındaki otomat MAGMA markalı gerçek cihazın modeli (K26, K29): tasarımın ve logonun ana sayfada kullanım izni | Ana sayfa | Marka / tasarım hakkı |
 | A19 | Personel Kart metinleri panelin güncel kodundaki özellikleri anlatır (birimler, aylık yükleme talimatı, Excel ile kart açma, silme raporu). Geçiş belgesine göre canlı sistem eski sürümde kalmış olabilir: bu özellikler müşterilere açılmadan site yayınlanmamalı. Kartla ödeme de cihaz bazında açılan, varsayılanı kapalı bir ayardır ve yeni terminal yazılımı ister | Ana sayfa + Personel Kart paneli | İçerik doğruluğu |
+| A20 | PAVO cihazının tasarımı, ekranındaki logo ve yazı (fotoğraftan yeniden çizildi) için kullanım izni; temassız okumanın cihazda nereden yapıldığı (K41) | Giriş, ödeme, entegrasyon, stok durakları | Marka / doğruluk |
