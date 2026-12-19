@@ -404,6 +404,8 @@ function Contact() {
         </address>
       }
     >
+      {/* 3D "M"nin altındaki logo yazısı: yeri ve görünürlüğü sahneden gelir (three/parts/mark-word.ts) */}
+      <Image src={p.wordmark.src} alt="" width={p.wordmark.width} height={p.wordmark.height} loading="eager" data-mark-word className="mark-word" />
       <Meta stop="contact">{p.eyebrow}</Meta>
       <Title id="contact-title">{p.title}</Title>
       <Line>{p.text}</Line>

@@ -891,6 +891,20 @@ da ekranda üst üste biniyordu.
 
 **Geri almak:** K38 `objects-3d/mobvend-m-yay/eski-k38/web/` içinde.
 
+## K40 — Son duraktaki "M"nin altında MOBVEND yazısı (site sahibinin isteği, 19.12.2026)
+
+**İstek:** Model M harfine dönüşünce altında MOBVEND yazsın.
+
+**Karar:** `MOBVEND-Spiral-V5.blend` dosyasının ikinci sahnesindeki beyaz logo yazısı kullanılır (`public/images/mobvend-yazi.webp`; harfler
+logonun kendi harfleridir, site fontuyla yazılmadı). Yazı 3B nesne değildir: HTML katmanında durur, her karede M'nin ekrandaki yerine taşınır
+(`parts/mark-word.ts`). Böylece parlama ve ton eşleme harfleri etkilemez.
+
+- **Zaman:** M oluşunca 0,7 sn'de alttan gelir, M yeniden açılmadan önce 0,4 sn'de kaybolur. "Hareketi azalt" modunda hep görünür.
+- **Ölçü:** M ile aynı genişlikte (`MARK.word`). Kaynakta M küçülür ve yazı onun iki katı genişliktedir; sitede o ölçü başlığa binerdi.
+- **Kısa ekran:** yazı bölüm adına ya da başlığa değecekse M ile birlikte gerektiği kadar yukarı kayar. Üst menüye kadar yer yoksa
+  (yatay tutulan telefon) yazı gösterilmez, M yerinde kalır.
+- WebGL yoksa M de yazı da yoktur.
+
 ## Site sahibinin doğrulaması gereken açık maddeler
 
 | # | Madde | Nerede | Risk |

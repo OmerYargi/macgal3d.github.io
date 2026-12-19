@@ -442,6 +442,8 @@ export const home = {
     text: "Ödeme, telemetri ve stok yönetimi ihtiyaçlarınızı konuşalım; işletmenize uygun çözümü birlikte belirleyelim.",
     primaryCta: { label: "Bize Ulaşın", href: "#iletisim" },
     whatsappLabel: "WhatsApp'tan Yazın",
+    /** 3D "M" oluşunca altında beliren logo yazısı (K40): görsel ve piksel ölçüsü */
+    wordmark: { src: "/images/mobvend-yazi.webp", width: 1450, height: 210 },
     labels: { phone: "Telefon", email: "E-posta", address: "Adres", directions: "Yol tarifi al" },
   },
 

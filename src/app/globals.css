@@ -817,6 +817,20 @@ html[data-stage="on"] .chapter[data-active] .stage-main,
 html[data-stage="on"] .chapter[data-active] .stage-aside {
   pointer-events: auto;
 }
+/* 3D "M"nin altındaki logo yazısı (K40): yalnızca sahnede vardır; yerini ve görünürlüğünü parts/mark-word.ts yazar */
+.mark-word {
+  display: none;
+}
+html[data-stage="on"] .mark-word {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
 /* Başlık harf harf, bulanıktan nete; diğer satırlar sırayla alttan yukarı girer. Çıkış hızlı ve topludur. */
 html[data-stage="on"] .ch {
   opacity: 0;
