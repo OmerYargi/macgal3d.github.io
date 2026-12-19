@@ -15,14 +15,14 @@ import { useQuality } from "../quality";
 const I = stopIndex("contact");
 
 /**
- * Durak 9 — İletişim: otomat rafında dört spiral birleşip mavi "M" olur
+ * Durak 9 — İletişim: otomat spirali açılıp logonun "M"si olur
  * (Blender modeli, components/three/parts/ModelSpiralMark). Veri hatları arkasından geçer.
  */
 export function ContactStop() {
   const group = useStopGroup(I, 1.4);
   const float = useRef<Group>(null);
   const { reduced, portrait } = useQuality();
-  const { width, aside } = portrait ? MARK.portrait : MARK.wide;
+  const { width } = portrait ? MARK.portrait : MARK.wide;
   const anchor = world.anchors.logo;
   const shadow = useRef<Mesh>(null);
 
@@ -49,9 +49,9 @@ export function ContactStop() {
     <group ref={group}>
       <group position={[...anchor]}>
         <group ref={float} rotation-x={MARK.lean}>
-          <SpiralMark width={width} aside={aside} getGlow={glow} reduced={reduced} />
+          <SpiralMark width={width} drop={MARK.drop} getGlow={glow} reduced={reduced} />
         </group>
-        {/* tepsi havada durur: gölgesi zeminde, geniş ve soluk */}
+        {/* M havada durur: gölgesi zeminde, geniş ve soluk */}
         <ContactShadow ref={shadow} size={[width * 2, width * 1.4]} opacity={0.2} position={[0, -anchor[1] + 0.004, 0]} />
       </group>
       <FlowLine points={feed} radius={0.01} packets={5} packetSize={0.04} speed={0.08} tubeOpacity={0.6} getIntensity={glow} />

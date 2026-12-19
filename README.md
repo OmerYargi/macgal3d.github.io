@@ -124,11 +124,15 @@ Giriş, ödeme, entegrasyon ve stok duraklarında `public/models/otomat.opt.glb`
 
 Modelin **lisansı** (kendi üretiminiz / satın alınmış / CC0) README'nin 7. bölümüne eklenmelidir.
 
-**Son duraktaki "M" spirali** (`public/models/mobvend-m-raf.opt.glb`, DECISIONS K38) `-cc -kn -km -kv -vpf -vtf` ile sıkıştırılır ve
-`world.models.spiral` ile bağlanır. Dosyada yalnızca tepsi ve bölmeler vardır; teller `src/components/three/parts/spiral-wire.ts` içinde kurulur.
-`Bolme` nesne adı ile `Isik`, `Panel_Koyu`, `Cila`, `Celik` malzeme adları korunmalıdır. Kaynak: `objects-3d/mobvend-m-yay/build_my.py`
-(tel ölçüleri iki dosyada aynı olmalı: tepsinin gölgesi onlarla pişirilir). Modelin içeriği değişince **dosya adı da değişmelidir**: aynı adla
-yenilenirse tarayıcı önbellekteki eski modeli yeni kodla çizebilir.
+**Son duraktaki "M"** (`public/models/mobvend-m-v5.opt.glb`, DECISIONS K39) `MOBVEND-Spiral-V5.blend` dosyasından üretilir ve
+`world.models.spiral` ile bağlanır. Yenilemek için (Blender 5.3):
+
+1. `blender -b --disable-autoexec MOBVEND-Spiral-V5.blend -P objects-3d/mobvend-m-v5/export_v5.py -- <mutlak yol>/mobvend-m-v5.glb`
+   (kaynağı değiştirmez; boruyu seyreltir, şekil anahtarlarını ve animasyonu taşır, her kareyi kaynakla karşılaştırır).
+2. `npx gltfpack -i mobvend-m-v5.glb -o mobvend-m-v5.opt.glb -cc -kn -km -vp 16 -vn 12 -vc 12 -af 24`
+
+Biçim ve dönüş dosyadaki klipten okunur; döngünün süreleri `ModelSpiralMark.tsx` → `T`, genişlik ve eğim `parts/stage-layout.ts` → `MARK`.
+Modelin içeriği değişince **dosya adı da değişmelidir**: aynı adla yenilenirse tarayıcı önbellekteki eski modeli kullanabilir.
 
 **Yedek "M"** (`public/models/mobvend-m.opt.glb`, DECISIONS K27; yalnızca spiral model yoksa kullanılır) aynı yolla sıkıştırılır (`-cc -kn -km`) ve
 `world.models.mark` ile bağlanır; boş bırakılırsa kodla çizilen M gösterilir. Malzeme adları (`M_Cila`, `M_Isik`)
@@ -225,7 +229,7 @@ Bundle (15.12.2026 derlemesinde ölçüldü): 3D kodu ayrı bir parça olarak, s
 | 3D sahneler, sahne gölgelendiricileri, terminal ekranı çizimi | Bu projede yazıldı (prosedürel) |
 | MOBVEND logosu, ödeme kuruluşu ve otomat markası logoları | İlgili marka sahiplerinin tescilli işaretleri — eski sitedekiyle aynı kullanım |
 | Otomat modeli ve render'ları (`public/models/otomat.opt.glb`, `public/images/otomat/`) | Bu proje için Blender'da üretildi (dokular dahil); üzerindeki yazılar Inter (SIL OFL 1.1). Cihazın üzerindeki MAGMA logosu marka sahibinin tescilli işaretidir. Referans otomat fotoğraflarının kaynağı ve tasarım hakkı **[DOLDURULACAK]** |
-| 3D "M" yayı modeli (`public/models/mobvend-m-raf.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi; işaret MOBVEND'e aittir |
+| 3D "M" spirali modeli (`public/models/mobvend-m-v5.opt.glb`) | Site sahibinin verdiği `MOBVEND-Spiral-V5.blend` dosyasından; işaret MOBVEND'e aittir. Dosyayı üreten ve kullanım hakkı **[DOLDURULACAK]** |
 | Yedek 3D "M" modeli (`public/models/mobvend-m.opt.glb`) | Bu proje için Blender'da, logonun kendi geometrisinden üretildi (doku dahil); işaret MOBVEND'e aittir |
 | Uygulama alanları modeli (`public/models/uygulama-alanlari.opt.glb`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir markanın cihazı ya da aracı örnek alınmadı |
 | Personel Kart modeli (`public/models/personel-kart.opt.glb`) ve görselleri (`public/images/personel-kart/`) | Bu proje için Blender'da üretildi (dokular dahil); gerçek bir marka, kişi ya da kart örnek alınmadı. Karttaki "M" MOBVEND'e aittir |

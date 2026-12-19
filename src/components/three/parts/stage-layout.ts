@@ -72,14 +72,15 @@ const SUBJECT: Record<StopKey, readonly (readonly [Vec3, number])[]> = {
 };
 
 /**
- * Son duraktaki "M" (K38): M'nin dünya genişliği ve öne eğimi (radyan; tepsinin üstü görünsün diye).
- * `aside`: raf yana dönükken uzun kenarı kameraya gelir ve ekranda yükselir; başlığa ve üst menüye binmesin diye
- * bu kadar kayar ve küçülür (x sağa, y yukarı). Dönüşün süresi ve açısı: ModelSpiralMark → T, VIEW.
+ * Son duraktaki "M" (K39): M'nin dünya genişliği ve eğimi (radyan). Kamera biraz yukarıdadır; M ona doğru yatar ki
+ * kaynak dosyadaki gibi tam karşıdan görünsün. `drop`: spiral M'den yüksektir; üst menüye değmesin diye bu kadar
+ * aşağıda durur, M olurken yerine çıkar. Döngünün süreleri: ModelSpiralMark → T.
  */
 export const MARK = {
-  wide: { width: 3.1, aside: { x: 0.85, y: 0.1, scale: 0.8 } },
-  portrait: { width: 2.75, aside: { x: 0, y: 0.08, scale: 0.92 } },
-  lean: 0.04,
+  wide: { width: 3.1 },
+  portrait: { width: 2.75 },
+  lean: -0.14,
+  drop: 0.25,
 } as const;
 
 /** Durağın asıl nesnesinin merkezi (zemindeki halka buradan yayılır) */

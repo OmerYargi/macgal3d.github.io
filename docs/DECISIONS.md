@@ -850,6 +850,8 @@ bakılıyordu, kanalı yoktu. Ayrıca tel, dönerken ekseni değiştirdiği içi
 
 ## K38 — Son duraktaki "M": rafta dört spiral birleşip M olur (site sahibinin isteği, 18.12.2026)
 
+> **K39 ile değişti (19.12.2026).** Aşağıdaki tasarım artık sitede değildir.
+
 **İstek:** Önce yan yana dört otomat spirali, bir insan yandan bakıyormuş gibi görünsün; sonra dördü (aynı renk) birleşip mavi olsun ve M
 oluşsun. K37'de siyah ve gri iki spiral iç içe geçmiş gibi görünüyordu.
 
@@ -871,6 +873,23 @@ da ekranda üst üste biniyordu.
   M biçimli tel, yeni kodda tepsi malzemesiyle siyah çiziliyor ve spirallerin üstüne biniyordu. İçerik değişince ad da değişmelidir.
 
 **Geri almak:** K37 `objects-3d/mobvend-m-yay/eski-k37/web/` içinde.
+
+## K39 — Son duraktaki "M": MOBVEND-Spiral-V5 (site sahibinin dosyası, 19.12.2026)
+
+**İstek:** 3 boyutlu M yerine `MOBVEND-Spiral-V5.blend` kullanılsın.
+
+**Karar:** K38'in dört spirali ve tepsisi kalktı; yerine dosyadaki tek parça boru geldi (`public/models/mobvend-m-v5.opt.glb`, 450 KB,
+11,5 bin üçgen). İki sarımlık ince spiral, kalınlaşıp dönerek logonun M'si olur.
+
+- **Dosyadan aynen gelenler:** biçim (10 şekil anahtarı), logo renkleri, dönüş ve geçişin hızı (kare 1–64, 24 kare/sn). Boru web için
+  seyreltildi (64,6 → 11,5 bin üçgen); kalan köşeler her karede kaynaktakiyle aynı yerdedir (`objects-3d/mobvend-m-v5/export_v5.py` denetler).
+- **Alınmayan:** son karelerdeki düz logo ve "MOBVEND" yazısı. Bunlar 3B nesne değil, kompozitörde bindirilen PNG'lerdir; metin sahneye gömülmez.
+- **Siteye göre eklenenler:** ışık, cila ve parlama sahnenindir (kaynak Workbench ile çizilir). Hareket döngüye alındı, çünkü dosyada
+  yalnızca gidiş var: 0,9 sn spiral, 2,6 sn açılma, 6 sn M, 2,4 sn geri (`ModelSpiralMark.tsx` → `T`). Durağa varınca spiralden başlar.
+  "Hareketi azalt" modunda M olarak durur.
+- **Duruş:** M kameraya doğru yatar (`MARK.lean`); spiral M'den yüksek olduğu için üst menüye değmesin diye biraz aşağıda durur (`MARK.drop`).
+
+**Geri almak:** K38 `objects-3d/mobvend-m-yay/eski-k38/web/` içinde.
 
 ## Site sahibinin doğrulaması gereken açık maddeler
 
